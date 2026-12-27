@@ -834,8 +834,24 @@ body.electron .am-layout{padding-top:100px}
  .am-coverwrap{width:min(100%,calc(100dvh - 505px))}
 }
 @media(max-width:900px){.am-layout{overflow-y:auto;overflow-x:clip}}
+
+/* ===== 标题栏清理 + 窗口按钮毛玻璃圆钮 + 滚动条 ===== */
+#titlebar{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;justify-content:flex-end;padding:0 12px}
+#titlebar .tb-title{display:none}
+#titlebar .tb-btns{gap:8px;padding:5px 6px;border-radius:999px;background:rgba(30,30,34,.42);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+#titlebar button{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:rgba(255,255,255,.82);transition:background .18s ease,color .18s ease,transform .18s ease}
+#titlebar button svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+#titlebar button:hover{background:rgba(255,255,255,.18);color:#fff;transform:scale(1.06)}
+#titlebar button:active{transform:scale(.94)}
+#titlebar button.tb-close:hover{background:#ff453a;color:#fff}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border:none;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.3)}
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+#nowPlaying ::-webkit-scrollbar{width:0;height:0;display:none}
+#nowPlaying *{scrollbar-width:none}
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.24";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.25";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -883,10 +899,10 @@ async function init(){
 if(/Electron/.test(navigator.userAgent)&&window.electronAPI){
   document.body.classList.add('electron');
   const tb=document.createElement('div');tb.id='titlebar';tb.style.display='flex';
-  tb.innerHTML=`<span class="tb-title">intN9 音乐仓库</span><span class="tb-btns">
-    <button id="tbMin" title="最小化">─</button>
-    <button id="tbMax" title="最大化/还原">▢</button>
-    <button id="tbClose" class="tb-close" title="关闭">✕</button></span>`;
+  tb.innerHTML=`<span class="tb-btns">
+    <button id="tbMin" title="最小化" aria-label="最小化"><svg viewBox="0 0 12 12"><path d="M2.5 6h7"/></svg></button>
+    <button id="tbMax" title="最大化/还原" aria-label="最大化/还原"><svg viewBox="0 0 12 12"><rect x="2.8" y="2.8" width="6.4" height="6.4" rx="1.6"/></svg></button>
+    <button id="tbClose" class="tb-close" title="关闭" aria-label="关闭"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button></span>`;
   document.body.appendChild(tb);
   document.getElementById('tbMin').onclick=()=>window.electronAPI.minimize();
   document.getElementById('tbMax').onclick=()=>window.electronAPI.maximize();
