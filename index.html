@@ -1077,8 +1077,36 @@ body.electron .cdp{padding-top:88px}
 .sleep-pop-cd .sleep-chip{border-radius:6px;box-shadow:0 2px 0 rgba(0,0,0,.55)}
 .sleep-pop-cd .sleep-chip:hover{background:rgba(74,222,128,.25);border-color:#4ade80}
 .sleep-pop-cd .sleep-start{background:#16a34a;border-radius:6px}
+:root{color-scheme:dark}
+select{color-scheme:dark}
+select option{background:#1c1c22;color:#f5f5f7}
+select option:checked{background:#2c2c34;color:#fff}
+
+/* ===== 滚动条美化 build46：全站极淡细条，播放界面全隐藏 ===== */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.07);border:2px solid transparent;background-clip:padding-box;border-radius:99px}
+*:hover::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.32)!important;border:1px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:active{background:rgba(255,255,255,.42)!important}
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent}
+/* 播放界面（三界面+播放列表面板）完全隐藏滚动条，仍可滚动 */
+#nowPlaying,#nowPlaying *,#queuePanel,#queuePanel *{scrollbar-width:none!important}
+#nowPlaying::-webkit-scrollbar,#nowPlaying ::-webkit-scrollbar,#queuePanel::-webkit-scrollbar,#queuePanel ::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+/* 播放界面打开时锁住主页面滚动，右侧不再露出主页滚动条 */
+html:has(>body>#nowPlaying),body:has(>#nowPlaying){overflow:hidden!important}
+html:has(>body>#nowPlaying)::-webkit-scrollbar,body:has(>#nowPlaying)::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+
+/* ===== 进度条缓冲区分 build46：已播放主题色 / 已缓冲灰 / 未缓冲极淡 ===== */
+.aslider::before{background:rgba(255,255,255,.13)}
+.as-buffered{position:absolute;left:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(147,168,205,.55);width:0;transition:height .18s ease,margin .18s ease,width .3s linear;pointer-events:none}
+.aslider:hover .as-buffered,.aslider.dragging .as-buffered{height:7px;margin-top:-3.5px}
+.am-seek .as-buffered{height:5px;margin-top:-2.5px;border-radius:2.5px;background:rgba(190,205,230,.5)}
+.cdp-seek .as-buffered{background:rgba(74,222,128,.35)}
+.am-seek:hover .as-buffered,.am-seek.dragging .as-buffered{height:9px;margin-top:-4.5px}
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.44";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.46";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1902,6 +1930,27 @@ function setSlider(el,r){
   el.querySelector('.as-fill').style.width=(r*100)+'%';
   el.querySelector('.as-thumb').style.left=(r*100)+'%';
 }
+function waBufferedRatio(){
+  if(!WA.cur)return 0;
+  if(WA.cur.buffer)return 1; /* 整轨已解码=全缓冲 */
+  const el=WA.streamEl;
+  if(WA.cur.stream&&el&&el.duration&&isFinite(el.duration)){
+    try{
+      const b=el.buffered;let end=0;
+      for(let i=0;i<b.length;i++){if(b.start(i)<=el.currentTime+0.5)end=Math.max(end,b.end(i));}
+      if(!end&&b.length)end=b.end(b.length-1);
+      return Math.max(0,Math.min(1,end/el.duration));
+    }catch(e){return 0;}
+  }
+  return 0;
+}
+function setSeekSlider(el,r){
+  if(!el)return;
+  setSlider(el,r);
+  let buf=el.querySelector('.as-buffered');
+  if(!buf){buf=document.createElement('div');buf.className='as-buffered';el.insertBefore(buf,el.firstChild);}
+  buf.style.width=(Math.max(r||0,waBufferedRatio())*100)+'%';
+}
 function makeSlider(el,onSet,onDrag){
   function ratio(e){
     const rect=el.getBoundingClientRect();
@@ -2281,8 +2330,11 @@ function waProgress(){
     if(WA.cur&&WA.playing){
       const pos=WA.cur.stream&&WA.streamEl?WA.streamEl.currentTime
         :Math.min(WA.cur.dur,WA.ctx.currentTime-WA.cur.startAt+WA.cur.offset);
-      if(!seekDragging)setSlider(document.getElementById('pbSeek'),WA.cur.dur?pos/WA.cur.dur:0);
+      if(!seekDragging)setSeekSlider(document.getElementById('pbSeek'),WA.cur.dur?pos/WA.cur.dur:0);
       document.getElementById('pbCur').textContent=fmtTime(pos);
+    }else if(WA.cur&&!seekDragging){
+      const pos=WA.cur.stream&&WA.streamEl?WA.streamEl.currentTime:(WA.ctx?Math.min(WA.cur.dur,WA.ctx.currentTime-WA.cur.startAt+WA.cur.offset):0);
+      setSeekSlider(document.getElementById('pbSeek'),WA.cur.dur?pos/WA.cur.dur:0);
     }
     WA.raf=setTimeout(()=>requestAnimationFrame(tick),90);
   };
@@ -2320,7 +2372,7 @@ function waOnTrackEnd(){
   if(WA.next&&WA.next.startAt<=WA.ctx.currentTime+0.05){
     WA.cur=WA.next;WA.next=null;queueIdx=WA.cur.idx;
     waUpdateUI(WA.cur.track,WA.cur.dur);
-    setSlider(document.getElementById('pbSeek'),0);
+    setSeekSlider(document.getElementById('pbSeek'),0);
     waScheduleNext(WA.gen);
   }else if(playMode==='one'&&WA.cur){
     waPlay(WA.cur.track,queueIdx);
@@ -2667,7 +2719,7 @@ function bindNpCommon(np){
   const tick=()=>{
     if(!document.body.contains(np))return;
     const{pos,dur}=npPosDur();
-    if(dur&&!seekDragging&&seek)setSlider(seek,pos/dur);
+    if(dur&&!seekDragging&&seek)setSeekSlider(seek,pos/dur);
     const cur=np.querySelector('#npCur');if(cur)cur.textContent=fmtTime(pos);
     const durEl=np.querySelector('#npDur');if(durEl)durEl.textContent=fmtTime(dur||0);
     const remain=dur?dur-pos:0;
@@ -2708,7 +2760,7 @@ function renderNpCdj(np){
           </div>
           <div class="cdj-beats" id="npBeats"><i></i><i></i><i></i><i></i><span id="npBeatInfo"></span></div>
           <div class="cdj-seekwrap"><span class="pb-time" id="npCur">0:00</span>
-            <div class="aslider" id="npSeek"><div class="as-fill"></div><div class="as-thumb"></div></div>
+            <div class="aslider" id="npSeek"><div class="as-buffered"></div><div class="as-fill"></div><div class="as-thumb"></div></div>
             <span class="pb-time" id="npDur">${fmtTime(WA.cur?WA.cur.dur:0)}</span></div>
         </div>
         <div class="cdj-hotcues"><button class="np-close" id="npClose" title="收起"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5 12 16.5 19 9.5"/></svg></button>${['A','B','C','D','E','F','G','H'].map(c=>`<button class="hotcue" tabindex="-1">${c}</button>`).join('')}<button class="hotcue hotcue-view" id="npViewBtn" title="切换播放界面（CDJ / Apple / CD）">VIEW</button><button class="hotcue hotcue-sleep" id="cdjSleepBtn" data-sleep-btn="cdj" title="睡眠定时：点击选择分钟"><span data-sleep-label>SLEEP</span></button><div class="np-dots" id="npDots" title="配色"><button data-scheme="white"></button><button data-scheme="black"></button><button data-scheme="glass"></button></div></div>
@@ -2853,7 +2905,7 @@ function renderNpApple(np){
           <p class="np-artist am-artist"><span id="npArtist"></span><span id="npAlbumWrap"></span></p>
         </div>
         <div class="am-seekwrap">
-          <div class="aslider am-seek" id="npSeek"><div class="as-fill"></div><div class="as-thumb"></div></div>
+          <div class="aslider am-seek" id="npSeek"><div class="as-buffered"></div><div class="as-fill"></div><div class="as-thumb"></div></div>
           <div class="am-times"><span id="npCur">0:00</span><span id="npRemain">-0:00</span></div>
           <span id="npDur" style="display:none"></span>
         </div>
@@ -2989,7 +3041,7 @@ function renderNpCd(np){
               <p class="cdp-source">${playQueueSource?esc(playQueueSource):''}</p>
             </div>
             <div class="cdp-seekwrap">
-              <div class="aslider cdp-seek" id="npSeek"><div class="as-fill"></div><div class="as-thumb"></div></div>
+              <div class="aslider cdp-seek" id="npSeek"><div class="as-buffered"></div><div class="as-fill"></div><div class="as-thumb"></div></div>
               <span id="npDur" style="display:none"></span>
             </div>
           </div>
@@ -3133,7 +3185,7 @@ function ensurePlayer(){
     <button class="sbtn pb-ctl pb-main" id="pbPlay" title="播放/暂停"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
     <button class="sbtn pb-ctl" id="pbNext" title="下一首"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
     <span class="pb-time" id="pbCur">0:00</span>
-    <div class="aslider" id="pbSeek"><div class="as-fill"></div><div class="as-thumb"></div></div>
+    <div class="aslider" id="pbSeek"><div class="as-buffered"></div><div class="as-fill"></div><div class="as-thumb"></div></div>
     <span class="pb-time" id="pbDur">0:00</span>
     <div class="aslider as-vol" id="pbVol" title="音量"><div class="as-fill"></div><div class="as-thumb"></div></div>
     <button class="sbtn pb-ctl pb-device" id="pbDevice" title="播放设备" aria-label="选择播放设备"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor" stroke="none"/><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg></button>
@@ -3616,7 +3668,8 @@ function annRow(s){
 }
 function annView(){
   const pool=myAnn(),st=myAnnStats();
-  const moods=[...new Set(pool.flatMap(s=>s.m||[]))].sort();
+  const moodCount=new Map();pool.forEach(s=>(s.m||[]).forEach(m=>{const t=String(m).trim();if(/[\u4e00-\u9fff]/.test(t))moodCount.set(t,(moodCount.get(t)||0)+1)}));
+  const moods=[...moodCount.entries()].filter(([,c])=>c>=20).sort((a,b)=>b[1]-a[1]).slice(0,300).map(([m])=>m);
   let list=pool,shown=0;const PAGE=100;
   app.innerHTML=`<h1>标注专区</h1><p class="muted">${localMode&&loggedIn&&myUid!==1521422222?'只显示你收藏命中的标注 · ':''}已标注 ${st.total.toLocaleString()} 首 · BPM 已标 ${st.bpm.toLocaleString()} · 调性已标 ${st.key.toLocaleString()}</p>
   <div class="toolbar"><input id="q" type="search" placeholder="搜歌名 / 艺人 / 专辑">
@@ -3628,7 +3681,7 @@ function annView(){
   function apply(){
     const q=document.getElementById('q').value.trim().toLowerCase();
     const mood=document.getElementById('mood').value,sort=document.getElementById('sort').value;
-    list=pool.filter(s=>(!q||(s.n+' '+s.a+' '+s.al).toLowerCase().includes(q))&&(!mood||(s.m||[]).includes(mood)));
+    list=pool.filter(s=>(!q||(s.n+' '+s.a+' '+s.al).toLowerCase().includes(q))&&(!mood||(s.m||[]).some(m=>String(m).trim()===mood)));
     if(sort==='bpm')list=[...list].sort((x,y)=>(x.b??1e9)-(y.b??1e9));
     if(sort==='bpmDesc')list=[...list].sort((x,y)=>(y.b??-1)-(x.b??-1));
     if(sort==='energy')list=[...list].sort((x,y)=>(y.e??0)-(x.e??0));
