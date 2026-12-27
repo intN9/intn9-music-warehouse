@@ -1078,7 +1078,7 @@ body.electron .cdp{padding-top:88px}
 .sleep-pop-cd .sleep-chip:hover{background:rgba(74,222,128,.25);border-color:#4ade80}
 .sleep-pop-cd .sleep-start{background:#16a34a;border-radius:6px}
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.39";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.40";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1606,13 +1606,22 @@ else if(!pendingView)view('discover');
   const backBtn=document.createElement('button');backBtn.id='backBtn';backBtn.title='返回上一界面';
   backBtn.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg>';
   backBtn.onclick=goBack;document.body.appendChild(backBtn);updateBackBtn();
+  // setAvatar/settingsView 定义在 init 作用域内，detectLocal/goBack 在外层，须暴露到全局，
+  // 否则登录后调用 setAvatar 抛 ReferenceError，同步根本启动不了（.39 实测根因）
+  window.setAvatar=setAvatar;window.settingsView=settingsView;
   detectLocal().then(()=>{
     if(loadFailed)return; // 失败页锁死：不恢复导航/搜索，内嵌数据无入口
     document.getElementById('nav').style.visibility='';
     const _sb=document.querySelector('.searchbox');if(_sb)_sb.style.visibility='';
     if(localMode&&!loggedIn){loginGate();return;}
     if(curView==='discover')discoverView();
-  }).catch(()=>{if(loadFailed)return;if(!localMode){document.getElementById('nav').style.visibility='';const _sb2=document.querySelector('.searchbox');if(_sb2)_sb2.style.visibility='';}});
+  }).catch(e=>{ // 同步启动/执行异常绝不吞掉：有数据横幅报错，无数据失败页带原因
+    if(loadFailed)return;
+    const msg=(e&&e.message)||String(e);console.error(e);
+    if(localMode){diag.libraryError=msg;stopLoadStage();
+      if(libHasData)libBanner('收藏同步失败：'+msg,true);
+      else showLoadFailure('音乐库加载失败','同步启动失败。'+msg);}
+    else{document.getElementById('nav').style.visibility='';const _sb2=document.querySelector('.searchbox');if(_sb2)_sb2.style.visibility='';}});
 }
 document.getElementById('nav').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -1741,7 +1750,7 @@ async function detectLocal(){
   const j=await r.json().catch(()=>null);
   if(!j||!j.ok){stopLoadStage();return;}
   localMode=true;diag.serverBuild=j.serverBuild||'旧版(无标记)';loggedIn=!!j.loggedIn;myUid=j.uid||0;myName=j.nickname||'';
-  if(localStorage.getItem('customAvatar'))setAvatar(localStorage.getItem('customAvatar'));else if(j.avatar)setAvatar(j.avatar);
+  try{const ca=localStorage.getItem('customAvatar');if(ca)setAvatar(ca);else if(j.avatar)setAvatar(j.avatar);}catch(e){console.error(e);} // 头像失败绝不阻断同步
   if(!loggedIn){stopLoadStage();loginGate();return;}
   showUserChip();
   // 先秒进界面：有同账号缓存先显缓存，没有就空骨架+灵感歌曲，收藏异步填充
@@ -1766,7 +1775,7 @@ function showUserChip(){
   document.querySelector('.top').appendChild(b);
 }
 function applyLibrary(j,descById,colorById){
-  diag.serverBuild=j.serverBuild||diag.serverBuild;if(j.source)diag.librarySource=j.source;
+  diag.serverBuild=j.serverBuild||diag.serverBuild;diag.librarySource=j.source||diag.librarySource||'同步中';
   if(j.uid&&(!myUid||String(j.uid)!==String(myUid)))throw new Error('账号数据不一致，请退出重新登录');
   if(Array.isArray(j.albums))albums=j.albums.map(a=>{const c=colorById.get(a[5])||['',''];return[a[0],a[1],a[2],a[3],descById.get(a[5])||'',a[5],c[0],c[1]];});
   if(Array.isArray(j.playlists))playlists=j.playlists;
