@@ -1078,7 +1078,7 @@ body.electron .cdp{padding-top:88px}
 .sleep-pop-cd .sleep-chip:hover{background:rgba(74,222,128,.25);border-color:#4ade80}
 .sleep-pop-cd .sleep-start{background:#16a34a;border-radius:6px}
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.38";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.39";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1683,14 +1683,40 @@ async function fetchTimeout(url,opts,ms,label){
   catch(e){if(e&&e.name==='AbortError')throw new Error((label||'请求')+'超时（'+Math.round(ms/1000)+'秒无响应），请检查网络后重试');throw e;}
   finally{clearTimeout(t);}
 }
-let _loadT0=0,_loadTimer=null,_stageOn=true;
+let _loadT0=0,_loadTimer=null,_stageOn=true,shellEntered=false,libHasData=false;
+function libBanner(text,isErr){
+  let b=document.getElementById('libBanner');
+  if(!text){if(b)b.remove();return;}
+  if(!b){b=document.createElement('div');b.id='libBanner';
+    b.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:999;padding:8px 18px;border-radius:999px;background:rgba(30,30,32,.82);backdrop-filter:blur(14px);color:#fff;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;max-width:92vw';
+    document.body.appendChild(b);}
+  b.innerHTML='<span>'+esc(text)+'</span>'+(isErr?'<button class="btn" style="padding:2px 12px" onclick="location.reload()">重试</button>':'');
+}
 function setLoadStage(text){if(!_stageOn)return;
   if(!_loadT0)_loadT0=Date.now();
-  const render=()=>{const el=document.getElementById('loadStage');if(el)el.textContent=text+'（已等待 '+Math.round((Date.now()-_loadT0)/1000)+' 秒）';};
-  if(!document.getElementById('loadStage'))app.innerHTML='<p class="muted" id="loadStage"></p>';
+  const render=()=>{const t=text+'（已等待 '+Math.round((Date.now()-_loadT0)/1000)+' 秒）';
+    if(shellEntered){libBanner(t);return;}
+    const el=document.getElementById('loadStage');if(el)el.textContent=t;};
+  if(!shellEntered&&!document.getElementById('loadStage'))app.innerHTML='<p class="muted" id="loadStage"></p>';
   render();clearInterval(_loadTimer);_loadTimer=setInterval(render,1000);
 }
-function stopLoadStage(){clearInterval(_loadTimer);_loadTimer=null;_loadT0=0;_stageOn=false;}
+function stopLoadStage(){clearInterval(_loadTimer);_loadTimer=null;_loadT0=0;_stageOn=false;libBanner('');}
+function enterShell(){
+  // 登录确认后立刻进界面骨架：先清内嵌数据（绝不冒充），专辑/歌单异步填充
+  shellEntered=true;
+  document.getElementById('nav').style.visibility='';document.getElementById('nav').style.display='';
+  const sb=document.querySelector('.searchbox');if(sb){sb.style.visibility='';sb.style.display='';}
+  discoverView();
+}
+let _rerenderT=0;
+function rerenderLibView(){
+  const now=Date.now();if(now-_rerenderT<700)return;_rerenderT=now;
+  if(loadFailed)return;
+  const d=document.getElementById('detail');if(d&&d.style.display!=='none'&&d.innerHTML)return;
+  if(curView==='discover')discoverView();
+  else if(curView==='albums')albumWall();
+  else if(curView==='playlists')plView();
+}
 function showLoadFailure(title,msg){
   loadFailed=true;stopLoadStage();albums=[];playlists=[];playQueue=[];queueIdx=-1;curSong=null;
   document.getElementById('nav').style.display='none';
@@ -1718,9 +1744,20 @@ async function detectLocal(){
   if(localStorage.getItem('customAvatar'))setAvatar(localStorage.getItem('customAvatar'));else if(j.avatar)setAvatar(j.avatar);
   if(!loggedIn){stopLoadStage();loginGate();return;}
   showUserChip();
-  setLoadStage('正在加载 '+myName+' 的音乐库：确认账号…');
-  try{await loadLibrary();stopLoadStage();try{startStats();}catch(e){}}
-  catch(e){diag.libraryError=e.message||String(e);showLoadFailure('音乐库加载失败','没能拉到 '+myName+' 的收藏数据。'+(e.message||e));}
+  // 先秒进界面：有同账号缓存先显缓存，没有就空骨架+灵感歌曲，收藏异步填充
+  const descById0=new Map(albums.map(a=>[a[5],a[4]]));
+  const colorById0=new Map(albums.map(a=>[a[5],[a[6]||'',a[7]||'']]));
+  albums=[];playlists=[];meta={...meta,albums:0,playlists:0,playlistTracks:0,albumTracks:0};
+  coverByAlbum=new Map();albumById=new Map();albumByName=new Map();
+  try{const c=JSON.parse(localStorage.getItem('libCache')||'null');
+    if(c&&String(c.uid)===String(myUid)&&Array.isArray(c.albums))applyLibrary({uid:myUid,albums:c.albums,playlists:c.playlists,source:'本地缓存'},descById0,colorById0);}catch(e){}
+  enterShell();
+  setLoadStage('正在同步 '+myName+' 的收藏…');
+  try{await loadLibrary(descById0,colorById0);stopLoadStage();rerenderLibView();
+    setTimeout(()=>{try{startStats();}catch(e){}},6000); /* 统计延后，不抢拉库带宽 */}
+  catch(e){diag.libraryError=e.message||String(e);stopLoadStage();
+    if(libHasData)libBanner('收藏同步失败：'+(e.message||e),true);
+    else showLoadFailure('音乐库加载失败','没能拉到 '+myName+' 的收藏数据。'+(e.message||e));}
 }
 function showUserChip(){
   const b=document.createElement('button');
@@ -1729,10 +1766,11 @@ function showUserChip(){
   document.querySelector('.top').appendChild(b);
 }
 function applyLibrary(j,descById,colorById){
-  diag.serverBuild=j.serverBuild||diag.serverBuild;diag.librarySource=j.source||'';
-  if(!myUid||!j.uid||String(j.uid)!==String(myUid))throw new Error('账号数据不一致，请退出重新登录');
-  albums=j.albums.map(a=>{const c=colorById.get(a[5])||['',''];return[a[0],a[1],a[2],a[3],descById.get(a[5])||'',a[5],c[0],c[1]];});
-  playlists=Array.isArray(j.playlists)?j.playlists:[];
+  diag.serverBuild=j.serverBuild||diag.serverBuild;if(j.source)diag.librarySource=j.source;
+  if(j.uid&&(!myUid||String(j.uid)!==String(myUid)))throw new Error('账号数据不一致，请退出重新登录');
+  if(Array.isArray(j.albums))albums=j.albums.map(a=>{const c=colorById.get(a[5])||['',''];return[a[0],a[1],a[2],a[3],descById.get(a[5])||'',a[5],c[0],c[1]];});
+  if(Array.isArray(j.playlists))playlists=j.playlists;
+  if(albums.length||playlists.length)libHasData=true;
   meta={...meta,albums:albums.length,playlists:playlists.length,
     playlistTracks:playlists.reduce((n,p)=>n+(p.count||0),0),
     albumTracks:albums.reduce((n,a)=>n+(a[2]||0),0)};
@@ -1745,52 +1783,45 @@ function applyLibrary(j,descById,colorById){
   }
 }
 async function fetchLibraryFresh(descById,colorById){
-  const deadline=Date.now()+65000; // 拉库总上限 65 秒，绝不无限加载
-  setLoadStage('正在加载 '+myName+' 的音乐库：向本地服务请求收藏…');
+  const deadline=Date.now()+60000;
+  setLoadStage('正在同步 '+myName+' 的收藏…');
   let r=await fetchTimeout('/api/library?async=1',{cache:'no-store'},10000,'请求音乐库');
   let j=await r.json().catch(()=>({}));
-  if(r.ok&&j.jobId){ // 新版服务端：轮询进度
-    const jobId=j.jobId;let fails=0;
-    while(true){
-      if(Date.now()>deadline)throw new Error('拉取音乐库超时（65秒），网易云接口无响应或网络太差，请重试');
-      await new Promise(res=>setTimeout(res,400));
-      try{
-        r=await fetchTimeout('/api/library/progress?id='+encodeURIComponent(jobId),{cache:'no-store'},5000,'查询拉取进度');
-        j=await r.json().catch(()=>({}));fails=0;
-      }catch(e){if(++fails>=3)throw e;continue;}
-      if(!r.ok)throw new Error(j.error||('服务器返回 '+r.status));
-      const pr=j.progress||{};
-      if(j.state==='running'){
-        setLoadStage('正在加载 '+myName+' 的音乐库：'+(pr.stage||'拉取中…')+(pr.total?('（'+(pr.albums||0)+' / '+pr.total+' 张）'):(pr.albums?('（已拉 '+pr.albums+' 张）'):'')));
-        continue;
-      }
-      if(j.state==='error')throw new Error(j.error||'网易云收藏拉取失败');
-      if(j.state==='done'){j=j.data||{};break;}
-      throw new Error('拉取进度状态异常：'+(j.state||'未知'));
-    }
-  }else if(!r.ok||!Array.isArray(j.albums)){ // 旧版服务端直返或报错
+  if(r.ok&&Array.isArray(j.albums)){ // 缓存秒回（可能带后台刷新 jobId）
+    applyLibrary(j,descById,colorById);rerenderLibView();
+    try{localStorage.setItem('libCache',JSON.stringify({uid:myUid,at:Date.now(),albums:j.albums,playlists:j.playlists||[]}));}catch(e){}
+    if(!j.jobId)return j;
+  }else if(!(r.ok&&j.jobId)){
     throw new Error(j.error||('服务器返回 '+r.status+'，请确认已替换最新 server.js 并重启应用'));
+  }
+  const jobId=j.jobId;let fails=0;
+  while(true){
+    if(Date.now()>deadline)throw new Error('拉取音乐库超时，网易云接口无响应或网络太差，请重试');
+    await new Promise(res=>setTimeout(res,250));
+    try{
+      r=await fetchTimeout('/api/library/progress?id='+encodeURIComponent(jobId),{cache:'no-store'},5000,'查询拉取进度');
+      j=await r.json().catch(()=>({}));fails=0;
+    }catch(e){if(++fails>=4)throw e;continue;}
+    if(!r.ok)throw new Error(j.error||('服务器返回 '+r.status));
+    const pr=j.progress||{};
+    if(j.partial&&(j.partial.albums||j.partial.playlists)){ // 谁先回来谁先显示
+      applyLibrary({uid:myUid,albums:j.partial.albums||undefined,playlists:j.partial.playlists||undefined},descById,colorById);
+      rerenderLibView();
+    }
+    if(j.state==='running'){
+      setLoadStage('正在同步 '+myName+' 的收藏：'+(pr.stage||'拉取中…')+(pr.total?('（'+(pr.albums||0)+' / '+pr.total+' 张）'):''));
+      continue;
+    }
+    if(j.state==='error')throw new Error(j.error||'网易云收藏拉取失败');
+    if(j.state==='done'){j=j.data||{};break;}
+    throw new Error('拉取进度状态异常：'+(j.state||'未知'));
   }
   if(!Array.isArray(j.albums))throw new Error('服务器返回的音乐库数据异常');
   applyLibrary(j,descById,colorById);
   try{localStorage.setItem('libCache',JSON.stringify({uid:myUid,at:Date.now(),albums:j.albums,playlists:j.playlists||[]}));}catch(e){}
   return j;
 }
-async function loadLibrary(){
-  const descById=new Map(albums.map(a=>[a[5],a[4]]));
-  const colorById=new Map(albums.map(a=>[a[5],[a[6]||'',a[7]||'']]));
-  // 本地缓存上次的库（同账号）先秒显，后台刷新最新收藏
-  let cached=null;
-  try{const c=JSON.parse(localStorage.getItem('libCache')||'null');
-    if(c&&String(c.uid)===String(myUid)&&Array.isArray(c.albums))cached=c;}catch(e){}
-  if(cached){
-    applyLibrary({uid:myUid,albums:cached.albums,playlists:cached.playlists,source:'本地缓存'},descById,colorById);
-    fetchLibraryFresh(descById,colorById).then(()=>{
-      stopLoadStage();
-      if(!loadFailed&&curView==='discover'&&!document.querySelector('#detail')?.offsetParent)discoverView();
-    }).catch(e=>{stopLoadStage();diag.libraryError='后台刷新失败：'+(e.message||e);});
-    return;
-  }
+async function loadLibrary(descById,colorById){
   await fetchLibraryFresh(descById,colorById);
 }
 function loginGate(){
