@@ -640,11 +640,19 @@ body::before{will-change:transform;transform:translateZ(0)}
 .sc-item{transition:transform .55s cubic-bezier(.22,1.25,.36,1),filter .45s ease,opacity .45s ease}
 
 .sc-stage{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:30px;padding:26px;pointer-events:none;perspective:1200px}
-.sc-big{position:relative;flex:none;width:var(--sc-big,340px);aspect-ratio:1;background:none;border:none;padding:0;cursor:pointer;opacity:0;pointer-events:none;transform-origin:50% 50%;transition:transform .62s cubic-bezier(.22,1.18,.36,1),opacity .5s ease;will-change:transform}
+.sc-big{position:relative;flex:none;width:var(--sc-big,340px);aspect-ratio:1;background:none;border:none;padding:0;cursor:pointer;opacity:0;pointer-events:none;transform-origin:50% 50%;transition:transform 1.2s cubic-bezier(.16,1.08,.3,1),opacity .7s ease;will-change:transform}
 .sc-stage.show .sc-big{pointer-events:auto}
 .sc-big .sc-record{transform:none;border-radius:6px;box-shadow:0 46px 90px rgba(0,0,0,.75),0 10px 26px rgba(0,0,0,.6)}
 .sc-info{position:relative;flex:none;width:300px;max-width:36%;max-height:88%;overflow:auto;background:rgba(20,20,27,.88);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:18px 20px;opacity:0;pointer-events:none;transform:translateX(22px);transition:opacity .3s ease,transform .4s cubic-bezier(.22,1.2,.36,1);box-shadow:0 24px 56px rgba(0,0,0,.6)}
-.sc-stage.show .sc-info{opacity:1;transform:translateX(0);pointer-events:auto;transition:opacity .4s ease .16s,transform .5s cubic-bezier(.22,1.2,.36,1) .16s}
+.sc-stage.show .sc-info{opacity:1;transform:translateX(0);pointer-events:auto;transition:opacity .45s ease .3s,transform .7s cubic-bezier(.16,1.1,.3,1) .3s}
+.sc-info.swap{opacity:0!important;transform:translateX(14px)!important;transition:opacity .22s ease,transform .22s ease!important}
+.sc-ghost{position:absolute;z-index:39;pointer-events:none;will-change:transform,opacity}
+.sc-ghost .sc-record{transform:none;border-radius:6px;box-shadow:0 40px 80px rgba(0,0,0,.7)}
+@keyframes scFloat{0%,100%{transform:translateY(0) scale(1) rotateZ(0deg)}50%{transform:translateY(-7px) scale(1.016) rotateZ(.35deg)}}
+.sc-big.settled .sc-record{animation:scFloat 5.2s ease-in-out infinite}
+@keyframes scSheen{0%{background-position:130% 0}55%,100%{background-position:-60% 0}}
+.sc-big .sc-record::before{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.34) 47%,rgba(255,255,255,.08) 56%,transparent 72%);background-size:260% 100%;background-position:130% 0}
+.sc-big.settled .sc-record::before{animation:scSheen 6.5s ease-in-out infinite}
 .sc-info h3{margin:0 0 3px;font-size:19px;line-height:1.3}
 .sc-info .sc-artist{color:var(--muted);font-size:14px;margin-bottom:10px}
 .sc-info .sc-desc{font-size:13px;line-height:1.6;color:#d8d5e2;margin:0 0 12px}
@@ -666,7 +674,7 @@ body::before{will-change:transform;transform:translateZ(0)}
 @media(max-width:640px){.searchbox{margin-left:0;width:100%}.searchbox input{width:100%}.energy{display:none}}
 
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.17";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.18";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1989,7 +1997,23 @@ function renderShowcase(){
     renderShowcase();
   });
   const stage=document.getElementById('scStage'),big=document.getElementById('scBig'),bigImg=document.getElementById('scBigImg');
-  let hoverId=null,lastEl=null,intentTimer=null,clearTimer=null;
+  let hoverId=null,lastEl=null,intentTimer=null,clearTimer=null,settled=false,settleTimer=null,swapToken=0;
+  let tiltX=0,tiltY=0,tgtX=0,tgtY=0,tiltRaf=null;
+  const BASE_T='translate(0,0) scale(1)';
+  const applyTilt=()=>{
+    tiltX+=(tgtX-tiltX)*.08;tiltY+=(tgtY-tiltY)*.08;
+    if(hoverId!==null&&settled)big.style.transform=`${BASE_T} rotateY(${(-9+tiltY).toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg) rotateZ(-2deg)`;
+    if(hoverId!==null&&(Math.abs(tgtX-tiltX)>.01||Math.abs(tgtY-tiltY)>.01))tiltRaf=requestAnimationFrame(applyTilt);
+    else tiltRaf=null;
+  };
+  const kickTilt=()=>{if(!tiltRaf&&settled)tiltRaf=requestAnimationFrame(applyTilt);};
+  sec.addEventListener('mousemove',e=>{
+    if(hoverId===null||!settled)return;
+    const r=big.getBoundingClientRect();
+    const nx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(r.width*.9)));
+    const ny=Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/(r.height*.9)));
+    tgtY=nx*6;tgtX=-ny*6;kickTilt();
+  });
   const fillInfo=a=>{
     const inf=scAlbumInfo(a);
     info.innerHTML=`<h3>${esc(a[0])}</h3><div class="sc-artist">${esc(a[1])}</div>
@@ -2008,36 +2032,62 @@ function renderShowcase(){
     if(!br.width)return null;
     return {dx:(ir.left+ir.width/2)-(br.left+br.width/2),dy:(ir.top+ir.height/2)-(br.top+br.height/2),s:ir.width/br.width};
   };
+  const spawnGhost=()=>{
+    const br=big.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+    if(!br.width||!bigImg.src)return;
+    const g=document.createElement('div');g.className='sc-ghost';
+    g.style.cssText=`left:${br.left-sr.left}px;top:${br.top-sr.top}px;width:${br.width}px;height:${br.height}px;transition:transform .85s cubic-bezier(.3,.7,.3,1),opacity .85s ease;transform:rotateY(-9deg) rotateZ(-2deg)`;
+    g.innerHTML=`<span class="sc-record"><img referrerpolicy="no-referrer" src="${bigImg.src}" alt=""></span>`;
+    stage.appendChild(g);void g.offsetWidth;
+    g.style.opacity='0';
+    g.style.transform='translateX(-56px) scale(.9) rotateY(-16deg) rotateZ(-5deg)';
+    setTimeout(()=>g.remove(),900);
+  };
   const activate=(el,a)=>{
     clearTimeout(clearTimer);
     if(hoverId===a[5])return;
-    hoverId=a[5];lastEl=el;
+    const switching=hoverId!==null;
+    hoverId=a[5];lastEl=el;settled=false;
+    clearTimeout(settleTimer);big.classList.remove('settled');
+    tiltX=tiltY=tgtX=tgtY=0;
     sec.classList.add('sc-hover');
     sec.querySelectorAll('.sc-item').forEach(x=>x.classList.toggle('taken',x===el));
     const sr=sec.getBoundingClientRect();
     const bigSize=Math.max(210,Math.min(sr.height*0.8,sr.width*0.36,440));
     sec.style.setProperty('--sc-big',bigSize+'px');
+    if(switching)spawnGhost();
     big.dataset.albumId=a[5];big.setAttribute('aria-label',a[0]);
     bigImg.style.visibility='';bigImg.src=cover(a[3],500);
-    fillInfo(a);
+    const tk=++swapToken;
+    if(switching){
+      info.classList.add('swap');
+      setTimeout(()=>{if(tk===swapToken){fillInfo(a);info.classList.remove('swap');}},230);
+    }else fillInfo(a);
     stage.classList.add('show');
     const f=flipFrom(el);
     if(f){
       big.style.transition='none';
-      big.style.opacity='1';
+      big.style.opacity=switching?'0':'1';
       big.style.transform=`translate(${f.dx}px,${f.dy}px) scale(${f.s}) rotateY(0deg) rotateZ(0deg)`;
       void big.offsetWidth;
       big.style.transition='';
     }
     big.style.opacity='1';
-    big.style.transform='translate(0,0) scale(1) rotateY(-9deg) rotateZ(-2deg)';
+    big.style.transform=`${BASE_T} rotateY(-9deg) rotateZ(-2deg)`;
+    settleTimer=setTimeout(()=>{
+      if(hoverId!==a[5])return;
+      settled=true;big.classList.add('settled');
+      big.style.transition='none';kickTilt();
+    },1250);
   };
   const clearHover=()=>{
-    clearTimeout(intentTimer);clearTimeout(clearTimer);
+    clearTimeout(intentTimer);clearTimeout(clearTimer);clearTimeout(settleTimer);
     if(hoverId===null)return;
-    hoverId=null;
+    hoverId=null;settled=false;swapToken++;
+    big.classList.remove('settled');info.classList.remove('swap');
     sec.classList.remove('sc-hover');
     stage.classList.remove('show');
+    big.style.transition='transform .8s cubic-bezier(.3,.7,.3,1),opacity .6s ease';
     const f=lastEl&&lastEl.isConnected?flipFrom(lastEl):null;
     if(f)big.style.transform=`translate(${f.dx}px,${f.dy}px) scale(${f.s}) rotateY(0deg) rotateZ(0deg)`;
     big.style.opacity='0';
