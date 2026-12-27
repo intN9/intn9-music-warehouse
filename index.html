@@ -594,7 +594,7 @@ body::before{will-change:transform;transform:translateZ(0)}
 @media(max-width:640px){.searchbox{margin-left:0;width:100%}.searchbox input{width:100%}.energy{display:none}}
 
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.11";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.12";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -752,6 +752,27 @@ function watchUpdate(){
     }catch(e){window._updWatch=false;toast.className='';}
   };
   poll();
+}
+
+
+// 自动标注：无标注歌曲向服务端查 Deezer BPM（精确匹配），结果并入 annById
+const _autoTried=new Set();
+async function autoAnnotate(tracks){
+  if(!localMode)return;
+  const need=tracks.filter(t=>{const id=t.id||t[0];return id&&!annById.has(id)&&!_autoTried.has(id);}).slice(0,40);
+  if(!need.length)return;
+  need.forEach(t=>_autoTried.add(t.id||t[0]));
+  try{
+    const songs=need.map(t=>({id:t.id||t[0],name:t.name||t[1],artist:t.artist||t.artists||t[2]||''}));
+    const j=await (await fetch('/api/annotate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({songs})})).json();
+    if(!j.ok)return;
+    let changed=false;
+    for(const sg of songs){
+      const bpm=j.bpm[sg.id];
+      if(bpm){annById.set(sg.id,{i:sg.id,n:sg.name,a:sg.artist,al:'',b:bpm,k:null,e:null,m:[],g:[],auto:true});changed=true;}
+    }
+    if(changed&&window._reRenderDetail)window._reRenderDetail();
+  }catch(e){}
 }
 
 function settingsView(){
@@ -1598,11 +1619,13 @@ async function albumDetail(id,keepQueue){recordNav({type:'album',arg:id});
   <table><thead><tr><th>#</th><th></th><th>歌名</th><th>艺人</th><th>标注</th><th></th></tr></thead><tbody>
   ${tracks.map((t,j)=>{const s=annById.get(t[0]);
     return `<tr data-sid="${t[0]}" data-qidx="${j}" title="双击播放"><td>${j+1}</td><td>${playBtn(t[0],t[1],t[2]||artist,a?a[3]:'')}</td><td>${esc(t[1])}</td><td>${esc(t[2]||artist)}</td>
-    <td class="muted">${s?`${s.b!=null?s.b+' BPM':'BPM 未标注'} · ${s.k?esc(s.k):'调性未标注'} · 能量 ${s.e??'-'} · ${esc((s.m||[]).join(' '))}`:'未标注'}</td>
+    <td class="muted">${s?`${s.b!=null?s.b+' BPM'+(s.auto?'（自动）':''):'BPM 未标注'} · ${s.k?esc(s.k):'调性未标注'} · 能量 ${s.e??'-'} · ${esc((s.m||[]).join(' '))}`:'未标注'}</td>
     <td>${dlBtn(t[0],t[1],t[2]||artist)}</td></tr>`;}).join('')}
   </tbody></table>`;
   bindBack();
   window.scrollTo(0,0);
+  window._reRenderDetail=()=>{if(detailEl&&detailEl.innerHTML.includes('albumhead'))albumDetail(id,true);};
+  autoAnnotate(tracks.map(t=>({id:t[0],name:t[1],artist:t[2]||artist})));
 }
 let discoverSongs=null;
 function discoverView(){
