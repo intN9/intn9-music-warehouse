@@ -583,7 +583,7 @@ body.electron .np-close{top:auto}
 @media(max-width:640px){.searchbox{margin-left:0;width:100%}.searchbox input{width:100%}.energy{display:none}}
 
 </style>
-<script>window.APP_VERSION="2026-12-27-60254.3";</script></head>
+<script>window.APP_VERSION="2026-12-27-60254.4";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -754,7 +754,8 @@ function settingsView(){
   <div class="set-group"><div class="set-title">关于</div>
     <div class="set-item" id="eggItem"><div class="set-main"><b>intN9 音乐仓库</b>
     <span class="muted">收藏专辑 ${meta.albums.toLocaleString()} 张 · 已标注 ${meta.annotated.toLocaleString()} 首 · 更新于 ${esc(meta.updated)} · 版本 ${esc(window.APP_VERSION||'')}</span></div></div>
-    ${localMode?`<div class="set-item"><div class="set-main"><b>热更新</b><span class="muted" id="updState">从 GitHub 仓库拉取最新版界面与标注</span></div>
+    ${localMode?`<div class="set-item"><div class="set-main"><b>更新代理</b><span class="muted">仅热更新走代理，如 127.0.0.1:7890，留空直连</span></div><input class="set-input" id="proxyInput" placeholder="127.0.0.1:7890" style="width:170px"><button class="set-btn" id="proxySave">保存</button></div>
+    <div class="set-item"><div class="set-main"><b>热更新</b><span class="muted" id="updState">从 GitHub 仓库拉取最新版界面与标注</span></div>
       <button class="btn" id="updBtn">检查更新</button></div>`:''}
   </div>`;
   let eggN=0;
@@ -770,15 +771,18 @@ function settingsView(){
       setTimeout(()=>{d.classList.remove('show');setTimeout(()=>d.remove(),400);},3600);
     }
   };
+  const proxyInput=document.getElementById('proxyInput');
+  if(proxyInput){proxyInput.value=localStorage.getItem('updateProxy')||'';
+    document.getElementById('proxySave').onclick=()=>{localStorage.setItem('updateProxy',proxyInput.value.trim());alert('已保存');};}
   const updBtn=document.getElementById('updBtn');
   if(updBtn)updBtn.onclick=async()=>{
     const st=document.getElementById('updState');st.textContent='正在检查…';updBtn.disabled=true;
     try{
-      const j=await (await fetch('/api/update/check')).json();
+      const px=encodeURIComponent(localStorage.getItem('updateProxy')||'');const j=await (await fetch('/api/update/check?proxy='+px)).json();
       if(!j.ok){st.textContent=j.error;updBtn.disabled=false;return;}
       if(j.remote.version===window.APP_VERSION){st.textContent='已是最新版（'+j.remote.version+'）';updBtn.disabled=false;return;}
       st.textContent='发现新版 '+j.remote.version+'，正在下载…';
-      const r=await (await fetch('/api/update/apply',{method:'POST'})).json();
+      const r=await (await fetch('/api/update/apply?proxy='+px,{method:'POST'})).json();
       if(!r.ok){st.textContent=r.error;updBtn.disabled=false;return;}
       st.textContent='更新完成，正在重启界面…';
       setTimeout(()=>location.reload(),600);
