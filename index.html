@@ -1046,8 +1046,39 @@ body.electron .cdp{padding-top:88px}
 #audioDeviceToast{position:fixed;left:50%;bottom:112px;z-index:520;max-width:min(520px,calc(100vw - 32px));transform:translate(-50%,14px);padding:11px 17px;border-radius:999px;background:rgba(30,30,36,.92);border:1px solid rgba(255,255,255,.15);box-shadow:0 18px 48px rgba(0,0,0,.5);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);color:#fff;font-size:13px;text-align:center;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease}
 #audioDeviceToast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:560px){#audioDeviceToast{bottom:96px}.audio-device-panel{width:calc(100vw - 20px)}}
+
+/* ===== 睡眠定时面板（三播放界面） ===== */
+.cdj-hotcues{grid-template-columns:38px repeat(8,1fr) 66px 92px auto}
+.hotcue-sleep{cursor:pointer;color:#7dd3fc!important;border-color:rgba(125,211,252,.5)!important;letter-spacing:.1em;font-size:11px;transition:transform .12s ease,background .15s ease}
+.hotcue-sleep:hover{background:rgba(125,211,252,.14)}
+.hotcue-sleep:active{transform:scale(.94)}
+.hotcue-sleep.on{background:rgba(125,211,252,.22);box-shadow:inset 0 0 12px rgba(125,211,252,.35)}
+.sleep-pop{position:absolute;z-index:70;width:300px;max-width:calc(100vw - 24px);padding:16px;border-radius:18px;background:rgba(24,24,30,.94);border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.66);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);color:#f5f5f7;animation:fadeUp .2s ease both;box-sizing:border-box}
+.sleep-pop-title{font-size:15px;font-weight:700}
+.sleep-pop-state{margin-top:3px;font-size:12px;color:rgba(255,255,255,.55)}
+.sleep-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.sleep-chip{flex:1 1 30%;padding:9px 4px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#f5f5f7;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s ease,transform .1s ease}
+.sleep-chip:hover{background:var(--accent);border-color:var(--accent)}
+.sleep-chip:active{transform:scale(.95)}
+.sleep-custom{display:flex;gap:8px;margin-top:10px}
+.sleep-custom input{flex:1;min-width:0;padding:9px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f5f5f7;font-size:13px;box-sizing:border-box}
+.sleep-start{padding:9px 18px;border-radius:11px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.sleep-start:active{transform:scale(.95)}
+.sleep-off{width:100%;margin-top:10px;padding:9px;border-radius:11px;border:1px solid rgba(250,45,72,.5);background:rgba(250,45,72,.12);color:#ff8fa3;font-size:13px;font-weight:600;cursor:pointer}
+.sleep-pop-cdj{border-radius:10px;background:rgba(14,16,20,.96);border-color:rgba(125,211,252,.45);font-family:ui-monospace,Menlo,Consolas,monospace}
+.sleep-pop-cdj .sleep-pop-title{color:#7dd3fc;letter-spacing:.14em;font-size:13px}
+.sleep-pop-cdj .sleep-chip{border-radius:7px}
+.sleep-pop-cdj .sleep-chip:hover{background:rgba(125,211,252,.3);border-color:#7dd3fc}
+.sleep-pop-cdj .sleep-start{background:#0ea5e9}
+.sleep-pop-apple{border-radius:22px;background:rgba(40,40,46,.72)}
+.sleep-pop-cd{border-radius:8px;background:linear-gradient(180deg,#26262c,#17171c);border-color:rgba(255,255,255,.2)}
+.sleep-pop-cd .sleep-pop-title{color:#4ade80;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;font-size:13px}
+.sleep-pop-cd .sleep-pop-state{color:rgba(74,222,128,.65);font-family:ui-monospace,Menlo,Consolas,monospace}
+.sleep-pop-cd .sleep-chip{border-radius:6px;box-shadow:0 2px 0 rgba(0,0,0,.55)}
+.sleep-pop-cd .sleep-chip:hover{background:rgba(74,222,128,.25);border-color:#4ade80}
+.sleep-pop-cd .sleep-start{background:#16a34a;border-radius:6px}
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.33";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.34";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1530,17 +1561,10 @@ function settingsView(){
   document.getElementById('accentPick').addEventListener('input',e=>setAccent(e.target.value));
   document.getElementById('sleepStart').onclick=()=>{
     const m=parseFloat(document.getElementById('sleepMin').value);
-    if(!m||m<=0)return;
-    clearTimeout(window._sleepTimer);
-    document.getElementById('sleepState').textContent=m+' 分钟后停止播放';
-    window._sleepUntil=Date.now()+m*60000;
-    window._sleepTimer=setTimeout(()=>{window._sleepTimer=null;window._sleepUntil=0;if(typeof WA!=='undefined'&&WA.cur)waSetPlaying(false);
-      document.getElementById('sleepState').textContent='关闭';},m*60000);
+    if(m>0)setSleepTimer(m);
   };
-  document.getElementById('sleepStop').onclick=()=>{
-    clearTimeout(window._sleepTimer);window._sleepTimer=null;window._sleepUntil=0;
-    document.getElementById('sleepState').textContent='关闭';
-  };
+  document.getElementById('sleepStop').onclick=()=>clearSleepTimer();
+  syncSleepUI();
   document.getElementById('avatarFile').addEventListener('change',e=>{
     const f=e.target.files[0];if(!f)return;
     cropImage(f,1,512,dataUrl=>{
@@ -2308,6 +2332,72 @@ function toggleQueuePanel(){
   document.getElementById('qClose').onclick=()=>panel.remove();
   scrollQueueToCurrent(panel.querySelector('.q-list'));
 }
+/* ===== 睡眠定时：设置页与三播放界面共用同一状态 ===== */
+function sleepRemainMin(){return window._sleepUntil?Math.max(0,Math.ceil((window._sleepUntil-Date.now())/60000)):0;}
+function syncSleepUI(){
+  const on=!!window._sleepTimer,remain=sleepRemainMin();
+  const st=document.getElementById('sleepState');
+  if(st)st.textContent=on?('剩余约 '+remain+' 分钟后停止播放'):'关闭';
+  document.querySelectorAll('[data-sleep-btn]').forEach(btn=>{
+    btn.classList.toggle('on',on);
+    btn.title=on?('睡眠定时已开启，剩余约 '+remain+' 分钟，点击改时或取消'):'睡眠定时：点击选择分钟';
+    btn.setAttribute('aria-label',btn.title);
+    const lab=btn.querySelector('[data-sleep-label]');
+    if(lab)lab.textContent=on?(btn.dataset.sleepBtn==='cdj'?('SLEEP '+remain+'m'):('睡眠 '+remain+' 分钟')):(btn.dataset.sleepBtn==='cdj'?'SLEEP':'睡眠定时');
+  });
+  const flags=document.querySelector('#cdpFlags');
+  if(flags&&on&&!flags.textContent.includes('SLEEP'))flags.textContent=(flags.textContent+'  SLEEP '+remain+'m').trim();
+  if(flags&&!on)flags.textContent=flags.textContent.replace(/\s*SLEEP( \d+m)?/,'').trim();
+}
+function setSleepTimer(min){
+  const m=Math.max(1,Math.min(600,Math.round(min)));
+  clearTimeout(window._sleepTimer);
+  window._sleepUntil=Date.now()+m*60000;
+  window._sleepTimer=setTimeout(()=>{window._sleepTimer=null;window._sleepUntil=0;
+    if(typeof WA!=='undefined'&&WA.cur)waSetPlaying(false);syncSleepUI();},m*60000);
+  syncSleepUI();
+}
+function clearSleepTimer(){clearTimeout(window._sleepTimer);window._sleepTimer=null;window._sleepUntil=0;syncSleepUI();}
+setInterval(()=>{if(window._sleepTimer)syncSleepUI();},5000);
+/* 播放界面睡眠面板：快捷分钟 + 自定义 + 关闭，variant 贴合各界面风格 */
+function openSleepPanel(np,btn,variant){
+  const old=np.querySelector('.sleep-pop');
+  if(old){old.remove();return;}
+  const on=!!window._sleepTimer,remain=sleepRemainMin();
+  const pop=document.createElement('div');pop.className='sleep-pop sleep-pop-'+variant;
+  pop.setAttribute('role','dialog');pop.setAttribute('aria-label','睡眠定时');
+  pop.innerHTML='<div class="sleep-pop-title">睡眠定时</div>'
+    +'<div class="sleep-pop-state">'+(on?('已开启 · 剩余约 '+remain+' 分钟'):'未开启 · 到时自动暂停')+'</div>'
+    +'<div class="sleep-chips">'+[15,30,45,60,90].map(m=>'<button class="sleep-chip" data-sleep-min="'+m+'">'+m+' 分钟</button>').join('')+'</div>'
+    +'<div class="sleep-custom"><input type="number" min="1" max="600" placeholder="自定义分钟" aria-label="自定义分钟"><button class="sleep-start">开启</button></div>'
+    +(on?'<button class="sleep-off">关闭定时</button>':'');
+  np.appendChild(pop);
+  const r=btn.getBoundingClientRect(),nr=np.getBoundingClientRect();
+  const pw=pop.offsetWidth,ph=pop.offsetHeight;
+  let left=r.left+r.width/2-nr.left-pw/2;
+  left=Math.max(12,Math.min(left,nr.width-pw-12));
+  let top=r.top-nr.top-ph-12;
+  if(top<12)top=r.bottom-nr.top+12;
+  pop.style.left=left+'px';pop.style.top=top+'px';
+  pop.querySelectorAll('[data-sleep-min]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();setSleepTimer(+b.dataset.sleepMin);pop.remove();});
+  const input=pop.querySelector('input');
+  const start=()=>{const m=parseFloat(input.value);if(!m||m<=0){input.focus();return;}
+    setSleepTimer(m);pop.remove();};
+  pop.querySelector('.sleep-start').onclick=e=>{e.stopPropagation();start();};
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')start();e.stopPropagation();});
+  const off=pop.querySelector('.sleep-off');
+  if(off)off.onclick=e=>{e.stopPropagation();clearSleepTimer();pop.remove();};
+  setTimeout(()=>document.addEventListener('click',function h(e){
+    if(!pop.isConnected||(!pop.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))){
+      pop.remove();document.removeEventListener('click',h);}
+  }),0);
+}
+function bindSleepBtn(np,btn,variant){
+  if(!btn)return;
+  btn.onclick=e=>{e.stopPropagation();openSleepPanel(np,btn,variant);};
+  syncSleepUI();
+}
 /* ===== 聚焦播放页：多界面框架（CDJ 碟机 / Apple Music / CD 播放器） =====
    npView 记忆在 localStorage；三界面共用 WA 引擎与同一套状态刷新，
    切换界面只重渲染 DOM，不动播放。 */
@@ -2491,7 +2581,7 @@ function renderNpCdj(np){
             <div class="aslider" id="npSeek"><div class="as-fill"></div><div class="as-thumb"></div></div>
             <span class="pb-time" id="npDur">${fmtTime(WA.cur?WA.cur.dur:0)}</span></div>
         </div>
-        <div class="cdj-hotcues"><button class="np-close" id="npClose" title="收起"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5 12 16.5 19 9.5"/></svg></button>${['A','B','C','D','E','F','G','H'].map(c=>`<button class="hotcue" tabindex="-1">${c}</button>`).join('')}<button class="hotcue hotcue-view" id="npViewBtn" title="切换播放界面（CDJ / Apple / CD）">VIEW</button><div class="np-dots" id="npDots" title="配色"><button data-scheme="white"></button><button data-scheme="black"></button><button data-scheme="glass"></button></div></div>
+        <div class="cdj-hotcues"><button class="np-close" id="npClose" title="收起"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5 12 16.5 19 9.5"/></svg></button>${['A','B','C','D','E','F','G','H'].map(c=>`<button class="hotcue" tabindex="-1">${c}</button>`).join('')}<button class="hotcue hotcue-view" id="npViewBtn" title="切换播放界面（CDJ / Apple / CD）">VIEW</button><button class="hotcue hotcue-sleep" id="cdjSleepBtn" data-sleep-btn="cdj" title="睡眠定时：点击选择分钟"><span data-sleep-label>SLEEP</span></button><div class="np-dots" id="npDots" title="配色"><button data-scheme="white"></button><button data-scheme="black"></button><button data-scheme="glass"></button></div></div>
         <div class="deck-mid">
           <div class="cdj-jogwrap">
             <div class="cdj-ring" id="npRing"></div>
@@ -2516,6 +2606,7 @@ function renderNpCdj(np){
       <div class="np-queue"><h2>当前播放${playQueueSource?' · '+esc(playQueueSource):''}</h2><div id="npQueue">${queueListHTML()}</div></div>
     </div>`;
   bindNpViewBtn(np);
+  bindSleepBtn(np,np.querySelector('#cdjSleepBtn'),'cdj');
   const applyScheme=sch=>{
     np.dataset.scheme=sch;
     try{localStorage.setItem('cdjScheme',sch);}catch(e){}
@@ -2648,7 +2739,7 @@ function renderNpApple(np){
           <button class="am-tool" id="amLyricsBtn" title="查看这首歌的标注信息">${AM_ICON.lyrics}<span>标注信息</span></button>
           <button class="am-tool" id="amQueueBtn" title="定位到右侧播放列表的当前歌曲">${AM_ICON.queue}<span>播放列表</span></button>
           <button class="am-tool" id="amModeBtn" title="点击切换播放模式">${AM_ICON.repeat}<em id="amModeOne">1</em><span id="amModeLabel">顺序播放</span></button>
-          <button class="am-tool" id="amSleepBtn" title="睡眠定时：30 分钟后自动暂停">${AM_ICON.moon}<span id="amSleepLabel">睡眠定时</span></button>
+          <button class="am-tool" id="amSleepBtn" data-sleep-btn="apple" title="睡眠定时：点击选择分钟">${AM_ICON.moon}<span id="amSleepLabel" data-sleep-label>睡眠定时</span></button>
         </div>
       </div>
       <aside class="am-queue-panel" id="amQueuePanel" aria-label="播放列表">
@@ -2706,25 +2797,7 @@ function renderNpApple(np){
   };
   syncMode();
   np.querySelector('#amModeBtn').onclick=()=>{cyclePlayMode();syncMode();};
-  const syncSleep=()=>{
-    const btn=np.querySelector('#amSleepBtn');
-    const on=!!window._sleepTimer;
-    btn.classList.toggle('on',on);
-    btn.title=on?'睡眠定时已开启（30 分钟后暂停），点击取消':'睡眠定时：30 分钟后自动暂停';
-    btn.setAttribute('aria-label',btn.title);
-    np.querySelector('#amSleepLabel').textContent=on?'睡眠已开':'睡眠定时';
-  };
-  syncSleep();
-  np.querySelector('#amSleepBtn').onclick=()=>{
-    if(window._sleepTimer){
-      clearTimeout(window._sleepTimer);window._sleepTimer=null;window._sleepUntil=0;
-    }else{
-      window._sleepUntil=Date.now()+30*60000;
-      window._sleepTimer=setTimeout(()=>{window._sleepTimer=null;window._sleepUntil=0;
-        if(typeof WA!=='undefined'&&WA.cur)waSetPlaying(false);syncSleep();},30*60000);
-    }
-    syncSleep();
-  };
+  bindSleepBtn(np,np.querySelector('#amSleepBtn'),'apple');
   const lyrics=np.querySelector('#amLyrics');
   const closeSheets=()=>{lyrics.classList.remove('open');
     np.querySelector('#amLyricsBtn').classList.remove('on');};
@@ -2809,7 +2882,7 @@ function renderNpCd(np){
           <button class="cdp-tool" id="cdpAnnBtn" title="查看这首歌的标注信息">标注信息</button>
           <button class="cdp-tool" id="cdpQueueBtn" title="定位到右侧播放列表的当前歌曲">播放列表</button>
           <button class="cdp-tool" id="cdpModeBtn" title="点击切换播放模式"><span id="cdpModeLabel">顺序播放</span></button>
-          <button class="cdp-tool" id="cdpSleepBtn" title="睡眠定时：30 分钟后自动暂停"><span id="cdpSleepLabel">睡眠定时</span></button>
+          <button class="cdp-tool" id="cdpSleepBtn" data-sleep-btn="cd" title="睡眠定时：点击选择分钟"><span id="cdpSleepLabel" data-sleep-label>睡眠定时</span></button>
         </div>
         <div class="cdp-sheet" id="cdpSheet">
           <div class="cdp-sheet-head"><b>标注信息</b><button class="cdp-sheet-x" data-cdp-close title="关闭标注信息">✕ 关闭</button></div>
@@ -2858,30 +2931,16 @@ function renderNpCd(np){
     np.querySelector('#cdpModeLabel').textContent=label;
     syncFlags();
   };
-  const syncSleep=()=>{
-    const btn=np.querySelector('#cdpSleepBtn');const on=!!window._sleepTimer;
-    btn.classList.toggle('on',on);
-    btn.title=on?'睡眠定时已开启（30 分钟后暂停），点击取消':'睡眠定时：30 分钟后自动暂停';
-    np.querySelector('#cdpSleepLabel').textContent=on?'睡眠已开':'睡眠定时';
-    syncFlags();
-  };
   function syncFlags(){
     const f=np.querySelector('#cdpFlags');if(!f)return;
     const parts=[];
     if(playMode==='loop')parts.push('REPEAT ALL');
     if(playMode==='one')parts.push('REPEAT 1');
-    if(window._sleepTimer)parts.push('SLEEP');
+    if(window._sleepTimer)parts.push('SLEEP '+sleepRemainMin()+'m');
     f.textContent=parts.join('  ');
   }
-  syncMode();syncSleep();
+  syncMode();bindSleepBtn(np,np.querySelector('#cdpSleepBtn'),'cd');syncFlags();
   np.querySelector('#cdpModeBtn').onclick=()=>{cyclePlayMode();syncMode();};
-  np.querySelector('#cdpSleepBtn').onclick=()=>{
-    if(window._sleepTimer){clearTimeout(window._sleepTimer);window._sleepTimer=null;window._sleepUntil=0;}
-    else{window._sleepUntil=Date.now()+30*60000;
-      window._sleepTimer=setTimeout(()=>{window._sleepTimer=null;window._sleepUntil=0;
-        if(typeof WA!=='undefined'&&WA.cur)waSetPlaying(false);syncSleep();},30*60000);}
-    syncSleep();
-  };
   const sheet=np.querySelector('#cdpSheet');
   const closeSheet=()=>{sheet.classList.remove('open');np.querySelector('#cdpAnnBtn').classList.remove('on');};
   np.querySelector('#cdpAnnBtn').onclick=e=>{
