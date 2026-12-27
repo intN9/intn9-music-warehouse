@@ -586,7 +586,7 @@ body.electron .np-close{top:auto}
 /* 性能优化：去掉每行按钮/设置项的毛玻璃（数量多时极耗GPU），保留侧边栏/播放器/搜索 */
 .glass-btn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(255,255,255,.10)}
 .set-item,.set-card{backdrop-filter:none!important}
-.card,.row,.pl,.idx-card{content-visibility:auto;contain-intrinsic-size:auto 220px}
+.card,.pl{content-visibility:auto;contain-intrinsic-size:auto 220px}
 .row{contain-intrinsic-size:auto 64px}
 body::before{will-change:transform;transform:translateZ(0)}
 
@@ -853,7 +853,7 @@ body.electron .am-layout{padding-top:100px}
 #nowPlaying ::-webkit-scrollbar{width:0;height:0;display:none}
 #nowPlaying *{scrollbar-width:none}
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.27";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.28";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -885,14 +885,14 @@ const EMBEDDED={"meta":{"albums":6166,"albumTracks":73537,"playlists":156,"playl
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function load(p){return EMBEDDED[p];}
-let meta,albums,ann,playlists,physical,albumTracks,extraAlbums,plAlbums,coverByAlbum,albumById,albumByName,annById;
+let meta,albums,ann,playlists,physical,albumTracks,extraAlbums,plAlbums,coverByAlbum,albumById,albumByName,annById;let dataReady=false,pendingView=null;
 async function init(){
   [meta,albums,ann,playlists,physical,albumTracks,extraAlbums,plAlbums]=await Promise.all(['meta','albums','annotations','playlists','physical','albumTracks','extraAlbums','plAlbums'].map(load));
   ann=ann.map(s=>({i:s[0],n:s[1],a:s[2],al:s[3],b:s[4],k:s[5],e:s[6],m:Array.isArray(s[7])?s[7]:String(s[7]||'').split('/').map(x=>x.trim()).filter(Boolean),g:Array.isArray(s[8])?s[8]:String(s[8]||'').split('/').map(x=>x.trim()).filter(Boolean)}));
   coverByAlbum=new Map(albums.map(a=>[a[0],a[3]]));
   albumById=new Map(albums.map(a=>[a[5],a]));
   albumByName=new Map(albums.map(a=>[a[0],a]));
-  annById=new Map(ann.map(s=>[s.i,s]));
+  annById=new Map(ann.map(s=>[s.i,s]));dataReady=true;
   try{mergeAutoCache();}catch(e){}
   await document.addEventListener('dblclick',e=>{
   const tr=e.target.closest('tr[data-sid]');
@@ -1382,7 +1382,7 @@ document.getElementById('avatarBtn').onclick=()=>{
   document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));
   settingsView();window.scrollTo(0,0);
 };
-view('discover');
+if(!pendingView)view('discover');
   const backBtn=document.createElement('button');backBtn.id='backBtn';backBtn.title='返回上一界面';
   backBtn.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg>';
   backBtn.onclick=goBack;document.body.appendChild(backBtn);updateBackBtn();
@@ -1436,6 +1436,8 @@ function goBack(){
   updateBackBtn();
 }
 function view(v){curView=v;recordNav({type:'view',arg:v});
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.view===v));
+  if(!dataReady){pendingView=v;app.innerHTML='<p class="muted">加载中…</p>';const t=setInterval(()=>{if(dataReady){clearInterval(t);if(pendingView===v){pendingView=null;view(v);}}},200);return;}
   detailStack=[];detailRestore=null;
   const d=document.getElementById('detail');if(d){d.style.display='none';d.innerHTML='';}
   app.style.display='';
@@ -2812,6 +2814,7 @@ function idxDetail(kind,val){if(kind==='color')return colorView(val);recordNav({
   window.scrollTo(0,0);
 }
 function indexView(){
+  if(!dataReady||!albums||!ann){app.innerHTML='<h1>索引</h1><p class="muted">加载中…</p>';setTimeout(()=>{if(curView==='index')indexView();},400);return;}
   app.innerHTML=`<h1>索引</h1>
   <div class="idx-tabs">
     <button data-tab="artist" class="${idxTab==='artist'?'on':''}">歌手索引</button>
