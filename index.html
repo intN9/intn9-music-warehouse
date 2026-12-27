@@ -1014,8 +1014,40 @@ body.electron .cdp{padding-top:88px}
  .cdp-key{min-height:46px}
  .cdp-knob{width:56px;height:56px}
 }
+
+/* ===== 播放设备（音频输出）选择 ===== */
+.set-device-row{cursor:pointer}
+.set-device-row:hover{background:rgba(255,255,255,.075)}
+.set-device-state{display:block;max-width:min(52vw,520px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-device-chevron{flex:none;color:var(--muted);font-size:22px;line-height:1}
+.pb-device{flex:none}
+.pb-device.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)!important}
+.audio-device-panel{position:fixed;z-index:420;width:min(360px,calc(100vw - 24px));max-height:min(560px,calc(100dvh - 32px));display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:rgba(30,30,36,.92);border:1px solid rgba(255,255,255,.14);box-shadow:0 28px 80px rgba(0,0,0,.62);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%);color:var(--text);animation:fadeUp .2s ease both}
+.audio-device-head{display:flex;align-items:flex-start;gap:12px;padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.audio-device-head-main{flex:1;min-width:0}
+.audio-device-head b{display:block;font-size:16px}
+.audio-device-head span{display:block;margin-top:3px;color:var(--muted);font-size:12px;line-height:1.45}
+.audio-device-close{flex:none;width:30px;height:30px;border:none;border-radius:50%;background:rgba(255,255,255,.09);color:var(--text);cursor:pointer;font-size:15px}
+.audio-device-close:hover{background:rgba(255,255,255,.17)}
+.audio-device-list{overflow-y:auto;padding:8px}
+.audio-device-item{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid transparent;border-radius:13px;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.audio-device-item:hover{background:rgba(255,255,255,.075)}
+.audio-device-item.on{background:color-mix(in srgb,var(--accent) 17%,transparent);border-color:color-mix(in srgb,var(--accent) 42%,transparent)}
+.audio-device-item:disabled{opacity:.55;cursor:wait}
+.audio-device-icon{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);color:var(--muted)}
+.audio-device-item.on .audio-device-icon{color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.audio-device-meta{flex:1;min-width:0}
+.audio-device-meta b,.audio-device-meta span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.audio-device-meta b{font-size:14px;font-weight:600}
+.audio-device-meta span{margin-top:2px;color:var(--muted);font-size:12px}
+.audio-device-check{flex:none;color:var(--accent);font-weight:800}
+.audio-device-note{padding:12px 16px 16px;color:var(--muted);font-size:12.5px;line-height:1.55}
+.audio-device-loading{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px}
+#audioDeviceToast{position:fixed;left:50%;bottom:112px;z-index:520;max-width:min(520px,calc(100vw - 32px));transform:translate(-50%,14px);padding:11px 17px;border-radius:999px;background:rgba(30,30,36,.92);border:1px solid rgba(255,255,255,.15);box-shadow:0 18px 48px rgba(0,0,0,.5);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);color:#fff;font-size:13px;text-align:center;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+#audioDeviceToast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:560px){#audioDeviceToast{bottom:96px}.audio-device-panel{width:calc(100vw - 20px)}}
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.32";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.33";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1432,6 +1464,8 @@ function settingsView(){
     </div>
   </div>
   <div class="set-group"><div class="set-title">播放</div>
+    <div class="set-item set-device-row" id="audioDeviceRow" title="选择播放设备"><div class="set-main"><b>播放设备</b><span class="muted set-device-state" id="audioDeviceState">${esc(localStorage.getItem('audioDeviceLabel')||'系统默认设备')}</span></div>
+      <button class="btn" id="audioDeviceBtn">选择</button><span class="set-device-chevron" aria-hidden="true">›</span></div>
     <div class="set-item"><div class="set-main"><b>睡眠定时</b><span class="muted" id="sleepState">关闭</span></div>
       <input type="number" id="sleepMin" min="1" max="600" placeholder="分钟" style="width:90px">
       <button class="btn" id="sleepStart">开启</button>
@@ -1488,6 +1522,10 @@ function settingsView(){
       watchUpdate();
     }catch(e){st.textContent='检查失败，稍后再试';updBtn.disabled=false;}
   };
+  const audioDeviceRow=document.getElementById('audioDeviceRow');
+  if(audioDeviceRow){
+    audioDeviceRow.onclick=e=>openAudioDevicePicker(audioDeviceRow);
+  }
   app.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{setAccent(b.dataset.c);settingsView();});
   document.getElementById('accentPick').addEventListener('input',e=>setAccent(e.target.value));
   document.getElementById('sleepStart').onclick=()=>{
@@ -1744,7 +1782,263 @@ function waInit(){
   WA.mute=WA.ctx.createGain();WA.mute.gain.value=WA.want?1:0;
   WA.analyser=WA.ctx.createAnalyser();WA.analyser.fftSize=256;
   WA.gain.connect(WA.mute);WA.mute.connect(WA.analyser);WA.analyser.connect(WA.ctx.destination);
+  if(audioDeviceId)applyAudioDevice(audioDeviceId,{createContext:false,fallback:true});
 }
+
+
+/* ===== 播放设备（音频输出） =====
+   选择结果存 localStorage；AudioContext 与流式 <audio> 同步 setSinkId。
+   设备名称需要媒体权限，拒绝时用通用名称兜底；保存的设备失效时回退系统默认。 */
+let audioDeviceId=(()=>{try{const id=localStorage.getItem('audioDeviceId')||'';return id==='default'?'':id;}catch(e){return '';}})();
+let audioDeviceLabel=(()=>{try{return localStorage.getItem('audioDeviceLabel')||'系统默认设备';}catch(e){return '系统默认设备';}})();
+let audioDevicePanelAnchor=null,audioDeviceToastTimer=0;
+const AUDIO_DEVICE_ICON='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor" stroke="none"/><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>';
+function audioDeviceToast(msg){
+  let el=document.getElementById('audioDeviceToast');
+  if(!el){el=document.createElement('div');el.id='audioDeviceToast';el.setAttribute('role','status');document.body.appendChild(el);}
+  el.textContent=msg;
+  requestAnimationFrame(()=>el.classList.add('show'));
+  clearTimeout(audioDeviceToastTimer);
+  audioDeviceToastTimer=setTimeout(()=>el.classList.remove('show'),3600);
+}
+function updateAudioDeviceUI(){
+  const state=document.getElementById('audioDeviceState');
+  if(state)state.textContent=audioDeviceLabel||'系统默认设备';
+  const btn=document.getElementById('pbDevice');
+  if(btn){
+    btn.classList.toggle('on',!!audioDeviceId);
+    btn.title='播放设备：'+(audioDeviceLabel||'系统默认设备');
+    btn.setAttribute('aria-label','选择播放设备，当前：'+(audioDeviceLabel||'系统默认设备'));
+  }
+}
+function audioOutputSupported(){
+  const md=navigator.mediaDevices;
+  if(!md||typeof md.enumerateDevices!=='function')return false;
+  return !!((window.AudioContext&&'setSinkId' in window.AudioContext.prototype)||
+    (window.webkitAudioContext&&'setSinkId' in window.webkitAudioContext.prototype)||
+    (window.HTMLMediaElement&&'setSinkId' in window.HTMLMediaElement.prototype)||
+    (WA.ctx&&typeof WA.ctx.setSinkId==='function')||
+    (WA.streamEl&&typeof WA.streamEl.setSinkId==='function'));
+}
+async function listAudioOutputDevices(){
+  const md=navigator.mediaDevices;
+  if(!md||typeof md.enumerateDevices!=='function')throw new Error('当前浏览器不支持枚举播放设备');
+  let raw=await md.enumerateDevices();
+  let outputs=(raw||[]).filter(d=>d&&d.kind==='audiooutput');
+  let permissionDenied=false;
+  /* 无标签（或尚未返回输出设备）时请求一次音频权限只为读取设备名，拿到后立即停掉麦克风轨。 */
+  if((!outputs.length||outputs.some(d=>!d.label))&&typeof md.getUserMedia==='function'){
+    try{
+      const stream=await md.getUserMedia({audio:true});
+      (stream.getTracks?stream.getTracks():[]).forEach(t=>{try{t.stop();}catch(e){}});
+      raw=await md.enumerateDevices();
+      outputs=(raw||[]).filter(d=>d&&d.kind==='audiooutput');
+    }catch(e){permissionDenied=true;}
+  }
+  const defaultRaw=outputs.find(d=>d.deviceId==='default'||d.deviceId==='');
+  const devices=[{
+    deviceId:'',
+    label:'系统默认设备',
+    detail:defaultRaw&&defaultRaw.label&&defaultRaw.label!=='Default'?defaultRaw.label.replace(/^Default\s*-\s*/,''):'跟随系统当前输出'
+  }];
+  const seen=new Set(['','default','communications']);
+  let unnamed=0;
+  outputs.forEach(d=>{
+    const id=d.deviceId||'';
+    if(seen.has(id))return;
+    seen.add(id);
+    const hasLabel=!!(d.label&&d.label.trim());
+    if(!hasLabel)unnamed++;
+    devices.push({
+      deviceId:id,
+      label:hasLabel?d.label.trim():('播放设备 '+unnamed),
+      detail:hasLabel?'音频输出设备':'未获得设备名称权限'
+    });
+  });
+  return {devices,permissionDenied,detected:outputs.length,
+    hasMeaningfulIds:outputs.some(d=>d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications')};
+}
+async function applySinkId(id){
+  const targets=[];
+  if(WA.ctx&&typeof WA.ctx.setSinkId==='function')targets.push(WA.ctx.setSinkId(id));
+  if(WA.streamEl&&typeof WA.streamEl.setSinkId==='function')targets.push(WA.streamEl.setSinkId(id));
+  if(!targets.length)throw new Error('当前浏览器不支持选择播放设备');
+  const results=await Promise.allSettled(targets);
+  if(results.some(r=>r.status==='fulfilled'))return true;
+  const failed=results.find(r=>r.status==='rejected');
+  throw (failed&&failed.reason)||new Error('播放设备切换失败');
+}
+function clearSavedAudioDevice(){
+  audioDeviceId='';audioDeviceLabel='系统默认设备';
+  try{localStorage.removeItem('audioDeviceId');localStorage.setItem('audioDeviceLabel',audioDeviceLabel);}catch(e){}
+  updateAudioDeviceUI();
+}
+async function fallbackToDefaultDevice(failedLabel){
+  clearSavedAudioDevice();
+  try{await applySinkId('');}catch(e){}
+  audioDeviceToast('播放设备「'+(failedLabel||'已保存设备')+'」不可用，已回退到系统默认设备');
+}
+async function applyAudioDevice(id,opts={}){
+  if(opts.createContext!==false)waInit();
+  try{
+    await applySinkId(id||'');
+    return true;
+  }catch(e){
+    if(id&&opts.fallback!==false){
+      const failedLabel=opts.label||audioDeviceLabel;
+      /* 新选设备失败时先恢复原设备；原设备也失效才回退系统默认。 */
+      if(id!==audioDeviceId){
+        try{
+          await applySinkId(audioDeviceId||'');
+          audioDeviceToast('播放设备「'+failedLabel+'」不可用，已保持「'+audioDeviceLabel+'」');
+          return false;
+        }catch(_){}
+      }
+      await fallbackToDefaultDevice(failedLabel);
+      return false;
+    }
+    if(opts.notify)audioDeviceToast((e&&e.message)||'播放设备切换失败');
+    return false;
+  }
+}
+async function selectAudioDevice(device,panel){
+  if(!audioOutputSupported()){
+    audioDeviceToast('当前浏览器不支持选择播放设备');
+    return;
+  }
+  panel.querySelectorAll('.audio-device-item').forEach(b=>b.disabled=true);
+  const ok=await applyAudioDevice(device.deviceId||'',{createContext:true,fallback:true,notify:true,label:device.label});
+  if(ok){
+    audioDeviceId=device.deviceId||'';
+    audioDeviceLabel=device.label||'系统默认设备';
+    try{
+      if(audioDeviceId)localStorage.setItem('audioDeviceId',audioDeviceId);
+      else localStorage.removeItem('audioDeviceId');
+      localStorage.setItem('audioDeviceLabel',audioDeviceLabel);
+    }catch(e){}
+    updateAudioDeviceUI();
+    audioDeviceToast('已切换到「'+audioDeviceLabel+'」');
+    closeAudioDevicePicker();
+  }else{
+    /* 失效设备已在 applyAudioDevice 内回退默认；保留面板让用户改选。 */
+    renderAudioDeviceList(panel,panel._audioDeviceResult);
+  }
+}
+function renderAudioDeviceList(panel,result){
+  panel._audioDeviceResult=result;
+  const list=panel.querySelector('.audio-device-list');
+  const note=panel.querySelector('.audio-device-note');
+  if(!result||!result.devices||!result.devices.length){
+    list.innerHTML='<div class="audio-device-loading">未检测到播放设备</div>';
+    note.textContent='请确认耳机、音箱或声卡已连接，然后重新打开选择。';
+    return;
+  }
+  list.innerHTML=result.devices.map((d,i)=>{
+    const on=(d.deviceId||'')===audioDeviceId;
+    return `<button class="audio-device-item${on?' on':''}" data-device-index="${i}" aria-pressed="${on}">
+      <span class="audio-device-icon">${AUDIO_DEVICE_ICON}</span>
+      <span class="audio-device-meta"><b>${esc(d.label)}</b><span>${esc(d.detail||'音频输出设备')}</span></span>
+      ${on?'<span class="audio-device-check" aria-hidden="true">✓</span>':''}
+    </button>`;
+  }).join('');
+  list.querySelectorAll('[data-device-index]').forEach(btn=>{
+    btn.onclick=()=>selectAudioDevice(result.devices[+btn.dataset.deviceIndex],panel);
+  });
+  const notes=[];
+  if(result.permissionDenied)notes.push('未获得设备名称权限，已用通用名称显示；仍可尝试切换。');
+  if(result.detected<=1)notes.push('只检测到系统默认输出；连接耳机或音箱后再打开即可看到新设备。');
+  if(!audioOutputSupported())notes.push('当前浏览器不支持切换播放设备，请在 Electron 应用或 Chromium 浏览器中使用。');
+  note.textContent=notes.join(' ');
+  note.style.display=notes.length?'':'none';
+}
+function closeAudioDevicePicker(){
+  const panel=document.getElementById('audioDevicePanel');
+  if(panel)panel.remove();
+  audioDevicePanelAnchor=null;
+  document.removeEventListener('pointerdown',audioDeviceOutsideClick,true);
+  document.removeEventListener('keydown',audioDevicePickerKeydown,true);
+}
+function audioDeviceOutsideClick(e){
+  const panel=document.getElementById('audioDevicePanel');
+  if(!panel)return;
+  if(panel.contains(e.target))return;
+  if(audioDevicePanelAnchor&&audioDevicePanelAnchor.contains(e.target))return;
+  closeAudioDevicePicker();
+}
+function audioDevicePickerKeydown(e){
+  if(e.key==='Escape')closeAudioDevicePicker();
+  else if(e.code==='Space')e.stopPropagation();
+}
+async function openAudioDevicePicker(anchor,force){
+  const existing=document.getElementById('audioDevicePanel');
+  if(existing&&audioDevicePanelAnchor===anchor&&!force){closeAudioDevicePicker();return;}
+  closeAudioDevicePicker();
+  audioDevicePanelAnchor=anchor||null;
+  const panel=document.createElement('div');
+  panel.id='audioDevicePanel';panel.className='audio-device-panel';
+  panel.setAttribute('role','dialog');panel.setAttribute('aria-label','选择播放设备');
+  panel.innerHTML=`<div class="audio-device-head"><div class="audio-device-head-main">
+      <b>播放设备</b><span>当前：${esc(audioDeviceLabel||'系统默认设备')}</span></div>
+      <button class="audio-device-close" aria-label="关闭">✕</button></div>
+    <div class="audio-device-list"><div class="audio-device-loading">正在查找播放设备…</div></div>
+    <div class="audio-device-note" style="display:none"></div>`;
+  document.body.appendChild(panel);
+  panel.querySelector('.audio-device-close').onclick=closeAudioDevicePicker;
+  const rect=anchor&&anchor.getBoundingClientRect?anchor.getBoundingClientRect():null;
+  const width=Math.min(360,window.innerWidth-24);
+  let left=rect?rect.right-width:window.innerWidth-width-18;
+  left=Math.max(12,Math.min(left,window.innerWidth-width-12));
+  panel.style.left=left+'px';
+  if(rect&&rect.top>window.innerHeight/2){
+    panel.style.bottom=Math.max(12,window.innerHeight-rect.top+12)+'px';
+  }else if(rect){
+    panel.style.top=Math.min(window.innerHeight-80,rect.bottom+10)+'px';
+  }else{
+    panel.style.bottom='104px';
+  }
+  setTimeout(()=>{
+    if(document.body.contains(panel)){
+      document.addEventListener('pointerdown',audioDeviceOutsideClick,true);
+      document.addEventListener('keydown',audioDevicePickerKeydown,true);
+    }
+  },0);
+  try{
+    const result=await listAudioOutputDevices();
+    if(!document.body.contains(panel))return;
+    /* 保存的设备已不在列表中（且浏览器返回了可比对的 ID）时，立即回退默认。 */
+    if(audioDeviceId&&result.hasMeaningfulIds&&!result.devices.some(d=>d.deviceId===audioDeviceId)){
+      await fallbackToDefaultDevice(audioDeviceLabel);
+      const headState=panel.querySelector('.audio-device-head span');
+      if(headState)headState.textContent='当前：系统默认设备';
+    }
+    renderAudioDeviceList(panel,result);
+  }catch(e){
+    if(!document.body.contains(panel))return;
+    panel.querySelector('.audio-device-list').innerHTML='<div class="audio-device-loading">无法读取播放设备</div>';
+    const note=panel.querySelector('.audio-device-note');
+    note.textContent=((e&&e.message)||'当前浏览器不支持选择播放设备')+'。请在 Electron 应用或 Chromium 浏览器中使用。';
+    note.style.display='';
+  }
+}
+async function handleAudioDeviceChange(){
+  if(!audioDeviceId)return;
+  try{
+    const md=navigator.mediaDevices;
+    if(!md||typeof md.enumerateDevices!=='function')return;
+    const outputs=(await md.enumerateDevices()||[]).filter(d=>d&&d.kind==='audiooutput');
+    const hasMeaningfulIds=outputs.some(d=>d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications');
+    if(hasMeaningfulIds&&!outputs.some(d=>d.deviceId===audioDeviceId)){
+      await fallbackToDefaultDevice(audioDeviceLabel);
+      const panel=document.getElementById('audioDevicePanel');
+      if(panel)openAudioDevicePicker(audioDevicePanelAnchor,true);
+    }
+  }catch(e){}
+}
+if(navigator.mediaDevices&&typeof navigator.mediaDevices.addEventListener==='function'){
+  navigator.mediaDevices.addEventListener('devicechange',handleAudioDeviceChange);
+}
+/* 启动恢复：只在保存了非默认设备时提前建音频引擎并切过去；默认设备不打扰启动。 */
+if(audioDeviceId)setTimeout(()=>{applyAudioDevice(audioDeviceId,{createContext:true,fallback:true});},0);
 
 const WA_ICON_PAUSE='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
 const WA_ICON_PLAY='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
@@ -1929,6 +2223,7 @@ async function waPlay(track,idx,offset,keepState){
   /* 流式起播：边放边加载，不等整首下载完 */
   if(!WA.streamEl){
     WA.streamEl=new Audio();WA.streamEl.preload='auto';
+    if(audioDeviceId&&typeof WA.streamEl.setSinkId==='function')WA.streamEl.setSinkId(audioDeviceId).catch(()=>{});
     try{const src=WA.ctx.createMediaElementSource(WA.streamEl);src.connect(WA.gain);}catch(e){}
     WA.streamEl.addEventListener('loadedmetadata',()=>{
       if(WA.cur&&WA.cur.stream){WA.cur.dur=WA.streamEl.duration;
@@ -2652,6 +2947,7 @@ function ensurePlayer(){
     <div class="aslider" id="pbSeek"><div class="as-fill"></div><div class="as-thumb"></div></div>
     <span class="pb-time" id="pbDur">0:00</span>
     <div class="aslider as-vol" id="pbVol" title="音量"><div class="as-fill"></div><div class="as-thumb"></div></div>
+    <button class="sbtn pb-ctl pb-device" id="pbDevice" title="播放设备" aria-label="选择播放设备"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor" stroke="none"/><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg></button>
     <button class="btn" id="pbQueue" title="当前播放列表">播放列表</button>
     <button class="btn" id="pbMode" title="播放模式">顺序播放</button>
     <button class="btn" id="pbDown">下载无损</button>
@@ -2669,6 +2965,8 @@ function ensurePlayer(){
   document.getElementById('pbCover').onclick=()=>nowPlaying();
   document.querySelector('.pb-meta').style.cursor='pointer';
   document.querySelector('.pb-meta').onclick=()=>nowPlaying();
+  document.getElementById('pbDevice').onclick=e=>{e.stopPropagation();openAudioDevicePicker(e.currentTarget);};
+  updateAudioDeviceUI();
   document.getElementById('pbQueue').onclick=()=>toggleQueuePanel();
   document.getElementById('pbPrev').onclick=()=>playNext(-1);
   document.getElementById('pbNext').onclick=()=>playNext(1);
