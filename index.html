@@ -825,8 +825,17 @@ body.electron .am-layout{padding-top:100px}
  .am-coverwrap{width:min(100%,calc(100dvh - 470px))}
  .am-ctl-btn svg{width:34px;height:34px}.am-play svg{width:50px;height:50px}
 }
+/* ===== Apple播放页防祖先滚动 + 高度兜底 ===== */
+#nowPlaying,.am,.am-layout,.am-queue-panel{overflow:clip}
+.am-main{justify-content:center;overflow:clip}
+.am-coverwrap{flex:0 1 auto;min-height:0;min-width:0;width:min(100%,calc(100dvh - 545px),460px)}
+.am-sheet{position:absolute;left:50%;bottom:18px;top:auto;z-index:8;max-height:min(72dvh,580px)}
+@media(max-height:760px) and (min-width:901px){
+ .am-coverwrap{width:min(100%,calc(100dvh - 505px))}
+}
+@media(max-width:900px){.am-layout{overflow-y:auto;overflow-x:clip}}
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.23";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.24";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1761,6 +1770,14 @@ function bindQueueRows(box){
     if(np)np.innerHTML=queueListHTML(),bindQueueRows(np);
   });
 }
+function scrollQueueToCurrent(container,smooth){
+  if(!container)return;
+  const cur=container.querySelector('.q-row.on');
+  if(!cur)return;
+  const cRect=container.getBoundingClientRect(),rRect=cur.getBoundingClientRect();
+  const top=container.scrollTop+(rRect.top-cRect.top)-(container.clientHeight-rRect.height)/2;
+  container.scrollTo({top:Math.max(0,top),behavior:smooth?'smooth':'auto'});
+}
 function toggleQueuePanel(){
   let panel=document.getElementById('queuePanel');
   if(panel){panel.remove();return;}
@@ -1770,8 +1787,7 @@ function toggleQueuePanel(){
   document.body.appendChild(panel);
   bindQueueRows(panel);
   document.getElementById('qClose').onclick=()=>panel.remove();
-  const cur=panel.querySelector('.q-row.on');
-  if(cur)cur.scrollIntoView({block:'center'});
+  scrollQueueToCurrent(panel.querySelector('.q-list'));
 }
 /* ===== 聚焦播放页：多界面框架（CDJ 碟机 / Apple Music） =====
    npView 记忆在 localStorage；两界面共用 WA 引擎与同一套状态刷新，
@@ -1830,8 +1846,7 @@ function refreshNpQueue(np){
   const nq=np.querySelector('#npQueue');
   if(!nq)return;
   nq.innerHTML=queueListHTML();bindQueueRows(np);
-  const cur=nq.querySelector('.q-row.on');
-  if(cur)cur.scrollIntoView({block:'center'});
+  scrollQueueToCurrent(nq);
 }
 function bindNpLinks(np){
   const t=npTrack();
@@ -2083,6 +2098,11 @@ function renderNpApple(np){
     </div>`;
   const am=np.querySelector('.am');
   const applyTrack=t=>{
+    const sheet=np.querySelector('#amLyrics');
+    if(sheet){sheet.scrollTop=0;
+      if(np._amTrackInit){sheet.classList.remove('open');
+        const lb=np.querySelector('#amLyricsBtn');if(lb)lb.classList.remove('on');}}
+    np._amTrackInit=true;
     const title=np.querySelector('#amTitle');if(title)title.textContent=t.name||'';
     const img=np.querySelector('#amCover');
     if(img){img.src=t.cover?cover(t.cover,500):'';img.style.visibility=t.cover?'visible':'hidden';}
@@ -2150,15 +2170,13 @@ function renderNpApple(np){
   np.querySelector('#amQueueBtn').onclick=()=>{
     closeSheets();
     const panel=np.querySelector('#amQueuePanel');
-    const cur=np.querySelector('#npQueue .q-row.on');
-    if(cur)cur.scrollIntoView({block:'center',behavior:'smooth'});
+    scrollQueueToCurrent(np.querySelector('#npQueue'),true);
     if(panel){panel.classList.remove('flash');void panel.offsetWidth;panel.classList.add('flash');
       setTimeout(()=>panel.classList.remove('flash'),900);}
   };
   np.querySelectorAll('[data-close-sheet]').forEach(b=>b.onclick=closeSheets);
   requestAnimationFrame(()=>{
-    const cur=np.querySelector('#npQueue .q-row.on');
-    if(cur)cur.scrollIntoView({block:'center'});
+    scrollQueueToCurrent(np.querySelector('#npQueue'));
   });
   const coverWrap=np.querySelector('#amCoverWrap');
   coverWrap.onclick=()=>togglePlay();
