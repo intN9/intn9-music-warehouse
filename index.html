@@ -858,8 +858,162 @@ body.electron .am-layout{padding-top:100px}
 .am-cover{background:transparent!important;border:none!important;outline:none!important;box-shadow:0 24px 60px rgba(0,0,0,.38)!important}
 .am.playing .am-cover{box-shadow:0 30px 76px rgba(0,0,0,.5)!important}
 .am-main{background:none!important;border:none!important;box-shadow:none!important}
+
+/* ===== 灵感歌曲主题标签 ===== */
+.disc-theme{display:inline-block;vertical-align:2px;margin-left:8px;padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--accent) 18%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent);font-size:13px;font-weight:600;letter-spacing:.02em}
+/* ===== 播放界面预览选择面板 ===== */
+.np-view-menu{position:absolute;z-index:60;padding:14px;border-radius:20px;background:rgba(22,22,27,.94);border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.66);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);color:#f5f5f7;animation:fadeUp .2s ease both;box-sizing:border-box}
+.np-view-menu-title{padding:2px 4px 11px;font-size:12px;letter-spacing:.16em;color:rgba(255,255,255,.52);font-weight:800}
+.np-view-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.np-view-card{position:relative;padding:9px;border-radius:15px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.045);color:#f5f5f7;cursor:pointer;text-align:center;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.np-view-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.09)}
+.np-view-card:active{transform:translateY(0) scale(.98)}
+.np-view-card.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 17%,transparent);box-shadow:0 0 0 1px var(--accent),0 14px 34px rgba(0,0,0,.42)}
+.np-view-card-name{display:block;margin-top:9px;font-size:13px;font-weight:700;letter-spacing:.03em}
+.np-view-card em{position:absolute;top:15px;right:15px;padding:2px 7px;border-radius:999px;background:var(--accent);color:#fff;font-style:normal;font-size:10px;font-weight:800;box-shadow:0 5px 14px rgba(0,0,0,.4)}
+.np-prev{position:relative;height:112px;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.4)}
+.np-prev img{width:100%;height:100%;object-fit:cover;display:block}
+/* 预览：CDJ 碟机 */
+.np-prev-cdj{background:linear-gradient(180deg,#2b2b31,#141417)}
+.np-prev-screen{position:absolute;left:9px;right:9px;top:8px;height:35px;border-radius:5px;background:#0b0d12;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:6px;padding:5px;box-sizing:border-box}
+.np-prev-screen img{width:24px;height:24px;border-radius:3px;flex:none}
+.np-prev-screen i{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.55)}
+.np-prev-screen i:nth-child(2){width:52%}.np-prev-screen i:nth-child(3){width:22%;background:#38bdf8}
+.np-prev-hotcues{position:absolute;left:10px;right:10px;top:49px;display:flex;gap:4px}
+.np-prev-hotcues i{flex:1;height:9px;border-radius:2px;background:#ef4444}
+.np-prev-hotcues i:nth-child(2){background:#f97316}.np-prev-hotcues i:nth-child(3){background:#eab308}
+.np-prev-hotcues i:nth-child(4){background:#22c55e}.np-prev-hotcues i:nth-child(5){background:#06b6d4}
+.np-prev-hotcues i:nth-child(6){background:#a855f7}
+.np-prev-jog{position:absolute;left:50%;bottom:8px;width:44px;height:44px;transform:translateX(-62%);border-radius:50%;background:radial-gradient(circle,#3f3f46,#17171a 68%);box-shadow:0 0 0 3px rgba(255,255,255,.14),0 8px 18px rgba(0,0,0,.55);overflow:hidden}
+.np-prev-jog img{position:absolute;inset:13px;width:18px;height:18px;border-radius:50%}
+.np-prev-meter{position:absolute;right:17px;bottom:10px;display:flex;align-items:flex-end;gap:3px}
+.np-prev-meter i{width:5px;border-radius:2px;background:#22c55e}
+.np-prev-meter i:nth-child(1){height:12px}.np-prev-meter i:nth-child(2){height:20px}
+.np-prev-meter i:nth-child(3){height:29px}.np-prev-meter i:nth-child(4){height:37px;background:#eab308}
+.np-prev-meter i:nth-child(5){height:44px;background:#ef4444}
+/* 预览：Apple Music */
+.np-prev-apple{background:#2a2430}
+.np-prev-am-bg{position:absolute;inset:-18px;filter:blur(16px) brightness(.62) saturate(1.7)}
+.np-prev-am-cover{position:absolute;left:12px;top:12px;width:58px;height:58px;border-radius:8px;overflow:hidden;box-shadow:0 12px 26px rgba(0,0,0,.52)}
+.np-prev-am-lines{position:absolute;left:13px;bottom:11px;width:58px;display:flex;flex-direction:column;gap:5px}
+.np-prev-am-lines i{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.88)}
+.np-prev-am-lines i:nth-child(2){width:72%;background:rgba(255,255,255,.48)}
+.np-prev-am-lines i:nth-child(3){width:100%;height:3px;background:rgba(255,255,255,.42)}
+.np-prev-am-queue{position:absolute;right:10px;top:11px;bottom:11px;width:52px;padding:7px;border-radius:9px;background:rgba(20,20,25,.58);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:7px;box-sizing:border-box}
+.np-prev-am-queue i{display:block;height:12px;border-radius:4px;background:rgba(255,255,255,.2)}
+.np-prev-am-queue i:first-child{background:rgba(59,130,246,.62)}
+/* 预览：CD 播放器 */
+.np-prev-cd{background:linear-gradient(180deg,#414149,#222228 72%,#17171b)}
+.np-prev-cd-disc{position:absolute;left:11px;top:11px;width:66px;height:66px;border-radius:50%;background:repeating-radial-gradient(circle,#e5e7eb 0 2px,#aeb6c2 2px 4px,#f3f4f6 4px 6px);box-shadow:0 10px 22px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.55);overflow:hidden}
+.np-prev-cd-disc::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#111 0 42%,#f4f4f7 45% 70%,#9ca3af 72%)}
+.np-prev-cd-disc img{position:absolute;inset:15px;width:36px;height:36px;border-radius:50%}
+.np-prev-vfd{position:absolute;right:10px;top:13px;width:62px;height:39px;padding:8px;border-radius:5px;background:#02100a;border:1px solid rgba(74,222,128,.4);box-shadow:inset 0 0 14px rgba(34,197,94,.22);display:flex;flex-direction:column;gap:7px;box-sizing:border-box}
+.np-prev-vfd i{display:block;height:6px;border-radius:99px;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.85)}
+.np-prev-vfd i:nth-child(2){width:64%}
+.np-prev-cd-keys{position:absolute;left:11px;right:10px;bottom:10px;display:flex;gap:5px}
+.np-prev-cd-keys i{flex:1;height:15px;border-radius:4px;background:linear-gradient(180deg,#555560,#2c2c33);box-shadow:0 3px 0 rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.24)}
+.np-prev-cd-keys i:nth-child(2){background:linear-gradient(180deg,#315c3d,#1d3524)}
+@media(max-width:560px){.np-view-cards{grid-template-columns:1fr}.np-prev{height:96px}}
+/* ===== 播放界面三：台式 CD 播放器 ===== */
+#nowPlaying[data-view=cd]{padding:0!important;background:radial-gradient(1100px 680px at 38% -8%,#33333b,#101013 68%)}
+body.electron #nowPlaying[data-view=cd]{padding-top:0!important}
+.cdp{position:absolute;inset:0;display:grid;grid-template-columns:minmax(560px,1.35fr) minmax(300px,.85fr);gap:26px;padding:58px 30px 26px;box-sizing:border-box;overflow:clip;color:#ececf1}
+body.electron .cdp{padding-top:88px}
+.cdp-machine{position:relative;min-height:0;display:flex;flex-direction:column;gap:18px;padding:20px 24px 18px;border-radius:18px;background:linear-gradient(180deg,#3a3a41 0%,#26262c 12%,#1d1d22 88%,#17171b 100%);border:1px solid rgba(255,255,255,.14);box-shadow:0 42px 100px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -14px 28px rgba(0,0,0,.42);overflow:clip}
+.cdp-machine::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.016) 0 1px,transparent 1px 4px);pointer-events:none}
+.cdp-topbar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.cdp-brand{display:flex;align-items:baseline;gap:12px;letter-spacing:.22em;color:rgba(255,255,255,.55)}
+.cdp-brand b{font-size:19px;letter-spacing:.08em;color:#f5f5f7}
+.cdp-brand span{font-size:10px;font-weight:700}
+.cdp-smallbtn{flex:none;padding:7px 13px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(180deg,#45454e,#2b2b32);color:#e8e8ee;font-size:12px;font-weight:700;letter-spacing:.1em;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .1s ease,filter .15s ease}
+.cdp-smallbtn:hover{filter:brightness(1.18)}
+.cdp-smallbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.55)}
+.cdp-display-btn{color:#7dd3fc;border-color:rgba(125,211,252,.4)}
+.cdp-face{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(230px,.92fr) minmax(280px,1.08fr);gap:26px;align-items:center}
+.cdp-window{position:relative;aspect-ratio:1;max-height:100%;justify-self:center;width:min(100%,52vh);border-radius:16px;background:linear-gradient(160deg,#101014,#050506 70%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 0 0 8px rgba(255,255,255,.025),inset 0 18px 42px rgba(0,0,0,.85),0 18px 38px rgba(0,0,0,.45);overflow:hidden}
+.cdp-window::after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.035) 30%,transparent 52%);pointer-events:none;z-index:5}
+.cdp-tray{position:absolute;left:7%;right:7%;bottom:7%;height:9%;border-radius:8px;background:linear-gradient(180deg,#2e2e35,#17171b);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.cdp-window.open .cdp-tray{transform:translateY(58%)}
+.cdp-disc{position:absolute;inset:7%;border-radius:50%;background:repeating-radial-gradient(circle,#d7dbe2 0 2px,#aeb6c2 2px 4px,#e8ecf2 4px 6px);box-shadow:0 16px 34px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.55);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.cdp-window.open .cdp-disc{transform:translateY(9%)}
+.cdp-disc img{position:absolute;inset:17%;width:66%;height:66%;object-fit:cover;border-radius:50%;box-shadow:0 0 0 5px rgba(255,255,255,.72),0 8px 22px rgba(0,0,0,.4)}
+.cdp-disc-shine{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 24deg,transparent 0deg,rgba(255,255,255,.5) 18deg,transparent 42deg,transparent 150deg,rgba(125,211,252,.32) 178deg,transparent 208deg,transparent 300deg,rgba(244,114,182,.24) 326deg,transparent 352deg);opacity:.72;pointer-events:none}
+.cdp-disc.playing .cdp-disc-shine{opacity:1}
+.cdp-disc-hole{position:absolute;left:50%;top:50%;width:15%;height:15%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#0b0b0d 0 42%,#f4f4f7 44% 58%,#9ca3af 60% 72%,#e5e7eb 74%);box-shadow:inset 0 2px 7px rgba(0,0,0,.65)}
+.cdp-window-label{position:absolute;left:14px;bottom:11px;z-index:6;font-size:9px;font-weight:800;letter-spacing:.24em;color:rgba(255,255,255,.48)}
+.cdp-right{min-width:0;display:flex;flex-direction:column;gap:18px}
+.cdp-vfd{padding:15px 18px 13px;border-radius:10px;background:linear-gradient(180deg,#03140d,#02100a);border:1px solid rgba(74,222,128,.28);box-shadow:inset 0 0 26px rgba(34,197,94,.14),inset 0 2px 10px rgba(0,0,0,.9);color:#4ade80;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-shadow:0 0 9px rgba(74,222,128,.75)}
+.cdp-vfd-row{display:flex;justify-content:space-between;gap:14px;font-size:13px;font-weight:700;letter-spacing:.16em}
+.cdp-vfd-time{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin:7px 0 5px;font-size:clamp(30px,4vw,46px);font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.cdp-vfd-time #npRemain{font-size:clamp(15px,1.7vw,21px);letter-spacing:.1em}
+.cdp-vfd.warn{border-color:rgba(255,69,58,.65);box-shadow:inset 0 0 26px rgba(255,69,58,.18),inset 0 2px 10px rgba(0,0,0,.9)}
+.cdp-vfd.warn #npRemain{color:#ff6961;text-shadow:0 0 11px rgba(255,69,58,.9)}
+.cdp-vfd-sub{min-height:16px;color:#86efac;font-size:11px}
+.cdp-meta{min-width:0}
+.cdp-meta h1{margin:0;font-size:clamp(22px,2.6vw,34px);line-height:1.16;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdp-artist{margin:6px 0 0;font-size:16px;color:rgba(255,255,255,.58);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdp-artist a{color:rgba(255,255,255,.58)}
+.cdp-artist a:hover{color:#fff}
+.cdp-source{margin:5px 0 0;font-size:12px;letter-spacing:.08em;color:rgba(255,255,255,.38);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdp-seekwrap{padding:2px 2px 0}
+.cdp-seek{width:100%;min-width:0}
+.cdp-seek::before{background:rgba(255,255,255,.18)}
+.cdp-seek .as-fill{background:#4ade80}
+.cdp-controls{position:relative;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.cdp-transport{display:flex;align-items:stretch;gap:10px;flex:1}
+.cdp-key{flex:1;min-height:54px;padding:8px 6px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,#4a4a53,#2d2d34 58%,#222228);color:#f0f0f4;font-size:11px;font-weight:800;letter-spacing:.09em;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.24);transition:transform .09s ease,box-shadow .09s ease,filter .15s ease}
+.cdp-key:hover{filter:brightness(1.16)}
+.cdp-key:active,.cdp-key.on{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.62),inset 0 2px 8px rgba(0,0,0,.45)}
+.cdp-key.on{color:#7dd3fc}
+.cdp-key-play{flex:1.25;color:#4ade80;border-color:rgba(74,222,128,.42)}
+.cdp-key-play svg{width:30px!important;height:30px!important}
+.cdp-knobwrap{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;color:rgba(255,255,255,.5);font-size:9px;font-weight:800;letter-spacing:.24em}
+.cdp-knob{--knob-rot:135deg;position:relative;width:66px;height:66px;border-radius:50%;cursor:ns-resize;touch-action:none;background:radial-gradient(circle at 36% 30%,#5b5b65,#2b2b32 58%,#17171b);border:1px solid rgba(255,255,255,.2);box-shadow:0 10px 24px rgba(0,0,0,.55),inset 0 2px 3px rgba(255,255,255,.28),inset 0 -8px 14px rgba(0,0,0,.55)}
+.cdp-knob::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.42) 0deg 1.4deg,transparent 1.4deg 27deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));opacity:.55}
+.cdp-knob i{position:absolute;left:50%;top:50%;width:4px;height:25px;border-radius:99px;background:#f5f5f7;transform-origin:50% 0;transform:translate(-50%,0) rotate(var(--knob-rot));box-shadow:0 0 8px rgba(255,255,255,.45)}
+.cdp-tools{position:relative;display:flex;gap:10px}
+.cdp-tool{flex:1;padding:9px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);color:rgba(255,255,255,.72);font-size:12px;font-weight:700;letter-spacing:.06em;cursor:pointer;transition:background .15s ease,color .15s ease,transform .1s ease}
+.cdp-tool:hover{background:rgba(255,255,255,.12);color:#fff}
+.cdp-tool:active{transform:translateY(1px)}
+.cdp-tool.on{color:#7dd3fc;border-color:rgba(125,211,252,.42);background:rgba(125,211,252,.1)}
+.cdp-queue-panel{min-height:0;display:flex;flex-direction:column;border-radius:18px;background:rgba(24,24,29,.72);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 74px rgba(0,0,0,.48);overflow:hidden;transition:box-shadow .25s ease,border-color .25s ease}
+.cdp-queue-panel.flash{border-color:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(255,255,255,.32),0 30px 74px rgba(0,0,0,.48)}
+.cdp-queue-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 20px 12px;border-bottom:1px solid rgba(255,255,255,.09)}
+.cdp-queue-head b{font-size:20px;display:block}
+.cdp-queue-head span{display:block;margin-top:3px;font-size:13px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
+.cdp-queue-list{flex:1;min-height:0;overflow-y:auto;padding:8px 12px 18px}
+.cdp .q-row{color:#f5f5f7}
+.cdp-sheet{position:absolute;left:24px;right:24px;bottom:18px;z-index:8;max-height:min(66%,520px);overflow-y:auto;padding:10px 20px 20px;border-radius:16px;background:rgba(20,20,25,.94);border:1px solid rgba(255,255,255,.15);box-shadow:0 28px 70px rgba(0,0,0,.62);transform:translateY(calc(100% + 42px));transition:transform .42s cubic-bezier(.22,1,.36,1)}
+.cdp-sheet.open{transform:none}
+.cdp-sheet-head{display:flex;align-items:center;justify-content:space-between;padding:8px 0 4px}
+.cdp-sheet-x{padding:6px 12px;border-radius:999px;border:none;background:rgba(255,255,255,.13);color:#fff;font-size:12px;cursor:pointer}
+.cdp-ann-row{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.cdp-ann-row span{font-size:12px;color:rgba(255,255,255,.5)}
+.cdp-ann-row p{margin:3px 0 0;font-size:16px;font-weight:600;line-height:1.5}
+.cdp-ann-empty{color:rgba(255,255,255,.55);padding:16px 0}
+@media(max-width:980px){
+ .cdp{grid-template-columns:1fr;overflow-y:auto;padding:54px 18px 22px}
+ body.electron .cdp{padding-top:84px}
+ .cdp-machine{min-height:620px}
+ .cdp-queue-panel{min-height:340px;max-height:52vh}
+}
+@media(max-width:680px){
+ .cdp-face{grid-template-columns:1fr;gap:16px}
+ .cdp-window{width:min(72vw,330px)}
+ .cdp-transport{flex-wrap:wrap}
+ .cdp-key{flex:1 1 28%}
+ .cdp-controls{align-items:flex-start}
+}
+@media(max-height:760px) and (min-width:981px){
+ .cdp{padding-top:44px;padding-bottom:18px}
+ body.electron .cdp{padding-top:74px}
+ .cdp-machine{gap:12px;padding:16px 20px 14px}
+ .cdp-window{width:min(100%,44vh)}
+ .cdp-key{min-height:46px}
+ .cdp-knob{width:56px;height:56px}
+}
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.29";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.30";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1837,7 +1991,8 @@ function scrollQueueToCurrent(container,smooth){
   if(!cur)return;
   const cRect=container.getBoundingClientRect(),rRect=cur.getBoundingClientRect();
   const top=container.scrollTop+(rRect.top-cRect.top)-(container.clientHeight-rRect.height)/2;
-  container.scrollTo({top:Math.max(0,top),behavior:smooth?'smooth':'auto'});
+  if(container.scrollTo)container.scrollTo({top:Math.max(0,top),behavior:smooth?'smooth':'auto'});
+  else container.scrollTop=Math.max(0,top);
 }
 function toggleQueuePanel(){
   let panel=document.getElementById('queuePanel');
@@ -1850,10 +2005,10 @@ function toggleQueuePanel(){
   document.getElementById('qClose').onclick=()=>panel.remove();
   scrollQueueToCurrent(panel.querySelector('.q-list'));
 }
-/* ===== 聚焦播放页：多界面框架（CDJ 碟机 / Apple Music） =====
-   npView 记忆在 localStorage；两界面共用 WA 引擎与同一套状态刷新，
+/* ===== 聚焦播放页：多界面框架（CDJ 碟机 / Apple Music / CD 播放器） =====
+   npView 记忆在 localStorage；三界面共用 WA 引擎与同一套状态刷新，
    切换界面只重渲染 DOM，不动播放。 */
-let npView=(()=>{try{return localStorage.getItem('npView')==='apple'?'apple':'cdj';}catch(e){return 'cdj';}})();
+let npView=(()=>{try{const v=localStorage.getItem('npView');return['cdj','apple','cd'].includes(v)?v:'cdj';}catch(e){return 'cdj';}})();
 function npTrack(){return (WA.cur&&WA.cur.track)||playQueue[queueIdx]||curSong||{name:'',artist:'',cover:''};}
 function npPosDur(){
   if(!WA.cur)return{pos:0,dur:0};
@@ -1884,10 +2039,40 @@ function closeNp(np,cb){
   setTimeout(()=>{np.remove();if(cb)cb();},300);
 }
 function setNpView(v){
-  npView=v==='apple'?'apple':'cdj';
+  npView=['cdj','apple','cd'].includes(v)?v:'cdj';
   try{localStorage.setItem('npView',npView);}catch(e){}
   const np=document.getElementById('nowPlaying');
   if(np&&!np.classList.contains('closing'))renderNp(np);
+}
+const NP_VIEWS=[['cdj','CDJ 碟机'],['apple','Apple Music'],['cd','CD 播放器']];
+function npViewPreview(v,coverUrl){
+  const img=coverUrl?`<img referrerpolicy="no-referrer" src="${cover(coverUrl,160)}" alt="">`:'';
+  if(v==='cdj')return `<div class="np-prev np-prev-cdj"><div class="np-prev-screen">${img}<i></i><i></i></div><div class="np-prev-hotcues"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="np-prev-jog">${img}</div><div class="np-prev-meter"><i></i><i></i><i></i><i></i><i></i></div></div>`;
+  if(v==='apple')return `<div class="np-prev np-prev-apple"><div class="np-prev-am-bg">${img}</div><div class="np-prev-am-cover">${img}</div><div class="np-prev-am-lines"><i></i><i></i><i></i></div><div class="np-prev-am-queue"><i></i><i></i><i></i><i></i></div></div>`;
+  return `<div class="np-prev np-prev-cd"><div class="np-prev-cd-disc">${img}</div><div class="np-prev-vfd"><i></i><i></i></div><div class="np-prev-cd-keys"><i></i><i></i><i></i><i></i></div></div>`;
+}
+function npViewMenu(np,btn){
+  const old=np.querySelector('.np-view-menu');
+  if(old){old.remove();return;}
+  const menu=document.createElement('div');menu.className='np-view-menu';
+  const coverUrl=npTrack().cover||'';
+  menu.innerHTML='<div class="np-view-menu-title">选择播放界面</div><div class="np-view-cards">'+NP_VIEWS.map(([v,label])=>
+    `<button data-npview="${v}" class="np-view-card${v===npView?' on':''}" aria-label="切换到${label}">${npViewPreview(v,coverUrl)}<span class="np-view-card-name">${label}</span>${v===npView?'<em>当前</em>':''}</button>`).join('')+'</div>';
+  np.appendChild(menu);
+  const r=btn.getBoundingClientRect(),nr=np.getBoundingClientRect();
+  const mw=Math.min(620,nr.width-24);
+  menu.style.width=mw+'px';
+  menu.style.top=Math.max(12,Math.min(r.bottom-nr.top+10,nr.height-menu.offsetHeight-12))+'px';
+  menu.style.left=Math.max(12,Math.min(r.left+r.width/2-nr.left-mw/2,nr.width-mw-12))+'px';
+  menu.querySelectorAll('[data-npview]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();menu.remove();setNpView(b.dataset.npview);});
+  setTimeout(()=>document.addEventListener('click',function h(e){
+    if(!menu.isConnected||!menu.contains(e.target)){menu.remove();document.removeEventListener('click',h);}
+  }),0);
+}
+function bindNpViewBtn(np){
+  const btn=np.querySelector('#npViewBtn');
+  if(btn)btn.onclick=e=>{e.stopPropagation();npViewMenu(np,btn);};
 }
 function nowPlaying(){
   if(!curSong)return;
@@ -1900,7 +2085,7 @@ function nowPlaying(){
 function renderNp(np){
   (np._timers||[]).forEach(t=>clearInterval(t));np._timers=[];
   np.dataset.view=npView;
-  if(npView==='apple')renderNpApple(np);else renderNpCdj(np);
+  if(npView==='apple')renderNpApple(np);else if(npView==='cd')renderNpCd(np);else renderNpCdj(np);
   bindNpCommon(np);
 }
 function refreshNpQueue(np){
@@ -1999,7 +2184,7 @@ function renderNpCdj(np){
             <div class="aslider" id="npSeek"><div class="as-fill"></div><div class="as-thumb"></div></div>
             <span class="pb-time" id="npDur">${fmtTime(WA.cur?WA.cur.dur:0)}</span></div>
         </div>
-        <div class="cdj-hotcues"><button class="np-close" id="npClose" title="收起"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5 12 16.5 19 9.5"/></svg></button>${['A','B','C','D','E','F','G','H'].map(c=>`<button class="hotcue" tabindex="-1">${c}</button>`).join('')}<button class="hotcue hotcue-view" id="npViewBtn" title="切换到 Apple Music 界面">VIEW</button><div class="np-dots" id="npDots" title="配色"><button data-scheme="white"></button><button data-scheme="black"></button><button data-scheme="glass"></button></div></div>
+        <div class="cdj-hotcues"><button class="np-close" id="npClose" title="收起"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5 12 16.5 19 9.5"/></svg></button>${['A','B','C','D','E','F','G','H'].map(c=>`<button class="hotcue" tabindex="-1">${c}</button>`).join('')}<button class="hotcue hotcue-view" id="npViewBtn" title="切换播放界面（CDJ / Apple / CD）">VIEW</button><div class="np-dots" id="npDots" title="配色"><button data-scheme="white"></button><button data-scheme="black"></button><button data-scheme="glass"></button></div></div>
         <div class="deck-mid">
           <div class="cdj-jogwrap">
             <div class="cdj-ring" id="npRing"></div>
@@ -2023,7 +2208,7 @@ function renderNpCdj(np){
       </div>
       <div class="np-queue"><h2>当前播放${playQueueSource?' · '+esc(playQueueSource):''}</h2><div id="npQueue">${queueListHTML()}</div></div>
     </div>`;
-  np.querySelector('#npViewBtn').onclick=()=>setNpView('apple');
+  bindNpViewBtn(np);
   const applyScheme=sch=>{
     np.dataset.scheme=sch;
     try{localStorage.setItem('cdjScheme',sch);}catch(e){}
@@ -2112,6 +2297,18 @@ function amColorOf(t){
   const{alb}=npAlbumOf(t);
   return alb&&alb[6]?'#'+alb[6]:'#fa2d48';
 }
+function npAnnotationRows(t){
+  const{alb,an}=npAlbumOf(t);const rows=[];
+  if(an&&an.b)rows.push(['BPM',an.b+(an.k?' · '+an.k:'')]);
+  else if(an&&an.k)rows.push(['调性',an.k]);
+  if(an&&an.e!=null)rows.push(['能量',an.e+' / 10']);
+  if(an&&an.g&&an.g.length)rows.push(['曲风',an.g.join(' / ')]);
+  if(an&&an.m&&an.m.length)rows.push(['情绪',an.m.join(' · ')]);
+  if(alb&&alb[7])rows.push(['封面主色',alb[7]]);
+  if(alb&&alb[4])rows.push(['封面',alb[4]]);
+  if(playQueueSource)rows.push(['队列来源',playQueueSource]);
+  return rows;
+}
 function renderNpApple(np){
   const track=npTrack();
   np.removeAttribute('data-scheme');
@@ -2119,7 +2316,7 @@ function renderNpApple(np){
     <div class="am">
       <div class="am-bg" id="amBg"></div>
       <button class="am-glass-btn am-close" id="npClose" title="收起播放界面" aria-label="收起播放界面">${AM_ICON.chev}<span>收起</span></button>
-      <button class="am-glass-btn am-switch" id="npViewBtn" title="切换到碟机播放界面" aria-label="切换到碟机播放界面">${AM_ICON.disc}<span>碟机</span></button>
+      <button class="am-glass-btn am-switch" id="npViewBtn" title="切换播放界面（CDJ / Apple / CD）" aria-label="切换播放界面">${AM_ICON.disc}<span>界面</span></button>
       <div class="am-layout">
       <div class="am-main">
         <div class="am-coverwrap" id="amCoverWrap" title="点击封面播放 / 暂停"><img class="am-cover" id="amCover" referrerpolicy="no-referrer" src="${track.cover?cover(track.cover,500):''}" alt=""></div>
@@ -2190,7 +2387,7 @@ function renderNpApple(np){
   };
   applyTrack(track);
   np._onTrack=applyTrack;
-  np.querySelector('#npViewBtn').onclick=()=>setNpView('cdj');
+  bindNpViewBtn(np);
   const syncMode=()=>{
     const btn=np.querySelector('#amModeBtn');
     const label={seq:'顺序播放',loop:'列表循环',one:'单曲循环'}[playMode];
@@ -2248,6 +2445,180 @@ function renderNpApple(np){
   };
   np._onTick=syncPlayLabel;
   syncPlayLabel();
+}
+/* ---- 界面三：台式 CD 播放器 ---- */
+function renderNpCd(np){
+  const track=npTrack();
+  np.removeAttribute('data-scheme');
+  np.innerHTML=`
+    <div class="cdp">
+      <section class="cdp-machine" aria-label="CD 播放器">
+        <div class="cdp-topbar">
+          <button class="cdp-smallbtn" id="npClose" title="收起播放界面">⏏ 收起</button>
+          <div class="cdp-brand"><b>intN9</b><span>COMPACT DISC PLAYER</span></div>
+          <button class="cdp-smallbtn cdp-display-btn" id="npViewBtn" title="切换播放界面（CDJ / Apple / CD）">DISPLAY</button>
+        </div>
+        <div class="cdp-face">
+          <div class="cdp-window" id="cdpWindow" title="光盘窗口">
+            <div class="cdp-tray"></div>
+            <div class="cdp-disc" id="cdpDisc">
+              <img id="cdpCover" referrerpolicy="no-referrer" src="${track.cover?cover(track.cover,500):''}" alt="">
+              <i class="cdp-disc-shine"></i><i class="cdp-disc-hole"></i>
+            </div>
+            <span class="cdp-window-label">COMPACT disc</span>
+          </div>
+          <div class="cdp-right">
+            <div class="cdp-vfd" id="cdpVfd">
+              <div class="cdp-vfd-row"><span id="cdpTrackNo">TRACK -- / --</span><span id="cdpState">STOP</span></div>
+              <div class="cdp-vfd-time"><span id="npCur">0:00</span><span id="npRemain">REMAIN -0:00</span></div>
+              <div class="cdp-vfd-row cdp-vfd-sub"><span id="cdpBpm"></span><span id="cdpFlags"></span></div>
+            </div>
+            <div class="cdp-meta">
+              <h1 id="cdpTitle">${esc(track.name||'')}</h1>
+              <p class="np-artist cdp-artist"><span id="npArtist"></span><span id="npAlbumWrap"></span></p>
+              <p class="cdp-source">${playQueueSource?esc(playQueueSource):''}</p>
+            </div>
+            <div class="cdp-seekwrap">
+              <div class="aslider cdp-seek" id="npSeek"><div class="as-fill"></div><div class="as-thumb"></div></div>
+              <span id="npDur" style="display:none"></span>
+            </div>
+          </div>
+        </div>
+        <div class="cdp-controls">
+          <div class="cdp-transport">
+            <button class="cdp-key" id="cdpOpen" title="打开 / 关闭光盘托（装饰）"><span>OPEN</span></button>
+            <button class="cdp-key" id="npPrev" title="上一首"><span>◀◀ PREV</span></button>
+            <button class="cdp-key cdp-key-play" id="npPlay" title="播放 / 暂停" aria-label="播放 / 暂停"></button>
+            <button class="cdp-key" id="cdpPause" title="暂停"><span>❚❚ PAUSE</span></button>
+            <button class="cdp-key" id="cdpStop" title="停止并回到开头"><span>■ STOP</span></button>
+            <button class="cdp-key" id="npNext" title="下一首"><span>NEXT ▶▶</span></button>
+          </div>
+          <div class="cdp-knobwrap">
+            <div class="cdp-knob" id="cdpKnob" title="拖动调节音量" role="slider" aria-label="音量" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+            <span>VOLUME</span>
+          </div>
+        </div>
+        <div class="cdp-tools">
+          <button class="cdp-tool" id="cdpAnnBtn" title="查看这首歌的标注信息">标注信息</button>
+          <button class="cdp-tool" id="cdpQueueBtn" title="定位到右侧播放列表的当前歌曲">播放列表</button>
+          <button class="cdp-tool" id="cdpModeBtn" title="点击切换播放模式"><span id="cdpModeLabel">顺序播放</span></button>
+          <button class="cdp-tool" id="cdpSleepBtn" title="睡眠定时：30 分钟后自动暂停"><span id="cdpSleepLabel">睡眠定时</span></button>
+        </div>
+        <div class="cdp-sheet" id="cdpSheet">
+          <div class="cdp-sheet-head"><b>标注信息</b><button class="cdp-sheet-x" data-cdp-close title="关闭标注信息">✕ 关闭</button></div>
+          <div id="cdpAnnBody"></div>
+        </div>
+      </section>
+      <aside class="cdp-queue-panel" id="cdpQueuePanel" aria-label="播放列表">
+        <div class="cdp-queue-head"><div><b>播放列表</b>${playQueueSource?`<span>${esc(playQueueSource)}</span>`:''}</div><span>${playQueue.length} 首</span></div>
+        <div class="cdp-queue-list" id="npQueue">${queueListHTML()}</div>
+      </aside>
+    </div>`;
+  bindNpViewBtn(np);
+  const applyTrack=t=>{
+    const sheet=np.querySelector('#cdpSheet');
+    if(sheet){sheet.scrollTop=0;
+      if(np._cdTrackInit){sheet.classList.remove('open');
+        const b=np.querySelector('#cdpAnnBtn');if(b)b.classList.remove('on');}}
+    np._cdTrackInit=true;
+    const title=np.querySelector('#cdpTitle');if(title)title.textContent=t.name||'';
+    const img=np.querySelector('#cdpCover');
+    if(img){img.src=t.cover?cover(t.cover,500):'';img.style.visibility=t.cover?'visible':'hidden';}
+    const no=np.querySelector('#cdpTrackNo');
+    if(no)no.textContent='TRACK '+String(queueIdx+1).padStart(2,'0')+' / '+String(playQueue.length).padStart(2,'0');
+    const an=annById.get(t.id);
+    const bpmEl=np.querySelector('#cdpBpm');
+    if(bpmEl)bpmEl.textContent=an&&an.b?an.b+' BPM'+(an.k?' · '+an.k:''):(an&&an.k?an.k:'');
+    const rows=npAnnotationRows(t);
+    const body=np.querySelector('#cdpAnnBody');
+    if(body)body.innerHTML=rows.length?rows.map(r=>`<div class="cdp-ann-row"><span>${esc(r[0])}</span><p>${esc(String(r[1]))}</p></div>`).join('')
+      :'<p class="cdp-ann-empty">这首还没有标注信息</p>';
+  };
+  applyTrack(track);
+  np._onTrack=applyTrack;
+  np.querySelector('#cdpPause').onclick=()=>waSetPlaying(false);
+  np.querySelector('#cdpStop').onclick=async()=>{await waSeek(0);waSetPlaying(false);};
+  np.querySelector('#cdpOpen').onclick=e=>{
+    const w=np.querySelector('#cdpWindow');const open=w.classList.toggle('open');
+    e.currentTarget.classList.toggle('on',open);
+    e.currentTarget.querySelector('span').textContent=open?'CLOSE':'OPEN';
+  };
+  const syncMode=()=>{
+    const btn=np.querySelector('#cdpModeBtn');
+    const label={seq:'顺序播放',loop:'列表循环',one:'单曲循环'}[playMode];
+    btn.classList.toggle('on',playMode!=='seq');
+    btn.title='当前：'+label+'，点击切换播放模式';
+    np.querySelector('#cdpModeLabel').textContent=label;
+    syncFlags();
+  };
+  const syncSleep=()=>{
+    const btn=np.querySelector('#cdpSleepBtn');const on=!!window._sleepTimer;
+    btn.classList.toggle('on',on);
+    btn.title=on?'睡眠定时已开启（30 分钟后暂停），点击取消':'睡眠定时：30 分钟后自动暂停';
+    np.querySelector('#cdpSleepLabel').textContent=on?'睡眠已开':'睡眠定时';
+    syncFlags();
+  };
+  function syncFlags(){
+    const f=np.querySelector('#cdpFlags');if(!f)return;
+    const parts=[];
+    if(playMode==='loop')parts.push('REPEAT ALL');
+    if(playMode==='one')parts.push('REPEAT 1');
+    if(window._sleepTimer)parts.push('SLEEP');
+    f.textContent=parts.join('  ');
+  }
+  syncMode();syncSleep();
+  np.querySelector('#cdpModeBtn').onclick=()=>{cyclePlayMode();syncMode();};
+  np.querySelector('#cdpSleepBtn').onclick=()=>{
+    if(window._sleepTimer){clearTimeout(window._sleepTimer);window._sleepTimer=null;window._sleepUntil=0;}
+    else{window._sleepUntil=Date.now()+30*60000;
+      window._sleepTimer=setTimeout(()=>{window._sleepTimer=null;window._sleepUntil=0;
+        if(typeof WA!=='undefined'&&WA.cur)waSetPlaying(false);syncSleep();},30*60000);}
+    syncSleep();
+  };
+  const sheet=np.querySelector('#cdpSheet');
+  const closeSheet=()=>{sheet.classList.remove('open');np.querySelector('#cdpAnnBtn').classList.remove('on');};
+  np.querySelector('#cdpAnnBtn').onclick=e=>{
+    const open=!sheet.classList.contains('open');closeSheet();
+    if(open){sheet.classList.add('open');e.currentTarget.classList.add('on');}
+  };
+  np.querySelector('[data-cdp-close]').onclick=closeSheet;
+  np.querySelector('#cdpQueueBtn').onclick=()=>{
+    closeSheet();
+    const panel=np.querySelector('#cdpQueuePanel');
+    scrollQueueToCurrent(np.querySelector('#npQueue'),true);
+    if(panel){panel.classList.remove('flash');void panel.offsetWidth;panel.classList.add('flash');
+      setTimeout(()=>panel.classList.remove('flash'),900);}
+  };
+  requestAnimationFrame(()=>scrollQueueToCurrent(np.querySelector('#npQueue')));
+  /* 音量旋钮：上下拖动 / 滚轮，指针角度只随音量变，不做持续动画 */
+  const knob=np.querySelector('#cdpKnob');
+  let vol=WA.gain?WA.gain.gain.value:1;
+  const paintKnob=()=>{knob.style.setProperty('--knob-rot',(-135+vol*270)+'deg');
+    knob.setAttribute('aria-valuenow',Math.round(vol*100));};
+  const setVol=v=>{
+    vol=Math.max(0,Math.min(1,v));paintKnob();waInit();
+    WA.gain.gain.value=vol;if(WA.streamEl)WA.streamEl.volume=vol;
+    const pv=document.getElementById('pbVol');if(pv)setSlider(pv,vol);
+  };
+  paintKnob();
+  knob.addEventListener('pointerdown',e=>{
+    e.preventDefault();knob.setPointerCapture(e.pointerId);
+    const y0=e.clientY,v0=vol;
+    const move=ev=>setVol(v0+(y0-ev.clientY)/160);
+    const up=()=>{knob.removeEventListener('pointermove',move);knob.removeEventListener('pointerup',up);};
+    knob.addEventListener('pointermove',move);knob.addEventListener('pointerup',up);
+  });
+  knob.addEventListener('wheel',e=>{e.preventDefault();setVol(vol+(e.deltaY<0?0.05:-0.05));},{passive:false});
+  np._onTick=(pos,dur,remain,warn)=>{
+    const st=np.querySelector('#cdpState');
+    if(st)st.textContent=WA.playing?'▶ PLAY':'❚❚ PAUSE';
+    const vfd=np.querySelector('#cdpVfd');
+    if(vfd)vfd.classList.toggle('warn',warn);
+    const disc=np.querySelector('#cdpDisc');
+    if(disc)disc.classList.toggle('playing',!!WA.playing);
+    const no=np.querySelector('#cdpTrackNo');
+    if(no)no.textContent='TRACK '+String(queueIdx+1).padStart(2,'0')+' / '+String(playQueue.length).padStart(2,'0');
+  };
 }
 document.addEventListener('keydown',e=>{
   if(e.code!=='Space')return;
@@ -2340,7 +2711,7 @@ document.addEventListener('click',e=>{
   if(pb){
     const qi=playQueue.findIndex(t=>String(t.id)===String(pb.dataset.play));
     if(curView==='discover'&&discoverSongs&&discoverSongs.some(x=>String(x.i)===String(pb.dataset.play))){
-      playQueue=discoverSongs.map(x=>({id:x.i,name:x.n,artist:x.a,cover:coverByAlbum.get(x.al)||''}));playQueueSource='灵感库 · 高能量标注';
+      playQueue=discoverSongs.map(x=>({id:x.i,name:x.n,artist:x.a,cover:coverByAlbum.get(x.al)||''}));playQueueSource='灵感库 · '+(discoverTheme||'灵感歌曲');
       queueIdx=playQueue.findIndex(t=>String(t.id)===String(pb.dataset.play));
     }else if(qi<0){
       const ai=ann.findIndex(x=>String(x.i)===String(pb.dataset.play));
@@ -2599,12 +2970,63 @@ function renderShowcase(){
   });
   sec.addEventListener('keydown',e=>{if(e.key==='Escape')clearHover();});
 }
-let discoverSongs=null;
+let discoverSongs=null,discoverTheme='',_discGenreCount=null;
+function discSample(pool,n){
+  if(pool.length<=n)return[...pool];
+  const idx=new Set(),out=[];
+  while(out.length<n&&idx.size<pool.length){
+    const i=Math.floor(Math.random()*pool.length);
+    if(idx.has(i))continue;idx.add(i);out.push(pool[i]);
+  }
+  return out;
+}
+function discGroupPool(keyOf,min){
+  const groups=new Map();
+  for(const x of ann){const k=keyOf(x);if(!k)continue;
+    if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);}
+  const ok=[...groups.entries()].filter(([,v])=>v.length>=min);
+  if(!ok.length)return null;
+  const [name,songs]=ok[Math.floor(Math.random()*ok.length)];
+  return{name,songs:discSample(songs,8)};
+}
+function pickDiscover(){
+  const hasBK=x=>x.b&&x.k;
+  const themes=[
+    {name:'高能量律动',pool:()=>ann.filter(x=>hasBK(x)&&(x.e||0)>=8)},
+    {name:'低能量氛围',pool:()=>ann.filter(x=>(x.e||0)<=4&&x.e!=null)},
+    {name:'慢速深夜',pool:()=>ann.filter(x=>x.b&&x.b<=95&&(x.e||0)<=6)},
+    {name:'高速冲刺',pool:()=>ann.filter(x=>x.b&&x.b>=150)},
+    {name:'中速巡航',pool:()=>ann.filter(x=>hasBK(x)&&x.b>=100&&x.b<=125&&(x.e||0)>=5&&(x.e||0)<=7)},
+    {name:'冷门曲风',pool:()=>{
+      if(!_discGenreCount){_discGenreCount=new Map();
+        for(const x of ann)for(const g of (x.g||[]))_discGenreCount.set(g,(_discGenreCount.get(g)||0)+1);}
+      return ann.filter(x=>(x.g||[]).some(g=>{const c=_discGenreCount.get(g)||0;return c>=5&&c<=80;}));
+    }},
+    {name:'情绪盲盒',group:()=>{const r=discGroupPool(x=>(x.m&&x.m.length)?x.m[Math.floor(Math.random()*x.m.length)]:'',8);
+      return r?{name:'情绪盲盒 · '+r.name,songs:r.songs}:null;}},
+    {name:'调性漫游',group:()=>{const r=discGroupPool(x=>x.k||'',8);
+      return r?{name:'调性漫游 · '+r.name,songs:r.songs}:null;}},
+    {name:'专辑深挖',group:()=>{const r=discGroupPool(x=>x.al||'',8);
+      return r?{name:'专辑深挖 · 《'+r.name+'》',songs:r.songs}:null;}},
+    {name:'歌手专场',group:()=>{const r=discGroupPool(x=>x.a||'',8);
+      return r?{name:'歌手专场 · '+r.name,songs:r.songs}:null;}},
+    {name:'随机标注',pool:()=>ann.filter(x=>hasBK(x)&&x.e!=null)}
+  ];
+  const order=themes.map((t,i)=>i).sort(()=>Math.random()-.5);
+  for(const i of order){
+    const t=themes[i];
+    if(t.name===discoverTheme)continue;
+    if(t.group){const r=t.group();if(r&&r.songs.length>=4)return r;continue;}
+    const pool=t.pool();
+    if(pool.length>=8)return{name:t.name,songs:discSample(pool,8)};
+  }
+  return{name:'随机标注',songs:discSample(ann.filter(hasBK),8)};
+}
 function discoverView(){
-  if(!discoverSongs)discoverSongs=[...ann].filter(x=>x.b&&x.k&&(x.e||0)>=8).sort(()=>Math.random()-.5).slice(0,8);
+  if(!discoverSongs){const r=pickDiscover();discoverSongs=r.songs;discoverTheme=r.name;}
   app.innerHTML=`<h1>灵感库</h1>
   <div id="showcaseWrap"></div>
-  <h2 class="sec-title">排 Set 灵感 · 高能量标注 <button class="btn" id="discRefresh" style="margin-left:10px;font-size:13px">换一批</button></h2>
+  <h2 class="sec-title">灵感歌曲 <span class="disc-theme">${esc(discoverTheme)}</span> <button class="btn" id="discRefresh" style="margin-left:10px;font-size:13px">换一批</button></h2>
   <div class="rows">${discoverSongs.map(annRow).join('')}</div>
   <h2 class="sec-title">歌单速览</h2>
   <div class="plgrid">${playlists.slice(0,8).map((p,i)=>`<button class="pl" data-i="${i}">${p.cover?`<img referrerpolicy="no-referrer" loading="lazy" src="${cover(p.cover)}" alt="" onerror="this.style.visibility='hidden'">`:''}<span class="plmeta"><b>${esc(p.name)}</b><span>${p.count.toLocaleString()} 首</span></span></button>`).join('')}</div>`
