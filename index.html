@@ -757,8 +757,47 @@ body.electron .am-drawer{padding-top:40px}
 .am-lyr-empty{color:rgba(255,255,255,.55);font-size:15px;padding:18px 0}
 @media(max-height:760px){.am-coverwrap{width:min(100%,40vh)}.am-meta{margin-top:20px}.am-ctl{gap:38px}.am-play svg{width:52px;height:52px}}
 
+
+/* ===== Apple 播放界面：左控制 / 右常驻播放列表 + 按钮中文标识 ===== */
+.am-layout{position:relative;z-index:2;width:100%;height:100%;display:grid;grid-template-columns:minmax(400px,1.02fr) minmax(330px,.98fr);gap:34px;align-items:stretch;padding:72px 38px 30px;box-sizing:border-box}
+body.electron .am-layout{padding-top:92px}
+.am-main{width:min(520px,100%);height:auto;justify-self:center;align-self:center;padding:0}
+body.electron .am-main{padding-top:0}
+.am-coverwrap{width:min(100%,42vh)}
+.am-glass-btn{width:auto;height:38px;padding:0 15px;gap:6px;border-radius:999px;font-size:13px;font-weight:600}
+.am-glass-btn svg{width:18px;height:18px}
+.am-ctl{gap:54px}
+.am-ctl-item{display:flex;flex-direction:column;align-items:center;gap:1px;color:rgba(255,255,255,.62);font-size:11px;line-height:1}
+.am-vol-label{font-size:12px;color:rgba(255,255,255,.62);flex:none}
+.am-bottom{gap:8px}
+.am-tool{width:auto;min-width:72px;height:auto;padding:8px 8px 7px;border-radius:16px;flex-direction:column;gap:4px;font-size:11px;line-height:1}
+.am-tool svg{width:24px;height:24px}
+.am-tool em{top:4px;right:14px}
+.am-queue-panel{position:relative;z-index:2;min-height:0;display:flex;flex-direction:column;background:rgba(24,24,29,.58);backdrop-filter:blur(34px) saturate(1.55);-webkit-backdrop-filter:blur(34px) saturate(1.55);border:1px solid rgba(255,255,255,.13);border-radius:24px;box-shadow:0 28px 70px rgba(0,0,0,.42);overflow:hidden;transition:box-shadow .25s ease,border-color .25s ease}
+.am-queue-panel.flash{border-color:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(255,255,255,.35),0 28px 70px rgba(0,0,0,.42)}
+.am-queue-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 20px 12px;border-bottom:1px solid rgba(255,255,255,.09)}
+.am-queue-head b{font-size:20px;display:block}
+.am-queue-head span{display:block;margin-top:3px;font-size:13px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.am-queue-head .am-queue-count{margin-top:4px;flex:none}
+.am-queue-list{flex:1;min-height:0;overflow-y:auto;padding:8px 12px 18px;scrollbar-width:thin}
+.am-sheet-x{width:auto;padding:0 12px;border-radius:999px;font-size:12px}
+@media(max-width:900px){
+  .am-layout{grid-template-columns:1fr;gap:22px;overflow-y:auto;padding:72px 20px 26px}
+  body.electron .am-layout{padding-top:92px}
+  .am-main{align-self:start}
+  .am-coverwrap{width:min(100%,38vh)}
+  .am-queue-panel{min-height:340px;max-height:52vh}
+  .am-queue-head span{max-width:62vw}
+}
+@media(max-height:760px) and (min-width:901px){
+  .am-layout{padding-top:62px;padding-bottom:20px}
+  body.electron .am-layout{padding-top:82px}
+  .am-coverwrap{width:min(100%,34vh)}
+  .am-meta{margin-top:18px}.am-seekwrap{margin-top:14px}.am-ctl{margin-top:8px}.am-volrow{margin-top:12px}.am-bottom{margin-top:14px}
+}
+
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.21";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.22";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1956,7 +1995,6 @@ const AM_ICON={
   prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.2v14H6zM20 5.8v12.4c0 .8-.9 1.3-1.6.9L9.6 13a1.1 1.1 0 0 1 0-1.9l8.8-6.2c.7-.5 1.6 0 1.6.9Z"/></svg>',
   next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.8 5H18v14h-2.2zM4 5.8v12.4c0 .8.9 1.3 1.6.9l8.8-6.1a1.1 1.1 0 0 0 0-1.9L5.6 4.9C4.9 4.4 4 4.9 4 5.8Z"/></svg>',
   lyrics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5.5h14M5 10h14M5 14.5h9"/><path d="M15.5 14.2v4.1a2.3 2.3 0 1 1-1.6-2.2" fill="currentColor" stroke="none"/></svg>',
-  airplay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15.2 17.6 21H6.4Z" fill="currentColor" stroke="none"/><path d="M5.6 12.6a9 9 0 0 1 12.8 0M8.3 9.7a5.2 5.2 0 0 1 7.4 0"/></svg>',
   queue:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6.5h11M4 11h11M4 15.5h7"/><path d="M16.5 13.8v5.4a2.2 2.2 0 1 1-1.5-2.1" fill="currentColor" stroke="none"/></svg>',
   repeat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3.5 20.5 7 17 10.5"/><path d="M20.5 7H8a4.5 4.5 0 0 0-4.5 4.5v.5"/><path d="m7 20.5-3.5-3.5L7 13.5"/><path d="M3.5 17H16a4.5 4.5 0 0 0 4.5-4.5V12"/></svg>',
   moon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a.7.7 0 0 0-.9-.9 10.4 10.4 0 1 0 12.4 12.4.7.7 0 0 0-.9-.9Z"/></svg>',
@@ -1975,10 +2013,11 @@ function renderNpApple(np){
   np.innerHTML=`
     <div class="am">
       <div class="am-bg" id="amBg"></div>
-      <button class="am-glass-btn am-close" id="npClose" title="收起">${AM_ICON.chev}</button>
-      <button class="am-glass-btn am-switch" id="npViewBtn" title="切换到碟机界面">${AM_ICON.disc}</button>
+      <button class="am-glass-btn am-close" id="npClose" title="收起播放界面" aria-label="收起播放界面">${AM_ICON.chev}<span>收起</span></button>
+      <button class="am-glass-btn am-switch" id="npViewBtn" title="切换到碟机播放界面" aria-label="切换到碟机播放界面">${AM_ICON.disc}<span>碟机</span></button>
+      <div class="am-layout">
       <div class="am-main">
-        <div class="am-coverwrap" id="amCoverWrap"><img class="am-cover" id="amCover" referrerpolicy="no-referrer" src="${track.cover?cover(track.cover,500):''}" alt=""></div>
+        <div class="am-coverwrap" id="amCoverWrap" title="点击封面播放 / 暂停"><img class="am-cover" id="amCover" referrerpolicy="no-referrer" src="${track.cover?cover(track.cover,500):''}" alt=""></div>
         <div class="am-meta">
           <h1 id="amTitle">${esc(track.name||'')}</h1>
           <p class="np-artist am-artist"><span id="npArtist"></span><span id="npAlbumWrap"></span></p>
@@ -1989,30 +2028,29 @@ function renderNpApple(np){
           <span id="npDur" style="display:none"></span>
         </div>
         <div class="am-ctl">
-          <button class="am-ctl-btn" id="npPrev" title="上一首">${AM_ICON.prev}</button>
-          <button class="am-ctl-btn am-play" id="npPlay" title="播放/暂停"></button>
-          <button class="am-ctl-btn" id="npNext" title="下一首">${AM_ICON.next}</button>
+          <div class="am-ctl-item"><button class="am-ctl-btn" id="npPrev" title="上一首" aria-label="上一首">${AM_ICON.prev}</button><span>上一首</span></div>
+          <div class="am-ctl-item"><button class="am-ctl-btn am-play" id="npPlay" title="播放 / 暂停" aria-label="播放 / 暂停"></button><span id="amPlayLabel">播放 / 暂停</span></div>
+          <div class="am-ctl-item"><button class="am-ctl-btn" id="npNext" title="下一首" aria-label="下一首">${AM_ICON.next}</button><span>下一首</span></div>
         </div>
-        <div class="am-volrow"><span class="am-vol-ic">${AM_ICON.volLo}</span>
-          <div class="aslider am-vol" id="npVol"><div class="as-fill"></div><div class="as-thumb"></div></div>
-          <span class="am-vol-ic">${AM_ICON.volHi}</span></div>
+        <div class="am-volrow" title="音量"><span class="am-vol-label">音量</span><span class="am-vol-ic" title="音量小">${AM_ICON.volLo}</span>
+          <div class="aslider am-vol" id="npVol" title="拖动调节音量"><div class="as-fill"></div><div class="as-thumb"></div></div>
+          <span class="am-vol-ic" title="音量大">${AM_ICON.volHi}</span></div>
         <div class="am-bottom">
-          <button class="am-tool" id="amLyricsBtn" title="标注信息">${AM_ICON.lyrics}</button>
-          <button class="am-tool" id="amAirBtn" title="隔空播放（占位）">${AM_ICON.airplay}</button>
-          <button class="am-tool" id="amQueueBtn" title="播放列表">${AM_ICON.queue}</button>
-          <button class="am-tool" id="amModeBtn" title="播放模式">${AM_ICON.repeat}<em id="amModeOne">1</em></button>
-          <button class="am-tool" id="amSleepBtn" title="睡眠定时 30 分钟">${AM_ICON.moon}</button>
+          <button class="am-tool" id="amLyricsBtn" title="查看这首歌的标注信息">${AM_ICON.lyrics}<span>标注信息</span></button>
+          <button class="am-tool" id="amQueueBtn" title="定位到右侧播放列表的当前歌曲">${AM_ICON.queue}<span>播放列表</span></button>
+          <button class="am-tool" id="amModeBtn" title="点击切换播放模式">${AM_ICON.repeat}<em id="amModeOne">1</em><span id="amModeLabel">顺序播放</span></button>
+          <button class="am-tool" id="amSleepBtn" title="睡眠定时：30 分钟后自动暂停">${AM_ICON.moon}<span id="amSleepLabel">睡眠定时</span></button>
         </div>
+      </div>
+      <aside class="am-queue-panel" id="amQueuePanel" aria-label="播放列表">
+        <div class="am-queue-head"><div><b>播放列表</b>${playQueueSource?`<span>${esc(playQueueSource)}</span>`:''}</div><span class="am-queue-count">${playQueue.length} 首</span></div>
+        <div class="am-queue-list" id="npQueue">${queueListHTML()}</div>
+      </aside>
       </div>
       <div class="am-sheet" id="amLyrics">
-        <div class="am-sheet-head"><b>标注信息</b><button class="am-sheet-x" data-close-sheet>✕</button></div>
+        <div class="am-sheet-head"><b>标注信息</b><button class="am-sheet-x" data-close-sheet title="关闭标注信息" aria-label="关闭标注信息">✕ 关闭</button></div>
         <div class="am-lyrics-body" id="amLyricsBody"></div>
       </div>
-      <aside class="am-drawer" id="amDrawer">
-        <div class="am-drawer-head"><div><b>当前播放</b>${playQueueSource?`<span>${esc(playQueueSource)}</span>`:''}</div>
-          <button class="am-sheet-x" data-close-sheet>✕</button></div>
-        <div class="am-drawer-list" id="npQueue">${queueListHTML()}</div>
-      </aside>
     </div>`;
   const am=np.querySelector('.am');
   const applyTrack=t=>{
@@ -2045,8 +2083,11 @@ function renderNpApple(np){
   np.querySelector('#npViewBtn').onclick=()=>setNpView('cdj');
   const syncMode=()=>{
     const btn=np.querySelector('#amModeBtn');
+    const label={seq:'顺序播放',loop:'列表循环',one:'单曲循环'}[playMode];
     btn.classList.toggle('on',playMode!=='seq');
-    btn.title={seq:'顺序播放',loop:'列表循环',one:'单曲循环'}[playMode];
+    btn.title='当前：'+label+'，点击切换播放模式';
+    btn.setAttribute('aria-label','播放模式：'+label+'，点击切换');
+    np.querySelector('#amModeLabel').textContent=label;
     np.querySelector('#amModeOne').style.display=playMode==='one'?'block':'none';
   };
   syncMode();
@@ -2055,7 +2096,9 @@ function renderNpApple(np){
     const btn=np.querySelector('#amSleepBtn');
     const on=!!window._sleepTimer;
     btn.classList.toggle('on',on);
-    btn.title=on?'睡眠定时已开启，点击取消':'睡眠定时 30 分钟';
+    btn.title=on?'睡眠定时已开启（30 分钟后暂停），点击取消':'睡眠定时：30 分钟后自动暂停';
+    btn.setAttribute('aria-label',btn.title);
+    np.querySelector('#amSleepLabel').textContent=on?'睡眠已开':'睡眠定时';
   };
   syncSleep();
   np.querySelector('#amSleepBtn').onclick=()=>{
@@ -2068,30 +2111,35 @@ function renderNpApple(np){
     }
     syncSleep();
   };
-  const lyrics=np.querySelector('#amLyrics'),drawer=np.querySelector('#amDrawer');
-  const closeSheets=()=>{lyrics.classList.remove('open');drawer.classList.remove('open');
-    np.querySelector('#amLyricsBtn').classList.remove('on');
-    np.querySelector('#amQueueBtn').classList.remove('on');};
+  const lyrics=np.querySelector('#amLyrics');
+  const closeSheets=()=>{lyrics.classList.remove('open');
+    np.querySelector('#amLyricsBtn').classList.remove('on');};
   np.querySelector('#amLyricsBtn').onclick=e=>{
     const open=!lyrics.classList.contains('open');closeSheets();
     if(open){lyrics.classList.add('open');e.currentTarget.classList.add('on');}
   };
-  np.querySelector('#amQueueBtn').onclick=e=>{
-    const open=!drawer.classList.contains('open');closeSheets();
-    if(open){drawer.classList.add('open');e.currentTarget.classList.add('on');refreshNpQueue(np);}
+  np.querySelector('#amQueueBtn').onclick=()=>{
+    closeSheets();
+    const panel=np.querySelector('#amQueuePanel');
+    const cur=np.querySelector('#npQueue .q-row.on');
+    if(cur)cur.scrollIntoView({block:'center',behavior:'smooth'});
+    if(panel){panel.classList.remove('flash');void panel.offsetWidth;panel.classList.add('flash');
+      setTimeout(()=>panel.classList.remove('flash'),900);}
   };
   np.querySelectorAll('[data-close-sheet]').forEach(b=>b.onclick=closeSheets);
-  np.querySelector('#amAirBtn').onclick=e=>{
-    const btn=e.currentTarget;
-    btn.classList.add('on');btn.title='本机播放中';
-    setTimeout(()=>{btn.classList.remove('on');btn.title='隔空播放（占位）';},1400);
-  };
+  requestAnimationFrame(()=>{
+    const cur=np.querySelector('#npQueue .q-row.on');
+    if(cur)cur.scrollIntoView({block:'center'});
+  });
   const coverWrap=np.querySelector('#amCoverWrap');
   coverWrap.onclick=()=>togglePlay();
-  np._onTick=()=>{
+  const syncPlayLabel=()=>{
     am.classList.toggle('playing',!!WA.playing);
+    const label=np.querySelector('#amPlayLabel');
+    if(label)label.textContent=WA.playing?'暂停':'播放';
   };
-  am.classList.toggle('playing',!!WA.playing);
+  np._onTick=syncPlayLabel;
+  syncPlayLabel();
 }
 document.addEventListener('keydown',e=>{
   if(e.code!=='Space')return;
