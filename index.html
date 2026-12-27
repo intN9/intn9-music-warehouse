@@ -588,18 +588,17 @@ body.electron .np-close{top:auto}
 .row{contain-intrinsic-size:auto 64px}
 body::before{will-change:transform;transform:translateZ(0)}
 
-#updToast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,16px);z-index:400;background:rgba(36,36,38,.88);backdrop-filter:blur(20px);color:#f5f5f7;padding:11px 20px;border-radius:999px;font-size:14px;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:all .3s ease}
-#updToast.show{opacity:1;transform:translate(-50%,0)}
-#updToast.clickable{pointer-events:auto;cursor:pointer;background:var(--accent)}
-
-.cdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid rgba(255,255,255,.35)}
-.cdot.big{width:22px;height:22px;margin-right:10px;vertical-align:-3px}
-.color-card{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);border:none;min-height:92px}
-.color-card span{color:rgba(255,255,255,.92)}
+#updToast{position:fixed;top:46px;right:18px;z-index:400;display:flex;align-items:center;gap:10px;background:rgba(20,20,24,.92);backdrop-filter:blur(20px);color:#f5f5f7;padding:9px 16px 9px 10px;border-radius:999px;font-size:13px;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;transform:translateY(-14px) scale(.92);pointer-events:none;transition:all .38s cubic-bezier(.2,1.4,.36,1)}
+#updToast.show{opacity:1;transform:none}
+#updToast.clickable{pointer-events:auto;cursor:pointer}
+#updToast .ring{width:26px;height:26px;flex:none;transform:rotate(-90deg)}
+#updToast .ring circle{fill:none;stroke-width:3}
+#updToast .ring .bg{stroke:rgba(255,255,255,.16)}
+#updToast .ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .4s ease}
 @media(max-width:640px){.searchbox{margin-left:0;width:100%}.searchbox input{width:100%}.energy{display:none}}
 
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.14";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.15";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -741,13 +740,15 @@ function watchUpdate(){
       if(job.state==='downloading'){
         const pct=job.total?Math.min(99,Math.round(job.received/job.total*100)):null;
         const txt='热更新下载中 '+(pct!==null?pct+'%':(job.received/1048576).toFixed(1)+' MB');
-        toast.textContent=txt;toast.className='show';
+        const C=2*Math.PI*11,off=C*(1-(pct||0)/100);
+        toast.innerHTML='<svg class="ring" viewBox="0 0 26 26"><circle class="bg" cx="13" cy="13" r="11"/><circle class="fg" cx="13" cy="13" r="11" stroke-dasharray="'+C+'" stroke-dashoffset="'+off+'"/></svg><span>'+txt+'</span>';
+        toast.className='show';
         if(st)st.textContent=txt+'（可退出设置，后台继续）';
         setTimeout(poll,600);return;
       }
       window._updWatch=false;
       if(job.state==='done'){
-        toast.textContent='更新完成，点击刷新界面';toast.className='show clickable';
+        toast.innerHTML='<svg class="ring" viewBox="0 0 26 26"><circle class="bg" cx="13" cy="13" r="11"/><circle class="fg" cx="13" cy="13" r="11" stroke-dasharray="69.1" stroke-dashoffset="0"/></svg><span>更新完成，点击刷新</span>';toast.className='show clickable';
         toast.onclick=()=>location.reload();
         if(st)st.textContent='更新完成，刷新界面生效';
       }else if(job.state==='error'){
