@@ -1078,7 +1078,7 @@ body.electron .cdp{padding-top:88px}
 .sleep-pop-cd .sleep-chip:hover{background:rgba(74,222,128,.25);border-color:#4ade80}
 .sleep-pop-cd .sleep-start{background:#16a34a;border-radius:6px}
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.35";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.36";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1678,7 +1678,7 @@ let localMode=false,loggedIn=false,myUid=0,myName='',playerEl=null,audioEl=null,
 async function detectLocal(){
   if(!/^https?:$/.test(location.protocol))return;
   try{
-    const r=await fetch('/api/ping');if(!r.ok)return;
+    const r=await fetch('/api/ping',{cache:'no-store'});if(!r.ok)return;
     const j=await r.json();localMode=true;loggedIn=!!j.loggedIn;myUid=j.uid||0;myName=j.nickname||'';if(localStorage.getItem('customAvatar'))setAvatar(localStorage.getItem('customAvatar'));else if(j.avatar)setAvatar(j.avatar);
     if(loggedIn){showUserChip();
       app.innerHTML='<p class="muted">正在加载 '+esc(myName)+' 的音乐库…</p>';
@@ -1699,10 +1699,10 @@ function showUserChip(){
 async function loadLibrary(){
   const descById=new Map(albums.map(a=>[a[5],a[4]]));
   const colorById=new Map(albums.map(a=>[a[5],[a[6]||'',a[7]||'']]));
-  const r=await fetch('/api/library');
+  const r=await fetch('/api/library',{cache:'no-store'});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!Array.isArray(j.albums))throw new Error(j.error||('服务器返回 '+r.status));
-  if(j.uid&&myUid&&j.uid!==myUid)throw new Error('账号数据不一致（登录 '+myUid+'，数据 '+j.uid+'），请退出重新登录');
+  if(!myUid||!j.uid||String(j.uid)!==String(myUid))throw new Error('账号数据不一致（登录 '+myUid+'，数据 '+(j.uid||'未知')+'），请退出重新登录');
   albums=[];playlists=[];
   albums=j.albums.map(a=>{const c=colorById.get(a[5])||['',''];return[a[0],a[1],a[2],a[3],descById.get(a[5])||'',a[5],c[0],c[1]];});
   playlists=j.playlists;
