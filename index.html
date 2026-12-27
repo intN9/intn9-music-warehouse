@@ -967,6 +967,8 @@ body.electron .cdp{padding-top:88px}
 .cdp-key.on{color:#7dd3fc}
 .cdp-key-play{flex:1.25;color:#4ade80;border-color:rgba(74,222,128,.42)}
 .cdp-key-play svg{width:30px!important;height:30px!important}
+.cdp-key-play.on{color:#4ade80;border-color:rgba(74,222,128,.75);box-shadow:0 1px 0 rgba(0,0,0,.62),inset 0 2px 8px rgba(0,0,0,.45),0 0 14px rgba(74,222,128,.35)}
+#cdpPause.on{color:#fbbf24;border-color:rgba(251,191,36,.65);box-shadow:0 1px 0 rgba(0,0,0,.62),inset 0 2px 8px rgba(0,0,0,.45),0 0 14px rgba(251,191,36,.3)}
 .cdp-knobwrap{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;color:rgba(255,255,255,.5);font-size:9px;font-weight:800;letter-spacing:.24em}
 .cdp-knob{--knob-rot:135deg;position:relative;width:66px;height:66px;border-radius:50%;cursor:ns-resize;touch-action:none;background:radial-gradient(circle at 36% 30%,#5b5b65,#2b2b32 58%,#17171b);border:1px solid rgba(255,255,255,.2);box-shadow:0 10px 24px rgba(0,0,0,.55),inset 0 2px 3px rgba(255,255,255,.28),inset 0 -8px 14px rgba(0,0,0,.55)}
 .cdp-knob::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.42) 0deg 1.4deg,transparent 1.4deg 27deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));opacity:.55}
@@ -1013,7 +1015,7 @@ body.electron .cdp{padding-top:88px}
  .cdp-knob{width:56px;height:56px}
 }
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.31";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.32";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1752,7 +1754,13 @@ function waSyncPlayUI(){
   const am=document.querySelector('#nowPlaying .am');
   if(am)am.classList.toggle('playing',!!WA.playing);
   const np=document.getElementById('npPlay');
-  if(np)np.innerHTML=WA.playing
+  if(np&&np.classList.contains('cdp-key-play')){
+    /* CD 机逻辑：PLAY 键常驻三角图标，播放中高亮；暂停由独立 PAUSE 键负责并高亮 */
+    np.innerHTML='<span>▶ PLAY</span>';
+    np.classList.toggle('on',!!WA.playing);
+    const pz=document.getElementById('cdpPause');
+    if(pz)pz.classList.toggle('on',!!WA.cur&&!WA.playing);
+  }else if(np)np.innerHTML=WA.playing
     ?'<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
     :'<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 }
@@ -2119,7 +2127,11 @@ function bindNpCommon(np){
   bindNpLinks(np);
   waSyncPlayUI();
   const playBtn=np.querySelector('#npPlay');
-  if(playBtn)playBtn.onclick=()=>togglePlay();
+  if(playBtn)playBtn.onclick=()=>{
+    /* CD 机 PLAY 键只负责播放（暂停走独立 PAUSE 键），其余界面保持播放/暂停切换 */
+    if(playBtn.classList.contains('cdp-key-play')){if(WA.cur)waSetPlaying(true);}
+    else togglePlay();
+  };
   const prev=np.querySelector('#npPrev'),next=np.querySelector('#npNext');
   if(prev)prev.onclick=()=>playNext(-1);
   if(next)next.onclick=()=>playNext(1);
@@ -2488,7 +2500,7 @@ function renderNpCd(np){
           <div class="cdp-transport">
             <button class="cdp-key" id="cdpOpen" title="打开 / 关闭光盘托（装饰）"><span>OPEN</span></button>
             <button class="cdp-key" id="npPrev" title="上一首"><span>◀◀ PREV</span></button>
-            <button class="cdp-key cdp-key-play" id="npPlay" title="播放 / 暂停" aria-label="播放 / 暂停"></button>
+            <button class="cdp-key cdp-key-play" id="npPlay" title="播放" aria-label="播放"><span>▶ PLAY</span></button>
             <button class="cdp-key" id="cdpPause" title="暂停"><span>❚❚ PAUSE</span></button>
             <button class="cdp-key" id="cdpStop" title="停止并回到开头"><span>■ STOP</span></button>
             <button class="cdp-key" id="npNext" title="下一首"><span>NEXT ▶▶</span></button>
