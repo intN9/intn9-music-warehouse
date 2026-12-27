@@ -580,10 +580,17 @@ body.electron .np-close{top:auto}
 .egg-disc{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#fa2d48 0 18%,#111 19% 62%,#26262b 63% 100%);box-shadow:0 24px 60px rgba(0,0,0,.7);animation:eggSpin 1.8s linear infinite}
 @keyframes eggSpin{to{transform:rotate(360deg)}}
 .egg-pop p{color:#f5f5f7;font-size:17px;line-height:1.9;margin:0}
+
+/* 性能优化：去掉每行按钮/设置项的毛玻璃（数量多时极耗GPU），保留侧边栏/播放器/搜索 */
+.glass-btn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(255,255,255,.10)}
+.set-item,.set-card{backdrop-filter:none!important}
+.card,.row,.pl,.idx-card{content-visibility:auto;contain-intrinsic-size:auto 220px}
+.row{contain-intrinsic-size:auto 64px}
+body::before{will-change:transform;transform:translateZ(0)}
 @media(max-width:640px){.searchbox{margin-left:0;width:100%}.searchbox input{width:100%}.energy{display:none}}
 
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.9";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.10";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1068,7 +1075,7 @@ function waProgress(){
       if(!seekDragging)setSlider(document.getElementById('pbSeek'),WA.cur.dur?pos/WA.cur.dur:0);
       document.getElementById('pbCur').textContent=fmtTime(pos);
     }
-    WA.raf=requestAnimationFrame(tick);
+    WA.raf=setTimeout(()=>requestAnimationFrame(tick),90);
   };
   tick();
 }
@@ -1312,6 +1319,7 @@ function nowPlaying(){
   const frame=()=>{
     if(!document.body.contains(np))return;
     rafId=requestAnimationFrame(frame);
+    if(document.hidden)return;
     if(WA.cur){
       const pos=WA.cur.stream&&WA.streamEl?WA.streamEl.currentTime
         :Math.min(WA.cur.dur,WA.ctx.currentTime-WA.cur.startAt+WA.cur.offset);
