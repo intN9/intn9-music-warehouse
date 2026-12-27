@@ -1078,7 +1078,7 @@ body.electron .cdp{padding-top:88px}
 .sleep-pop-cd .sleep-chip:hover{background:rgba(74,222,128,.25);border-color:#4ade80}
 .sleep-pop-cd .sleep-start{background:#16a34a;border-radius:6px}
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.34";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.35";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1599,13 +1599,18 @@ document.getElementById('avatarBtn').onclick=()=>{
   document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));
   settingsView();window.scrollTo(0,0);
 };
-if(!pendingView)view('discover');
+const _http=/^https?:$/.test(location.protocol);
+if(_http){document.getElementById('nav').style.visibility='hidden';const _sb=document.querySelector('.searchbox');if(_sb)_sb.style.visibility='hidden';app.innerHTML='<p class="muted">加载中…</p>';}
+else if(!pendingView)view('discover');
   const backBtn=document.createElement('button');backBtn.id='backBtn';backBtn.title='返回上一界面';
   backBtn.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg>';
   backBtn.onclick=goBack;document.body.appendChild(backBtn);updateBackBtn();
-  detectLocal().finally(()=>{
-    if(curView==='discover'&&!(localMode&&!loggedIn))discoverView();
-  });
+  detectLocal().then(()=>{
+    document.getElementById('nav').style.visibility='';
+    const _sb=document.querySelector('.searchbox');if(_sb)_sb.style.visibility='';
+    if(localMode&&!loggedIn){loginGate();return;}
+    if(curView==='discover')discoverView();
+  }).catch(()=>{document.getElementById('nav').style.visibility='';});
 }
 document.getElementById('nav').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -1675,9 +1680,15 @@ async function detectLocal(){
   try{
     const r=await fetch('/api/ping');if(!r.ok)return;
     const j=await r.json();localMode=true;loggedIn=!!j.loggedIn;myUid=j.uid||0;myName=j.nickname||'';if(localStorage.getItem('customAvatar'))setAvatar(localStorage.getItem('customAvatar'));else if(j.avatar)setAvatar(j.avatar);
-    if(loggedIn){showUserChip();await loadLibrary();startStats();}
+    if(loggedIn){showUserChip();
+      app.innerHTML='<p class="muted">正在加载 '+esc(myName)+' 的音乐库…</p>';
+      try{await loadLibrary();startStats();}
+      catch(e){app.innerHTML='<div class="gate"><h1>音乐库加载失败</h1><p class="muted">没能拉到 '+esc(myName)+' 的收藏数据，已停止显示旧数据。<br>'+esc(e.message||e)+'</p><button class="btn gate-btn" onclick="location.reload()">重试</button> <button class="btn" id="gateLogout">退出登录</button></div>';
+        document.getElementById('gateLogout').onclick=async()=>{await fetch('/api/logout');location.reload();};
+        throw e;}
+    }
     else loginGate();
-  }catch(e){}
+  }catch(e){if(localMode&&loggedIn)throw e;}
 }
 function showUserChip(){
   const b=document.createElement('button');
@@ -1688,8 +1699,11 @@ function showUserChip(){
 async function loadLibrary(){
   const descById=new Map(albums.map(a=>[a[5],a[4]]));
   const colorById=new Map(albums.map(a=>[a[5],[a[6]||'',a[7]||'']]));
-  const j=await (await fetch('/api/library')).json();
-  if(!j.albums)return;
+  const r=await fetch('/api/library');
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!Array.isArray(j.albums))throw new Error(j.error||('服务器返回 '+r.status));
+  if(j.uid&&myUid&&j.uid!==myUid)throw new Error('账号数据不一致（登录 '+myUid+'，数据 '+j.uid+'），请退出重新登录');
+  albums=[];playlists=[];
   albums=j.albums.map(a=>{const c=colorById.get(a[5])||['',''];return[a[0],a[1],a[2],a[3],descById.get(a[5])||'',a[5],c[0],c[1]];});
   playlists=j.playlists;
   meta={...meta,albums:albums.length,playlists:playlists.length,
@@ -1704,8 +1718,11 @@ async function loadLibrary(){
   }
 }
 function loginGate(){
+  albums=[];playlists=[];playQueue=[];queueIdx=-1;curSong=null;
   document.getElementById('nav').style.display='none';
   const sb=document.querySelector('.searchbox');if(sb)sb.style.display='none';
+  const pb=document.getElementById('playerBar');if(pb)pb.style.display='none';
+  const ab=document.getElementById('avatarBtn');if(ab)ab.style.display='none';
   app.innerHTML=`<div class="gate">
     <div class="gate-disc"></div>
     <h1>intN9 音乐仓库</h1>
