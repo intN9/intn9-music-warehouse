@@ -680,8 +680,85 @@ body::before{will-change:transform;transform:translateZ(0)}
 
 @media(max-width:640px){.searchbox{margin-left:0;width:100%}.searchbox input{width:100%}.energy{display:none}}
 
+
+/* ===== 播放界面切换：CDJ Hot Cue VIEW 键 ===== */
+.cdj-hotcues{grid-template-columns:38px repeat(8,1fr) 66px auto}
+.hotcue-view{cursor:pointer;color:#fa2d48!important;border-color:rgba(250,45,72,.55)!important;letter-spacing:.14em;font-size:11px;box-shadow:inset 0 0 12px rgba(250,45,72,.16);transition:transform .12s ease,background .15s ease}
+.hotcue-view:hover{background:rgba(250,45,72,.16)}
+.hotcue-view:active{transform:scale(.94)}
+/* ===== 播放界面二：Apple Music ===== */
+#nowPlaying[data-view=apple]{padding:0;background:#000}
+body.electron #nowPlaying[data-view=apple]{padding-top:0}
+.am{position:relative;width:100%;height:100%;overflow:hidden;color:#fff;display:flex;align-items:center;justify-content:center}
+.am-bg{position:absolute;inset:-90px;background-size:cover;background-position:center;filter:blur(72px) brightness(.52) saturate(1.75);transform:scale(1.28)}
+.am-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--am-color,#fa2d48) 42%,transparent) 0%,rgba(0,0,0,.18) 46%,rgba(0,0,0,.62) 100%)}
+.am-glass-btn{position:absolute;top:18px;z-index:6;width:38px;height:38px;border-radius:50%;border:none;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#fff;cursor:pointer;transition:transform .15s ease,background .15s ease}
+.am-glass-btn:hover{background:rgba(255,255,255,.26);transform:scale(1.07)}
+.am-glass-btn:active{transform:scale(.93)}
+.am-glass-btn svg{width:20px;height:20px}
+.am-close{left:20px}.am-switch{right:20px}
+body.electron .am-glass-btn{top:52px}
+.am-main{position:relative;z-index:2;width:min(480px,92vw);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 0 24px;box-sizing:border-box}
+body.electron .am-main{padding-top:64px}
+.am-coverwrap{width:min(100%,50vh);aspect-ratio:1;flex:none;cursor:pointer;transform:scale(.84);transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.am.playing .am-coverwrap{transform:scale(1)}
+.am-cover{width:100%;height:100%;object-fit:cover;display:block;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:0 18px 44px rgba(0,0,0,.45);transition:box-shadow .55s ease}
+.am.playing .am-cover{box-shadow:0 38px 90px rgba(0,0,0,.68)}
+.am-meta{align-self:stretch;margin-top:30px;padding:0 4px;min-width:0}
+.am-meta h1{font-size:22px;font-weight:700;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am-artist{font-size:19px;color:rgba(255,255,255,.55);margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am-artist a{color:rgba(255,255,255,.55)}
+.am-artist a:hover{color:#fff}
+.am-seekwrap{align-self:stretch;margin-top:22px;padding:0 4px}
+.am-seek{min-width:0;width:100%}
+.am-seek::before{background:rgba(255,255,255,.28);height:5px;margin-top:-2.5px;border-radius:2.5px}
+.am-seek .as-fill{background:#fff;height:5px;margin-top:-2.5px;border-radius:2.5px}
+.am-seek:hover::before,.am-seek.dragging::before{height:9px;margin-top:-4.5px}
+.am-seek:hover .as-fill,.am-seek.dragging .as-fill{height:9px;margin-top:-4.5px}
+.am-seek.warn .as-fill{background:#ff453a}
+.am-times{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums;margin-top:1px}
+.am-times #npRemain.warn{color:#ff453a;font-weight:700}
+.am-ctl{display:flex;align-items:center;gap:46px;margin-top:16px}
+.am-ctl-btn{background:none;border:none;color:#fff;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;transition:transform .13s ease,opacity .13s ease}
+.am-ctl-btn svg{width:40px;height:40px}
+.am-ctl-btn:hover{opacity:.82}
+.am-ctl-btn:active{transform:scale(.9);opacity:.6}
+.am-play svg{width:60px;height:60px}
+.am-volrow{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:20px;padding:0 4px}
+.am-vol-ic{display:flex;color:rgba(255,255,255,.55)}
+.am-vol-ic svg{width:19px;height:19px}
+.am-vol{min-width:0}
+.am-vol::before{background:rgba(255,255,255,.26)}
+.am-vol .as-fill{background:#fff}
+.am-bottom{align-self:stretch;display:flex;justify-content:space-between;margin-top:24px;padding:0 2px}
+.am-tool{position:relative;width:46px;height:46px;border-radius:50%;border:none;background:none;color:rgba(255,255,255,.72);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .18s ease,color .18s ease,transform .13s ease}
+.am-tool svg{width:25px;height:25px}
+.am-tool:hover{color:#fff}
+.am-tool:active{transform:scale(.9)}
+.am-tool.on{color:#fff;background:rgba(255,255,255,.17)}
+.am-tool em{position:absolute;top:5px;right:6px;font-style:normal;font-size:10px;font-weight:800;display:none}
+.am-drawer{position:absolute;top:0;right:0;bottom:0;z-index:5;width:min(384px,88vw);background:rgba(28,28,32,.74);backdrop-filter:blur(34px) saturate(1.6);-webkit-backdrop-filter:blur(34px) saturate(1.6);border-left:1px solid rgba(255,255,255,.12);box-shadow:-24px 0 60px rgba(0,0,0,.45);transform:translateX(106%);transition:transform .48s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column}
+.am-drawer.open{transform:none}
+body.electron .am-drawer{padding-top:40px}
+.am-drawer-head{display:flex;align-items:flex-start;justify-content:space-between;padding:20px 18px 10px}
+.am-drawer-head b{font-size:19px;display:block}
+.am-drawer-head span{font-size:13px;color:rgba(255,255,255,.55)}
+.am-drawer-list{flex:1;overflow-y:auto;padding:4px 10px 18px}
+.am .q-row{color:#fff}
+.am-sheet{position:absolute;left:50%;bottom:0;z-index:5;width:min(560px,94vw);max-height:64%;overflow-y:auto;background:rgba(30,30,35,.8);backdrop-filter:blur(34px) saturate(1.6);-webkit-backdrop-filter:blur(34px) saturate(1.6);border:1px solid rgba(255,255,255,.13);border-bottom:none;border-radius:22px 22px 0 0;box-shadow:0 -24px 60px rgba(0,0,0,.5);transform:translate(-50%,106%);transition:transform .48s cubic-bezier(.22,1,.36,1);padding:8px 24px 28px;box-sizing:border-box}
+.am-sheet.open{transform:translate(-50%,0)}
+.am-sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px}
+.am-sheet-head b{font-size:17px}
+.am-sheet-x{width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;font-size:13px;flex:none}
+.am-sheet-x:hover{background:rgba(255,255,255,.26)}
+.am-lyr-row{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.am-lyr-row span{font-size:12px;color:rgba(255,255,255,.5);letter-spacing:.05em}
+.am-lyr-row p{margin:3px 0 0;font-size:17px;font-weight:600;line-height:1.5}
+.am-lyr-empty{color:rgba(255,255,255,.55);font-size:15px;padding:18px 0}
+@media(max-height:760px){.am-coverwrap{width:min(100%,40vh)}.am-meta{margin-top:20px}.am-ctl{gap:38px}.am-play svg{width:52px;height:52px}}
+
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.20";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.21";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1161,11 +1238,12 @@ function settingsView(){
     if(!m||m<=0)return;
     clearTimeout(window._sleepTimer);
     document.getElementById('sleepState').textContent=m+' 分钟后停止播放';
-    window._sleepTimer=setTimeout(()=>{if(typeof WA!=='undefined'&&WA.cur)waSetPlaying(false);
+    window._sleepUntil=Date.now()+m*60000;
+    window._sleepTimer=setTimeout(()=>{window._sleepTimer=null;window._sleepUntil=0;if(typeof WA!=='undefined'&&WA.cur)waSetPlaying(false);
       document.getElementById('sleepState').textContent='关闭';},m*60000);
   };
   document.getElementById('sleepStop').onclick=()=>{
-    clearTimeout(window._sleepTimer);
+    clearTimeout(window._sleepTimer);window._sleepTimer=null;window._sleepUntil=0;
     document.getElementById('sleepState').textContent='关闭';
   };
   document.getElementById('avatarFile').addEventListener('change',e=>{
@@ -1288,9 +1366,10 @@ function showUserChip(){
 }
 async function loadLibrary(){
   const descById=new Map(albums.map(a=>[a[5],a[4]]));
+  const colorById=new Map(albums.map(a=>[a[5],[a[6]||'',a[7]||'']]));
   const j=await (await fetch('/api/library')).json();
   if(!j.albums)return;
-  albums=j.albums.map(a=>[a[0],a[1],a[2],a[3],descById.get(a[5])||'',a[5]]);
+  albums=j.albums.map(a=>{const c=colorById.get(a[5])||['',''];return[a[0],a[1],a[2],a[3],descById.get(a[5])||'',a[5],c[0],c[1]];});
   playlists=j.playlists;
   meta={...meta,albums:albums.length,playlists:playlists.length,
     playlistTracks:playlists.reduce((n,p)=>n+p.count,0),
@@ -1413,6 +1492,8 @@ const WA_ICON_PLAY='<svg viewBox="0 0 24 24" width="24" height="24" fill="curren
 function waSyncPlayUI(){
   const pb=document.getElementById('pbPlay');
   if(pb)pb.innerHTML=WA.playing?WA_ICON_PAUSE:WA_ICON_PLAY;
+  const am=document.querySelector('#nowPlaying .am');
+  if(am)am.classList.toggle('playing',!!WA.playing);
   const np=document.getElementById('npPlay');
   if(np)np.innerHTML=WA.playing
     ?'<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
@@ -1624,17 +1705,140 @@ function toggleQueuePanel(){
   const cur=panel.querySelector('.q-row.on');
   if(cur)cur.scrollIntoView({block:'center'});
 }
+/* ===== 聚焦播放页：多界面框架（CDJ 碟机 / Apple Music） =====
+   npView 记忆在 localStorage；两界面共用 WA 引擎与同一套状态刷新，
+   切换界面只重渲染 DOM，不动播放。 */
+let npView=(()=>{try{return localStorage.getItem('npView')==='apple'?'apple':'cdj';}catch(e){return 'cdj';}})();
+function npTrack(){return (WA.cur&&WA.cur.track)||playQueue[queueIdx]||curSong||{name:'',artist:'',cover:''};}
+function npPosDur(){
+  if(!WA.cur)return{pos:0,dur:0};
+  const pos=WA.cur.stream&&WA.streamEl?WA.streamEl.currentTime
+    :Math.min(WA.cur.dur,WA.ctx?WA.ctx.currentTime-WA.cur.startAt+WA.cur.offset:0);
+  const dur=WA.cur.stream&&WA.streamEl?WA.streamEl.duration:WA.cur.dur;
+  return{pos:pos||0,dur:dur||0};
+}
+function npAlbumOf(t){
+  let alb=t&&t.albumId?albumById.get(t.albumId):null;
+  const an=t?annById.get(t.id):null;
+  if(!alb&&an&&an.al&&albumByName)alb=albumByName.get(an.al);
+  return{alb,an,alName:alb?alb[0]:(an?an.al:'')};
+}
+function cyclePlayMode(){
+  playMode=playMode==='seq'?'loop':playMode==='loop'?'one':'seq';
+  const pb=document.getElementById('pbMode');
+  if(pb)pb.textContent={seq:'顺序播放',loop:'列表循环',one:'单曲循环'}[playMode];
+  if(WA.next&&WA.next.source){try{WA.next.source.onended=null;WA.next.source.stop();}catch(err){}WA.next=null;}
+  if(WA.cur&&WA.cur.stream){WA.next=null;waPreloadNextForStream(WA.gen);}
+  else if(WA.cur)waScheduleNext(WA.gen);
+  return playMode;
+}
 function closeNp(np,cb){
   if(!np){if(cb)cb();return;}
+  (np._timers||[]).forEach(t=>clearInterval(t));np._timers=[];
   np.classList.add('closing');
   setTimeout(()=>{np.remove();if(cb)cb();},300);
+}
+function setNpView(v){
+  npView=v==='apple'?'apple':'cdj';
+  try{localStorage.setItem('npView',npView);}catch(e){}
+  const np=document.getElementById('nowPlaying');
+  if(np&&!np.classList.contains('closing'))renderNp(np);
 }
 function nowPlaying(){
   if(!curSong)return;
   let np=document.getElementById('nowPlaying');
   if(np){closeNp(np);return;}
-  const track=playQueue[queueIdx]||curSong;
   np=document.createElement('div');np.id='nowPlaying';
+  document.body.appendChild(np);
+  renderNp(np);
+}
+function renderNp(np){
+  (np._timers||[]).forEach(t=>clearInterval(t));np._timers=[];
+  np.dataset.view=npView;
+  if(npView==='apple')renderNpApple(np);else renderNpCdj(np);
+  bindNpCommon(np);
+}
+function refreshNpQueue(np){
+  const nq=np.querySelector('#npQueue');
+  if(!nq)return;
+  nq.innerHTML=queueListHTML();bindQueueRows(np);
+  const cur=nq.querySelector('.q-row.on');
+  if(cur)cur.scrollIntoView({block:'center'});
+}
+function bindNpLinks(np){
+  const t=npTrack();
+  const aEl=np.querySelector('#npArtist');
+  if(aEl){
+    const names=(t.artist||'').split('/').map(x=>x.trim()).filter(Boolean);
+    aEl.innerHTML=names.map(n=>`<a href="#" class="np-artist-link" data-name="${esc(n)}">${esc(n)}</a>`).join('<span class="np-sep">/</span>');
+    np.querySelectorAll('.np-artist-link').forEach(a=>a.onclick=e=>{
+      e.preventDefault();recordNav({type:'nowplaying'});closeNp(np,()=>artistView(a.dataset.name));});
+  }
+  const wrap=np.querySelector('#npAlbumWrap');
+  if(wrap){
+    const{alb,alName}=npAlbumOf(t);
+    wrap.innerHTML=alName?' · <a href="#" id="npAlbum">《'+esc(alName)+'》</a>':'';
+    const alEl=wrap.querySelector('#npAlbum');
+    if(alEl)alEl.onclick=e=>{e.preventDefault();recordNav({type:'nowplaying'});
+      closeNp(np,()=>{if(alb)albumDetail(alb[5],true);else{const q=document.getElementById('globalSearch');if(q){q.value=alName;q.dispatchEvent(new Event('input'));}}});};
+  }
+}
+/* 两界面共用绑定：播放/上下首/收起/进度/音量/链接/状态刷新定时器。
+   界面特有元素（CDJ 电平表、Apple 抽屉等）由各自 render 通过 np._onTick/np._onTrack 挂钩。 */
+function bindNpCommon(np){
+  bindQueueRows(np);
+  bindNpLinks(np);
+  waSyncPlayUI();
+  const playBtn=np.querySelector('#npPlay');
+  if(playBtn)playBtn.onclick=()=>togglePlay();
+  const prev=np.querySelector('#npPrev'),next=np.querySelector('#npNext');
+  if(prev)prev.onclick=()=>playNext(-1);
+  if(next)next.onclick=()=>playNext(1);
+  const close=np.querySelector('#npClose');
+  if(close)close.onclick=()=>closeNp(np);
+  const seek=np.querySelector('#npSeek');
+  if(seek)makeSlider(seek,r=>waSeek(r),r=>{
+    const cur=np.querySelector('#npCur');
+    if(cur)cur.textContent=fmtTime(r*npPosDur().dur);
+  });
+  const volEl=np.querySelector('#npVol');
+  if(volEl){
+    setSlider(volEl,WA.gain?WA.gain.gain.value:1);
+    makeSlider(volEl,r=>{waInit();WA.gain.gain.value=r;if(WA.streamEl)WA.streamEl.volume=r;
+      const pv=document.getElementById('pbVol');if(pv)setSlider(pv,r);});
+  }
+  let lastTrackId=npTrack().id;
+  const tick=()=>{
+    if(!document.body.contains(np))return;
+    const{pos,dur}=npPosDur();
+    if(dur&&!seekDragging&&seek)setSlider(seek,pos/dur);
+    const cur=np.querySelector('#npCur');if(cur)cur.textContent=fmtTime(pos);
+    const durEl=np.querySelector('#npDur');if(durEl)durEl.textContent=fmtTime(dur||0);
+    const remain=dur?dur-pos:0;
+    const warn=remain>0&&remain<=30;
+    const remEl=np.querySelector('#npRemain');
+    if(remEl){
+      remEl.textContent=(np.dataset.view==='apple'?'-':'REMAIN -')+fmtTime(Math.max(0,remain));
+      remEl.classList.toggle('warn',warn);
+    }
+    if(seek)seek.classList.toggle('warn',warn&&np.dataset.view==='apple');
+    const t=npTrack();
+    if(t.id!==lastTrackId){
+      lastTrackId=t.id;
+      bindNpLinks(np);
+      refreshNpQueue(np);
+      if(np._onTrack)np._onTrack(t);
+    }
+    if(np._onTick)np._onTick(pos,dur,remain,warn);
+    waSyncPlayUI();
+  };
+  tick();
+  np._timers.push(setInterval(tick,250));
+}
+/* ---- 界面一：CDJ-3000 碟机 ---- */
+function renderNpCdj(np){
+  const track=npTrack();
+  np.removeAttribute('data-scheme');
   np.innerHTML=`
             <div class="cdj">
       <div class="deck">
@@ -1642,7 +1846,7 @@ function nowPlaying(){
           <div class="cdj-screen-top"><span>SOURCE&nbsp;&nbsp;BROWSE&nbsp;&nbsp;TAG LIST&nbsp;&nbsp;PLAYLIST</span><span id="npRemain" class="cdj-remain">REMAIN --:--</span></div>
           <div class="cdj-trackrow">
             <img class="cdj-cover" referrerpolicy="no-referrer" src="${track.cover?cover(track.cover,400):''}" alt="">
-            <div class="cdj-info"><h1>${esc(track.name||'')}</h1><p class="np-artist"><a href="#" id="npArtist">${esc(track.artist||'')}</a><span id="npAlbumWrap"></span></p>
+            <div class="cdj-info"><h1>${esc(track.name||'')}</h1><p class="np-artist"><span id="npArtist"></span><span id="npAlbumWrap"></span></p>
             <p class="cdj-source">${playQueueSource?esc(playQueueSource):''}</p></div>
             <div class="cdj-bpm" id="npBpm"></div>
           </div>
@@ -1651,7 +1855,7 @@ function nowPlaying(){
             <div class="aslider" id="npSeek"><div class="as-fill"></div><div class="as-thumb"></div></div>
             <span class="pb-time" id="npDur">${fmtTime(WA.cur?WA.cur.dur:0)}</span></div>
         </div>
-        <div class="cdj-hotcues"><button class="np-close" id="npClose" title="收起"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5 12 16.5 19 9.5"/></svg></button>${['A','B','C','D','E','F','G','H'].map(c=>`<button class="hotcue" tabindex="-1">${c}</button>`).join('')}<div class="np-dots" id="npDots" title="配色"><button data-scheme="white"></button><button data-scheme="black"></button><button data-scheme="glass"></button></div></div>
+        <div class="cdj-hotcues"><button class="np-close" id="npClose" title="收起"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5 12 16.5 19 9.5"/></svg></button>${['A','B','C','D','E','F','G','H'].map(c=>`<button class="hotcue" tabindex="-1">${c}</button>`).join('')}<button class="hotcue hotcue-view" id="npViewBtn" title="切换到 Apple Music 界面">VIEW</button><div class="np-dots" id="npDots" title="配色"><button data-scheme="white"></button><button data-scheme="black"></button><button data-scheme="glass"></button></div></div>
         <div class="deck-mid">
           <div class="cdj-jogwrap">
             <div class="cdj-ring" id="npRing"></div>
@@ -1675,40 +1879,7 @@ function nowPlaying(){
       </div>
       <div class="np-queue"><h2>当前播放${playQueueSource?' · '+esc(playQueueSource):''}</h2><div id="npQueue">${queueListHTML()}</div></div>
     </div>`;
-  document.body.appendChild(np);
-  bindQueueRows(np);
-  const syncPlay=()=>{
-    document.getElementById('npPlay').innerHTML=WA.playing
-      ?'<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
-      :'<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-  };
-  syncPlay();
-  document.getElementById('npPlay').onclick=()=>togglePlay();
-  document.getElementById('npPrev').onclick=()=>playNext(-1);
-  const bindNpLinks=()=>{
-    const t=WA.cur?WA.cur.track:track;
-    const aEl=document.getElementById('npArtist');
-    if(aEl){
-      const names=(t.artist||'').split('/').map(x=>x.trim()).filter(Boolean);
-      aEl.outerHTML='<span id="npArtist">'+names.map(n=>`<a href="#" class="np-artist-link" data-name="${esc(n)}">${esc(n)}</a>`).join('/')+'</span>';
-      np.querySelectorAll('.np-artist-link').forEach(a=>a.onclick=e=>{
-        e.preventDefault();recordNav({type:'nowplaying'});closeNp(np,()=>artistView(a.dataset.name));});
-    }
-    const wrap=document.getElementById('npAlbumWrap');
-    if(wrap){
-      let alb=t.albumId?albumById.get(t.albumId):null;
-      const an=annById.get(t.id);
-      if(!alb&&an&&an.al&&albumByName)alb=albumByName.get(an.al);
-      const alName=alb?alb[0]:(an?an.al:'');
-      wrap.innerHTML=alName?' · <a href="#" id="npAlbum">《'+esc(alName)+'》</a>':'';
-      const alEl=document.getElementById('npAlbum');
-      if(alEl)alEl.onclick=e=>{e.preventDefault();recordNav({type:'nowplaying'});
-        closeNp(np,()=>{if(alb)albumDetail(alb[5],true);else{const q=document.getElementById('globalSearch');if(q){q.value=alName;q.dispatchEvent(new Event('input'));}}});};
-    }
-  };
-  bindNpLinks();
-  document.getElementById('npNext').onclick=()=>playNext(1);
-  document.getElementById('npClose').onclick=()=>closeNp(np);
+  np.querySelector('#npViewBtn').onclick=()=>setNpView('apple');
   const applyScheme=sch=>{
     np.dataset.scheme=sch;
     try{localStorage.setItem('cdjScheme',sch);}catch(e){}
@@ -1716,23 +1887,29 @@ function nowPlaying(){
   };
   applyScheme((()=>{try{return localStorage.getItem('cdjScheme')||'black';}catch(e){return 'black';}})());
   np.querySelectorAll('#npDots button').forEach(b=>b.onclick=()=>applyScheme(b.dataset.scheme));
-  makeSlider(document.getElementById('npSeek'),r=>waSeek(r),
-    r=>{document.getElementById('npCur').textContent=fmtTime(r*(WA.cur?WA.cur.dur:0));});
-  const volEl=document.getElementById('npVol');
-  setSlider(volEl,WA.gain?WA.gain.gain.value:1);
-  makeSlider(volEl,r=>{waInit();WA.gain.gain.value=r;if(WA.streamEl)WA.streamEl.volume=r;
-    const pv=document.getElementById('pbVol');if(pv)setSlider(pv,r);});
+  const setBpm=t=>{
+    const annInfo=annById.get(t.id);
+    const el=np.querySelector('#npBpm');
+    if(el)el.innerHTML=annInfo&&annInfo.b?annInfo.b+'<span>BPM</span>'+(annInfo.k?'<em>'+esc(annInfo.k)+'</em>':''):'';
+  };
+  setBpm(track);
+  np._onTrack=t=>{
+    const h=np.querySelector('.cdj-info h1');if(h)h.textContent=t.name||'';
+    if(t.cover){
+      const c1=np.querySelector('.cdj-cover');if(c1)c1.src=cover(t.cover,400);
+      const c2=np.querySelector('.cdj-jog-center img');if(c2)c2.src=cover(t.cover,400);
+    }
+    setBpm(t);
+  };
   const meterSegs=[...np.querySelectorAll('#npMeter i')];
   const beatEls=[...np.querySelectorAll('#npBeats i')];
   const wave=new Float32Array(256);
   let peakHold=0,peakAt=0,lastBeat=-1,lastRingDeg=-1,lastLit=-1,lastPeakSeg=-1;
   const frame=()=>{
-    if(!document.body.contains(np)||document.hidden)return;
+    if(!document.body.contains(np)||document.hidden||np.dataset.view!=='cdj')return;
     if(WA.cur){
-      const pos=WA.cur.stream&&WA.streamEl?WA.streamEl.currentTime
-        :Math.min(WA.cur.dur,WA.ctx.currentTime-WA.cur.startAt+WA.cur.offset);
-      const dur2=WA.cur.stream&&WA.streamEl?WA.streamEl.duration:WA.cur.dur;
-      const cr=document.getElementById('npCenterRing');
+      const{pos,dur:dur2}=npPosDur();
+      const cr=np.querySelector('#npCenterRing');
       if(cr&&dur2){const deg=Math.round((pos/dur2)*360);
         if(deg!==lastRingDeg){lastRingDeg=deg;
           cr.style.background=`conic-gradient(from -90deg,#38bdf8 ${deg}deg,rgba(255,255,255,.14) 0deg)`;}}
@@ -1742,7 +1919,7 @@ function nowPlaying(){
         const beatTotal=Math.floor(pos*bpm/60);
         if(beatTotal!==lastBeat){lastBeat=beatTotal;
           beatEls.forEach((el,i)=>el.classList.toggle('on',i===beatTotal%4));
-          const bi=document.getElementById('npBeatInfo');
+          const bi=np.querySelector('#npBeatInfo');
           if(bi)bi.textContent=bpm+' BPM · 第 '+(Math.floor(beatTotal/4)+1)+' 小节';}
       }else if(lastBeat!==-1){lastBeat=-1;beatEls.forEach(el=>el.classList.remove('on'));}
     }
@@ -1763,41 +1940,158 @@ function nowPlaying(){
     }
   };
   frame();
-  const frameTimer=setInterval(frame,66);
-  const timer=setInterval(()=>{
-    if(!document.body.contains(np)){clearInterval(timer);clearInterval(frameTimer);return;}
-    if(WA.cur){
-      const pos=WA.cur.stream&&WA.streamEl?WA.streamEl.currentTime:Math.min(WA.cur.dur,WA.ctx.currentTime-WA.cur.startAt+WA.cur.offset);
-      const dur=WA.cur.stream&&WA.streamEl?WA.streamEl.duration:WA.cur.dur;
-      if(!seekDragging&&dur)setSlider(document.getElementById('npSeek'),pos/dur);
-      document.getElementById('npCur').textContent=fmtTime(pos);
-      document.getElementById('npDur').textContent=fmtTime(dur||0);
-      const remain=dur?dur-pos:0;
-      const remEl=document.getElementById('npRemain');
-      remEl.textContent='REMAIN -'+fmtTime(Math.max(0,remain));
-      const warn=remain>0&&remain<=30;
-      remEl.classList.toggle('warn',warn);
-      const ring=document.getElementById('npRing');
-      ring.classList.toggle('warn',warn);
-      if(warn){
-        const freq=0.8+(30-remain)/30*3.2;
-        ring.style.opacity=(Math.sin(performance.now()/1000*freq*Math.PI*2)>0)?'1':'0.15';
-      }else ring.style.opacity='1';
-      const t=WA.cur.track;
-      if(np.querySelector('h1').textContent!==t.name){
-        np.querySelector('h1').textContent=t.name||'';
-        bindNpLinks();
-        if(t.cover){np.querySelector('.cdj-cover').src=cover(t.cover,400);
-          np.querySelector('.cdj-jog-center img').src=cover(t.cover,400);}
-        const annInfo=annById.get(t.id);
-        document.getElementById('npBpm').innerHTML=annInfo&&annInfo.b?annInfo.b+'<span>BPM</span>'+(annInfo.k?'<em>'+esc(annInfo.k)+'</em>':''):'';
-        const nq=document.getElementById('npQueue');
-        if(nq){nq.innerHTML=queueListHTML();bindQueueRows(np);
-          const cur=nq.querySelector('.q-row.on');if(cur)cur.scrollIntoView({block:'center'});}
-      }
+  np._timers.push(setInterval(frame,66));
+  np._onTick=(pos,dur,remain,warn)=>{
+    const ring=np.querySelector('#npRing');
+    if(!ring)return;
+    ring.classList.toggle('warn',warn);
+    if(warn){
+      const freq=0.8+(30-remain)/30*3.2;
+      ring.style.opacity=(Math.sin(performance.now()/1000*freq*Math.PI*2)>0)?'1':'0.15';
+    }else ring.style.opacity='1';
+  };
+}
+/* ---- 界面二：Apple Music ---- */
+const AM_ICON={
+  prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.2v14H6zM20 5.8v12.4c0 .8-.9 1.3-1.6.9L9.6 13a1.1 1.1 0 0 1 0-1.9l8.8-6.2c.7-.5 1.6 0 1.6.9Z"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.8 5H18v14h-2.2zM4 5.8v12.4c0 .8.9 1.3 1.6.9l8.8-6.1a1.1 1.1 0 0 0 0-1.9L5.6 4.9C4.9 4.4 4 4.9 4 5.8Z"/></svg>',
+  lyrics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5.5h14M5 10h14M5 14.5h9"/><path d="M15.5 14.2v4.1a2.3 2.3 0 1 1-1.6-2.2" fill="currentColor" stroke="none"/></svg>',
+  airplay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15.2 17.6 21H6.4Z" fill="currentColor" stroke="none"/><path d="M5.6 12.6a9 9 0 0 1 12.8 0M8.3 9.7a5.2 5.2 0 0 1 7.4 0"/></svg>',
+  queue:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6.5h11M4 11h11M4 15.5h7"/><path d="M16.5 13.8v5.4a2.2 2.2 0 1 1-1.5-2.1" fill="currentColor" stroke="none"/></svg>',
+  repeat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3.5 20.5 7 17 10.5"/><path d="M20.5 7H8a4.5 4.5 0 0 0-4.5 4.5v.5"/><path d="m7 20.5-3.5-3.5L7 13.5"/><path d="M3.5 17H16a4.5 4.5 0 0 0 4.5-4.5V12"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a.7.7 0 0 0-.9-.9 10.4 10.4 0 1 0 12.4 12.4.7.7 0 0 0-.9-.9Z"/></svg>',
+  disc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 3.4v3M12 17.6v3M3.4 12h3M17.6 12h3" stroke-linecap="round"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5 12 16.5 19 9.5"/></svg>',
+  volLo:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5Z"/></svg>',
+  volHi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5Z" fill="currentColor" stroke="none"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>'
+};
+function amColorOf(t){
+  const{alb}=npAlbumOf(t);
+  return alb&&alb[6]?'#'+alb[6]:'#fa2d48';
+}
+function renderNpApple(np){
+  const track=npTrack();
+  np.removeAttribute('data-scheme');
+  np.innerHTML=`
+    <div class="am">
+      <div class="am-bg" id="amBg"></div>
+      <button class="am-glass-btn am-close" id="npClose" title="收起">${AM_ICON.chev}</button>
+      <button class="am-glass-btn am-switch" id="npViewBtn" title="切换到碟机界面">${AM_ICON.disc}</button>
+      <div class="am-main">
+        <div class="am-coverwrap" id="amCoverWrap"><img class="am-cover" id="amCover" referrerpolicy="no-referrer" src="${track.cover?cover(track.cover,500):''}" alt=""></div>
+        <div class="am-meta">
+          <h1 id="amTitle">${esc(track.name||'')}</h1>
+          <p class="np-artist am-artist"><span id="npArtist"></span><span id="npAlbumWrap"></span></p>
+        </div>
+        <div class="am-seekwrap">
+          <div class="aslider am-seek" id="npSeek"><div class="as-fill"></div><div class="as-thumb"></div></div>
+          <div class="am-times"><span id="npCur">0:00</span><span id="npRemain">-0:00</span></div>
+          <span id="npDur" style="display:none"></span>
+        </div>
+        <div class="am-ctl">
+          <button class="am-ctl-btn" id="npPrev" title="上一首">${AM_ICON.prev}</button>
+          <button class="am-ctl-btn am-play" id="npPlay" title="播放/暂停"></button>
+          <button class="am-ctl-btn" id="npNext" title="下一首">${AM_ICON.next}</button>
+        </div>
+        <div class="am-volrow"><span class="am-vol-ic">${AM_ICON.volLo}</span>
+          <div class="aslider am-vol" id="npVol"><div class="as-fill"></div><div class="as-thumb"></div></div>
+          <span class="am-vol-ic">${AM_ICON.volHi}</span></div>
+        <div class="am-bottom">
+          <button class="am-tool" id="amLyricsBtn" title="标注信息">${AM_ICON.lyrics}</button>
+          <button class="am-tool" id="amAirBtn" title="隔空播放（占位）">${AM_ICON.airplay}</button>
+          <button class="am-tool" id="amQueueBtn" title="播放列表">${AM_ICON.queue}</button>
+          <button class="am-tool" id="amModeBtn" title="播放模式">${AM_ICON.repeat}<em id="amModeOne">1</em></button>
+          <button class="am-tool" id="amSleepBtn" title="睡眠定时 30 分钟">${AM_ICON.moon}</button>
+        </div>
+      </div>
+      <div class="am-sheet" id="amLyrics">
+        <div class="am-sheet-head"><b>标注信息</b><button class="am-sheet-x" data-close-sheet>✕</button></div>
+        <div class="am-lyrics-body" id="amLyricsBody"></div>
+      </div>
+      <aside class="am-drawer" id="amDrawer">
+        <div class="am-drawer-head"><div><b>当前播放</b>${playQueueSource?`<span>${esc(playQueueSource)}</span>`:''}</div>
+          <button class="am-sheet-x" data-close-sheet>✕</button></div>
+        <div class="am-drawer-list" id="npQueue">${queueListHTML()}</div>
+      </aside>
+    </div>`;
+  const am=np.querySelector('.am');
+  const applyTrack=t=>{
+    const title=np.querySelector('#amTitle');if(title)title.textContent=t.name||'';
+    const img=np.querySelector('#amCover');
+    if(img){img.src=t.cover?cover(t.cover,500):'';img.style.visibility=t.cover?'visible':'hidden';}
+    const bg=np.querySelector('#amBg');
+    if(bg){
+      bg.style.backgroundImage=t.cover?`url("${cover(t.cover,500)}")`:'none';
+      bg.style.setProperty('--am-color',amColorOf(t));
     }
-    syncPlay();
-  },250);
+    const{alb,an}=npAlbumOf(t);
+    const body=np.querySelector('#amLyricsBody');
+    if(body){
+      const rows=[];
+      if(an&&an.b)rows.push(['BPM',an.b+(an.k?' · '+an.k:'')]);
+      else if(an&&an.k)rows.push(['调性',an.k]);
+      if(an&&an.e!=null)rows.push(['能量',an.e+' / 10']);
+      if(an&&an.g&&an.g.length)rows.push(['曲风',an.g.join(' / ')]);
+      if(an&&an.m&&an.m.length)rows.push(['情绪',an.m.join(' · ')]);
+      if(alb&&alb[7])rows.push(['封面主色',alb[7]]);
+      if(alb&&alb[4])rows.push(['封面',alb[4]]);
+      if(playQueueSource)rows.push(['队列来源',playQueueSource]);
+      body.innerHTML=rows.length?rows.map(r=>`<div class="am-lyr-row"><span>${esc(r[0])}</span><p>${esc(String(r[1]))}</p></div>`).join('')
+        :'<p class="am-lyr-empty">这首还没有标注信息</p>';
+    }
+  };
+  applyTrack(track);
+  np._onTrack=applyTrack;
+  np.querySelector('#npViewBtn').onclick=()=>setNpView('cdj');
+  const syncMode=()=>{
+    const btn=np.querySelector('#amModeBtn');
+    btn.classList.toggle('on',playMode!=='seq');
+    btn.title={seq:'顺序播放',loop:'列表循环',one:'单曲循环'}[playMode];
+    np.querySelector('#amModeOne').style.display=playMode==='one'?'block':'none';
+  };
+  syncMode();
+  np.querySelector('#amModeBtn').onclick=()=>{cyclePlayMode();syncMode();};
+  const syncSleep=()=>{
+    const btn=np.querySelector('#amSleepBtn');
+    const on=!!window._sleepTimer;
+    btn.classList.toggle('on',on);
+    btn.title=on?'睡眠定时已开启，点击取消':'睡眠定时 30 分钟';
+  };
+  syncSleep();
+  np.querySelector('#amSleepBtn').onclick=()=>{
+    if(window._sleepTimer){
+      clearTimeout(window._sleepTimer);window._sleepTimer=null;window._sleepUntil=0;
+    }else{
+      window._sleepUntil=Date.now()+30*60000;
+      window._sleepTimer=setTimeout(()=>{window._sleepTimer=null;window._sleepUntil=0;
+        if(typeof WA!=='undefined'&&WA.cur)waSetPlaying(false);syncSleep();},30*60000);
+    }
+    syncSleep();
+  };
+  const lyrics=np.querySelector('#amLyrics'),drawer=np.querySelector('#amDrawer');
+  const closeSheets=()=>{lyrics.classList.remove('open');drawer.classList.remove('open');
+    np.querySelector('#amLyricsBtn').classList.remove('on');
+    np.querySelector('#amQueueBtn').classList.remove('on');};
+  np.querySelector('#amLyricsBtn').onclick=e=>{
+    const open=!lyrics.classList.contains('open');closeSheets();
+    if(open){lyrics.classList.add('open');e.currentTarget.classList.add('on');}
+  };
+  np.querySelector('#amQueueBtn').onclick=e=>{
+    const open=!drawer.classList.contains('open');closeSheets();
+    if(open){drawer.classList.add('open');e.currentTarget.classList.add('on');refreshNpQueue(np);}
+  };
+  np.querySelectorAll('[data-close-sheet]').forEach(b=>b.onclick=closeSheets);
+  np.querySelector('#amAirBtn').onclick=e=>{
+    const btn=e.currentTarget;
+    btn.classList.add('on');btn.title='本机播放中';
+    setTimeout(()=>{btn.classList.remove('on');btn.title='隔空播放（占位）';},1400);
+  };
+  const coverWrap=np.querySelector('#amCoverWrap');
+  coverWrap.onclick=()=>togglePlay();
+  np._onTick=()=>{
+    am.classList.toggle('playing',!!WA.playing);
+  };
+  am.classList.toggle('playing',!!WA.playing);
 }
 document.addEventListener('keydown',e=>{
   if(e.code!=='Space')return;
@@ -1839,13 +2133,7 @@ function ensurePlayer(){
   document.getElementById('pbQueue').onclick=()=>toggleQueuePanel();
   document.getElementById('pbPrev').onclick=()=>playNext(-1);
   document.getElementById('pbNext').onclick=()=>playNext(1);
-  document.getElementById('pbMode').onclick=e=>{
-    playMode=playMode==='seq'?'loop':playMode==='loop'?'one':'seq';
-    e.target.textContent={seq:'顺序播放',loop:'列表循环',one:'单曲循环'}[playMode];
-    if(WA.next&&WA.next.source){try{WA.next.source.onended=null;WA.next.source.stop();}catch(err){}WA.next=null;}
-    if(WA.cur&&WA.cur.stream){WA.next=null;waPreloadNextForStream(WA.gen);}
-    else waScheduleNext(WA.gen);
-  };
+  document.getElementById('pbMode').onclick=()=>cyclePlayMode();
   document.getElementById('pbClose').onclick=()=>{WA.gen++;WA.toggleSeq++;WA.want=false;WA.playing=false;if(WA.mute)WA.mute.gain.value=0;waStopSources();if(WA.streamEl)WA.streamEl.pause();waSyncPlayUI();playerEl.style.display='none';};
   document.getElementById('pbDown').onclick=()=>{
     if(!curSong)return;
