@@ -594,7 +594,7 @@ body::before{will-change:transform;transform:translateZ(0)}
 @media(max-width:640px){.searchbox{margin-left:0;width:100%}.searchbox input{width:100%}.energy{display:none}}
 
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.12";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.13";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -627,6 +627,7 @@ async function init(){
   albumById=new Map(albums.map(a=>[a[5],a]));
   albumByName=new Map(albums.map(a=>[a[0],a]));
   annById=new Map(ann.map(s=>[s.i,s]));
+  try{mergeAutoCache();}catch(e){}
   await document.addEventListener('dblclick',e=>{
   const tr=e.target.closest('tr[data-sid]');
   if(!tr||e.target.closest('button,a,.clickable'))return;
@@ -755,24 +756,237 @@ function watchUpdate(){
 }
 
 
-// 自动标注：无标注歌曲向服务端查 Deezer BPM（精确匹配），结果并入 annById
+
+// ===== 本地音频分析（纯JS）：BPM自相关 + 色度调性 + 能量 =====
+//__ANALYZE_CORE_START__
+function _fft(re,im){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;
+    if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
+  for(let len=2;len<=n;len<<=1){
+    const ang=-2*Math.PI/len,wr=Math.cos(ang),wi=Math.sin(ang);
+    for(let i=0;i<n;i+=len){let cwr=1,cwi=0;
+      for(let j=0;j<len/2;j++){
+        const ur=re[i+j],ui=im[i+j];
+        const vr=re[i+j+len/2]*cwr-im[i+j+len/2]*cwi;
+        const vi=re[i+j+len/2]*cwi+im[i+j+len/2]*cwr;
+        re[i+j]=ur+vr;im[i+j]=ui+vi;re[i+j+len/2]=ur-vr;im[i+j+len/2]=ui-vi;
+        const nwr=cwr*wr-cwi*wi;cwi=cwr*wi+cwi*wr;cwr=nwr;
+      }}}
+}
+const _yield=()=>new Promise(r=>setTimeout(r,0));
+// onset包络自相关估BPM，x单声道Float32Array
+async function estimateBpm(x,sr){
+  const hop=256,frames=Math.floor(x.length/hop);
+  if(frames<200)return null;
+  const env=new Float32Array(frames);
+  let prev=0;
+  for(let f=0;f<frames;f++){
+    let e=0;const o=f*hop;
+    for(let i=0;i<hop;i++){const v=x[o+i];e+=v*v;}
+    e=Math.sqrt(e/hop);
+    env[f]=Math.max(0,e-prev);prev=e;
+    if(f%4000===3999)await _yield();
+  }
+  // 平滑
+  const sm=new Float32Array(frames);
+  for(let f=0;f<frames;f++)sm[f]=(env[Math.max(0,f-1)]+env[f]*2+env[Math.min(frames-1,f+1)])/4;
+  const fps=sr/hop;
+  const lagMin=Math.floor(fps*60/200),lagMax=Math.ceil(fps*60/60);
+  let bestLag=0,bestScore=-1;
+  const scores={};
+  for(let lag=lagMin;lag<=lagMax;lag++){
+    let s=0;const n=frames-lag;
+    for(let i=0;i<n;i++)s+=sm[i]*sm[i+lag];
+    s/=n;
+    const bpm=60*fps/lag;
+    // 电子乐先验：90-180加权，中心125
+    const prior=Math.exp(-Math.pow(Math.log(bpm/125),2)/(2*0.45*0.45));
+    const score=s*(0.55+0.45*prior);
+    scores[lag]=score;
+    if(score>bestScore){bestScore=score;bestLag=lag;}
+    if(lag%24===0)await _yield();
+  }
+  if(!bestLag||bestScore<=0)return null;
+  // 抛物线插值
+  const a=scores[bestLag-1]||bestScore,b=bestScore,c=scores[bestLag+1]||bestScore;
+  const shift=(a-c)/(2*(a-2*b+c)||1);
+  let bpm=60*fps/(bestLag+shift);
+  while(bpm<70)bpm*=2;
+  while(bpm>190)bpm/=2;
+  return Math.round(bpm);
+}
+// STFT色度累积，返回{chroma:Float64Array(12),hfRatio}
+async function chromaOf(x,sr){
+  const N=4096,hop=2048;
+  const win=new Float32Array(N);
+  for(let i=0;i<N;i++)win[i]=0.5-0.5*Math.cos(2*Math.PI*i/(N-1));
+  const chroma=new Float64Array(12),bass=new Float64Array(12);
+  let hf=0,tot=0,frame=0;
+  const re=new Float64Array(N),im=new Float64Array(N);
+  for(let o=0;o+N<=x.length;o+=hop,frame++){
+    for(let i=0;i<N;i++){re[i]=x[o+i]*win[i];im[i]=0;}
+    _fft(re,im);
+    for(let bin=2;bin<N/2;bin++){
+      const freq=bin*sr/N;
+      if(freq<50||freq>6000)continue;
+      const mag=Math.hypot(re[bin],im[bin]);
+      tot+=mag;if(freq>4000)hf+=mag;
+      if(freq>4000)continue;
+      const pc=((Math.round(69+12*Math.log2(freq/440))%12)+12)%12;
+      chroma[pc]+=Math.log1p(mag);
+      if(freq<260)bass[pc]+=Math.log1p(mag);
+    }
+    if(frame%40===39)await _yield();
+  }
+  for(let i=0;i<12;i++)chroma[i]+=bass[i]*0.9;
+  return {chroma,hfRatio:tot?hf/tot:0};
+}
+const _MAJ=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
+const _MIN=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+const _CAM_MAJ=[8,3,10,5,12,7,2,9,4,11,6,1];
+const _CAM_MIN=[5,12,7,2,9,4,11,6,1,8,3,10];
+function keyFromChroma(chroma){
+  const mean=chroma.reduce((a,b)=>a+b,0)/12;
+  const c=Array.from(chroma,v=>v-mean);
+  const cn=Math.hypot(...c);if(!cn)return null;
+  let best=null,second=-2;
+  for(const [prof,cam,suffix] of [[_MAJ,_CAM_MAJ,'B'],[_MIN,_CAM_MIN,'A']]){
+    const pm=prof.reduce((a,b)=>a+b,0)/12;
+    const p=prof.map(v=>v-pm),pn=Math.hypot(...p);
+    for(let root=0;root<12;root++){
+      let dot=0;
+      for(let i=0;i<12;i++)dot+=c[(root+i)%12]*p[i];
+      const corr=dot/(cn*pn)+(suffix==='B'?0.025:0);
+      if(!best||corr>best.corr){second=best?best.corr:second;best={corr,key:cam[root]+suffix};}
+      else if(corr>second)second=corr;
+    }
+  }
+  const conf=best.corr-second;
+  if(best.corr<0.55||conf<0.03)return null;
+  return {key:best.key,confidence:+conf.toFixed(3),corr:+best.corr.toFixed(3)};
+}
+function energyOf(x,hfRatio){
+  let s=0;for(let i=0;i<x.length;i++)s+=x[i]*x[i];
+  const rms=Math.sqrt(s/x.length);
+  const db=20*Math.log10(rms+1e-9); // 约 -30..-3
+  let e=5+(db+14)*0.45+(hfRatio-0.12)*10;
+  return Math.max(1,Math.min(10,Math.round(e)));
+}
+//__ANALYZE_CORE_END__
+async function analyzeAudio(buf){
+  let audio;
+  if(typeof WA!=='undefined'&&WA.ctx){
+    audio=await WA.ctx.decodeAudioData(buf.slice(0));
+  }else{
+    const oc=new OfflineAudioContext(1,22050,22050);
+    audio=await oc.decodeAudioData(buf.slice(0));
+  }
+  const sr0=audio.sampleRate,ch0=audio.getChannelData(0);
+  const ch1=audio.numberOfChannels>1?audio.getChannelData(1):null;
+  const dur=audio.duration;
+  let start=0,len=dur;
+  if(dur>95){start=(dur-80)/2;len=80;}
+  else if(dur>30){start=Math.min(12,dur*0.15);len=Math.min(80,dur-start-3);}
+  const targetSr=22050,ratio=sr0/targetSr;
+  const outLen=Math.floor(len*targetSr);
+  const x=new Float32Array(outLen);
+  const startSamp=Math.floor(start*sr0);
+  for(let i=0;i<outLen;i++){
+    const pos=startSamp+i*ratio,idx=Math.floor(pos),frac=pos-idx;
+    const a=ch0[idx]||0,b=ch0[idx+1]||a;
+    let v=a+(b-a)*frac;
+    if(ch1){const c=ch1[idx]||0,d=ch1[idx+1]||c;v=(v+c+(d-c)*frac)/2;}
+    x[i]=v;
+    if(i%300000===299999)await _yield();
+  }
+  const bpm=await estimateBpm(x,targetSr);
+  const {chroma,hfRatio}=await chromaOf(x,targetSr);
+  const k=keyFromChroma(chroma);
+  return {b:bpm,k:k?k.key:null,e:energyOf(x,hfRatio),conf:k?k.confidence:null};
+}
+// 自动分析缓存
+function loadAutoCache(){try{return JSON.parse(localStorage.getItem('autoAnn')||'{}');}catch(e){return{};}}
+function saveAutoCache(c){try{localStorage.setItem('autoAnn',JSON.stringify(c));}catch(e){}}
+function mergeAutoCache(){
+  const cache=loadAutoCache();
+  for(const [id,v] of Object.entries(cache)){
+    if(!v)continue;
+    const ex=annById.get(+id);
+    if(ex){let filled=false;
+      if(ex.b==null&&v.b){ex.b=v.b;filled=true;}
+      if(!ex.k&&v.k){ex.k=v.k;filled=true;}
+      if(ex.e==null&&v.e){ex.e=v.e;filled=true;}
+      if(filled)ex.auto=true;
+    }else annById.set(+id,{i:+id,n:'',a:'',al:'',b:v.b||null,k:v.k||null,e:v.e||null,m:[],g:[],auto:true});
+  }
+}
+let _analyzeChain=Promise.resolve();
+function queueAnalyze(songs){
+  _analyzeChain=_analyzeChain.then(async()=>{
+    const cache=loadAutoCache();
+    let changed=false;
+    for(const sg of songs){
+      if(cache[sg.id]!==undefined&&cache[sg.id]&&cache[sg.id].k)continue;
+      try{
+        const r=await fetch('/api/stream?id='+sg.id+'&br=320000');
+        if(!r.ok)throw new Error('stream '+r.status);
+        const res=await analyzeAudio(await r.arrayBuffer());
+        const prev=cache[sg.id]||{};
+        const merged={b:prev.b||res.b,k:res.k,e:res.e};
+        cache[sg.id]=(merged.b||merged.k)?merged:null;
+        if(cache[sg.id]){
+          const ex=annById.get(sg.id);
+          if(ex){if(ex.b==null&&merged.b)ex.b=merged.b;if(!ex.k&&merged.k)ex.k=merged.k;if(ex.e==null&&merged.e)ex.e=merged.e;ex.auto=true;}
+          else annById.set(sg.id,{i:sg.id,n:sg.name,a:sg.artist,al:'',b:merged.b,k:merged.k,e:merged.e,m:[],g:[],auto:true});
+          changed=true;
+        }
+      }catch(e){cache[sg.id]=null;}
+      saveAutoCache(cache);
+      if(changed&&window._reRenderDetail){window._reRenderDetail();changed=false;}
+    }
+  }).catch(()=>{});
+  return _analyzeChain;
+}
+
+// 自动标注：Deezer查BPM + 本地音频分析补BPM/调性/能量
 const _autoTried=new Set();
 async function autoAnnotate(tracks){
   if(!localMode)return;
-  const need=tracks.filter(t=>{const id=t.id||t[0];return id&&!annById.has(id)&&!_autoTried.has(id);}).slice(0,40);
+  const cache=loadAutoCache();
+  const songsAll=tracks.map(t=>({id:t.id||t[0],name:t.name||t[1],artist:t.artist||t.artists||t[2]||''})).filter(sg=>sg.id);
+  const need=songsAll.filter(sg=>{
+    const ex=annById.get(sg.id);
+    return (!_autoTried.has(sg.id))&&(!ex||ex.b==null||!ex.k)&&cache[sg.id]!==null;
+  });
   if(!need.length)return;
-  need.forEach(t=>_autoTried.add(t.id||t[0]));
-  try{
-    const songs=need.map(t=>({id:t.id||t[0],name:t.name||t[1],artist:t.artist||t.artists||t[2]||''}));
-    const j=await (await fetch('/api/annotate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({songs})})).json();
-    if(!j.ok)return;
-    let changed=false;
-    for(const sg of songs){
-      const bpm=j.bpm[sg.id];
-      if(bpm){annById.set(sg.id,{i:sg.id,n:sg.name,a:sg.artist,al:'',b:bpm,k:null,e:null,m:[],g:[],auto:true});changed=true;}
-    }
-    if(changed&&window._reRenderDetail)window._reRenderDetail();
-  }catch(e){}
+  need.forEach(sg=>_autoTried.add(sg.id));
+  // 1) Deezer 查 BPM（仅无BPM的）
+  const deezerNeed=need.filter(sg=>{const ex=annById.get(sg.id);return !ex||ex.b==null;}).slice(0,40);
+  if(deezerNeed.length){
+    try{
+      const j=await (await fetch('/api/annotate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({songs:deezerNeed})})).json();
+      if(j.ok){
+        let changed=false;
+        for(const sg of deezerNeed){
+          const bpm=j.bpm[sg.id];
+          if(bpm){
+            const ex=annById.get(sg.id);
+            if(ex){if(ex.b==null)ex.b=bpm;ex.auto=true;}
+            else annById.set(sg.id,{i:sg.id,n:sg.name,a:sg.artist,al:'',b:bpm,k:null,e:null,m:[],g:[],auto:true});
+            changed=true;
+          }
+        }
+        if(changed&&window._reRenderDetail)window._reRenderDetail();
+      }
+    }catch(e){}
+  }
+  // 2) 本地音频分析补缺（串行，每次最多12首）
+  const analyzeNeed=need.filter(sg=>{
+    const ex=annById.get(sg.id);
+    return !ex||ex.b==null||!ex.k;
+  }).slice(0,12);
+  if(analyzeNeed.length)queueAnalyze(analyzeNeed);
 }
 
 function settingsView(){
@@ -1619,7 +1833,7 @@ async function albumDetail(id,keepQueue){recordNav({type:'album',arg:id});
   <table><thead><tr><th>#</th><th></th><th>歌名</th><th>艺人</th><th>标注</th><th></th></tr></thead><tbody>
   ${tracks.map((t,j)=>{const s=annById.get(t[0]);
     return `<tr data-sid="${t[0]}" data-qidx="${j}" title="双击播放"><td>${j+1}</td><td>${playBtn(t[0],t[1],t[2]||artist,a?a[3]:'')}</td><td>${esc(t[1])}</td><td>${esc(t[2]||artist)}</td>
-    <td class="muted">${s?`${s.b!=null?s.b+' BPM'+(s.auto?'（自动）':''):'BPM 未标注'} · ${s.k?esc(s.k):'调性未标注'} · 能量 ${s.e??'-'} · ${esc((s.m||[]).join(' '))}`:'未标注'}</td>
+    <td class="muted">${s?`${s.b!=null?s.b+' BPM'+(s.auto?'（自动）':''):'BPM 未标注'} · ${s.k?esc(s.k)+(s.auto?'（自动）':''):'调性未标注'} · 能量 ${s.e??'-'} · ${esc((s.m||[]).join(' '))}`:'未标注'}</td>
     <td>${dlBtn(t[0],t[1],t[2]||artist)}</td></tr>`;}).join('')}
   </tbody></table>`;
   bindBack();
