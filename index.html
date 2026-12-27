@@ -1078,7 +1078,7 @@ body.electron .cdp{padding-top:88px}
 .sleep-pop-cd .sleep-chip:hover{background:rgba(74,222,128,.25);border-color:#4ade80}
 .sleep-pop-cd .sleep-start{background:#16a34a;border-radius:6px}
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.40";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.41";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1752,7 +1752,6 @@ async function detectLocal(){
   localMode=true;diag.serverBuild=j.serverBuild||'旧版(无标记)';loggedIn=!!j.loggedIn;myUid=j.uid||0;myName=j.nickname||'';
   try{const ca=localStorage.getItem('customAvatar');if(ca)setAvatar(ca);else if(j.avatar)setAvatar(j.avatar);}catch(e){console.error(e);} // 头像失败绝不阻断同步
   if(!loggedIn){stopLoadStage();loginGate();return;}
-  showUserChip();
   // 先秒进界面：有同账号缓存先显缓存，没有就空骨架+灵感歌曲，收藏异步填充
   const descById0=new Map(albums.map(a=>[a[5],a[4]]));
   const colorById0=new Map(albums.map(a=>[a[5],[a[6]||'',a[7]||'']]));
@@ -1767,12 +1766,6 @@ async function detectLocal(){
   catch(e){diag.libraryError=e.message||String(e);stopLoadStage();
     if(libHasData)libBanner('收藏同步失败：'+(e.message||e),true);
     else showLoadFailure('音乐库加载失败','没能拉到 '+myName+' 的收藏数据。'+(e.message||e));}
-}
-function showUserChip(){
-  const b=document.createElement('button');
-  b.className='btn';b.textContent=myName+' 的音乐库 · 退出';
-  b.onclick=async()=>{localStorage.removeItem('libCache');await fetch('/api/logout');location.reload();};
-  document.querySelector('.top').appendChild(b);
 }
 function applyLibrary(j,descById,colorById){
   diag.serverBuild=j.serverBuild||diag.serverBuild;diag.librarySource=j.source||diag.librarySource||'同步中';
