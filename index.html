@@ -1105,8 +1105,12 @@ html:has(>body>#nowPlaying)::-webkit-scrollbar,body:has(>#nowPlaying)::-webkit-s
 .am-seek .as-buffered{height:5px;margin-top:-2.5px;border-radius:2.5px;background:rgba(190,205,230,.5)}
 .cdp-seek .as-buffered{background:rgba(74,222,128,.35)}
 .am-seek:hover .as-buffered,.am-seek.dragging .as-buffered{height:9px;margin-top:-4.5px}
+/* build47 Apple封面彻底去边框/占位底色，投影柔和融入背景 */
+.am-coverwrap,.am-cover{background:transparent!important;border:none!important;outline:none!important}
+.am-cover{box-shadow:0 10px 34px rgba(0,0,0,.26)!important}
+.am.playing .am-cover{box-shadow:0 14px 44px rgba(0,0,0,.34)!important}
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.46";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.47";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -2247,50 +2251,78 @@ const WA_ICON_PAUSE='<svg viewBox="0 0 24 24" width="24" height="24" fill="curre
 const WA_ICON_PLAY='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 function waSyncPlayUI(){
   const pb=document.getElementById('pbPlay');
-  if(pb)pb.innerHTML=WA.playing?WA_ICON_PAUSE:WA_ICON_PLAY;
+  if(pb&&pb.dataset.waState!==String(!!WA.playing)){pb.dataset.waState=String(!!WA.playing);pb.innerHTML=WA.playing?WA_ICON_PAUSE:WA_ICON_PLAY;}
   const am=document.querySelector('#nowPlaying .am');
   if(am)am.classList.toggle('playing',!!WA.playing);
   const np=document.getElementById('npPlay');
   if(np&&np.classList.contains('cdp-key-play')){
     /* CD 机逻辑：PLAY 键常驻三角图标，播放中高亮；暂停由独立 PAUSE 键负责并高亮 */
-    np.innerHTML='<span>▶ PLAY</span>';
+    if(np.dataset.waState!=='cdplay'){np.dataset.waState='cdplay';np.innerHTML='<span>▶ PLAY</span>';}
     np.classList.toggle('on',!!WA.playing);
     const pz=document.getElementById('cdpPause');
     if(pz)pz.classList.toggle('on',!!WA.cur&&!WA.playing);
-  }else if(np)np.innerHTML=WA.playing
+  }else if(np&&np.dataset.waState!==String(!!WA.playing)){
+    np.dataset.waState=String(!!WA.playing);
+    np.innerHTML=WA.playing
     ?'<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
     :'<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  }
 }
-/* 播放/暂停统一入口：状态同步翻转（不等 suspend/resume 的 Promise），
-   静音节点+streamEl.pause 立即停声；ctx 操作串行排队且只执行最后一次意图，
-   快速连点、切歌加载中点暂停都不会被过期异步拉起。 */
+/* 播放/暂停统一入口（build47 重写）：
+   不再走 ctx.suspend/resume 串行链——旧链在 suspend 未完成时与切歌/连点
+   交错会让一次点击被过期异步吞掉。现全部同步生效：
+   暂停=静音节点立即停声 + streamEl.pause() + 整轨 buffer 冻结位置停源；
+   播放=取消静音 + streamEl.play() / buffer 从冻结位置重启。
+   WA.want 是唯一真相，图标同步翻转；streamEl 的 play 事件另有守卫，
+   任何过期 play() 在暂停后被拉起都会被立即按回去。 */
 function waSetPlaying(want){
   waInit();
   WA.want=want;WA.playing=want;
   const seq=++WA.toggleSeq;
   if(WA.mute)WA.mute.gain.value=want?1:0;
-  if(!want&&WA.streamEl)WA.streamEl.pause();
-  waSyncPlayUI();
-  WA.toggleChain=WA.toggleChain.then(async()=>{
-    if(seq!==WA.toggleSeq)return;
-    try{
-      if(want){
-        await WA.ctx.resume();
-        if(seq!==WA.toggleSeq||!WA.want)return;
-        if(WA.cur&&WA.cur.stream&&WA.streamEl&&WA.streamEl.ended)waStreamEnded();
-        else if(WA.cur&&WA.cur.stream&&WA.streamEl&&WA.streamEl.paused)
-          WA.streamEl.play().catch(()=>{});
-      }else{
-        await WA.ctx.suspend();
+  if(!want){
+    if(WA.streamEl&&!WA.streamEl.paused)WA.streamEl.pause();
+    if(WA.cur&&WA.cur.buffer&&WA.cur.source){
+      const pos=Math.max(0,Math.min(WA.cur.dur,WA.ctx.currentTime-WA.cur.startAt+WA.cur.offset));
+      [WA.cur,WA.next].forEach(x=>{if(x&&x.source){try{x.source.onended=null;x.source.stop();}catch(e){}}});
+      WA.next=null;WA.cur.source=null;WA.cur.pausedAt=pos;
+    }
+  }else{
+    if(WA.ctx&&WA.ctx.state!=='running')WA.ctx.resume().catch(()=>{});
+    if(WA.cur&&WA.cur.buffer&&!WA.cur.source){
+      const c=WA.cur;waPlayBuffer(c.track,c.idx,c.buffer,c.pausedAt!=null?c.pausedAt:c.offset);
+    }else if(WA.cur&&WA.cur.stream&&WA.streamEl&&WA.streamEl.src){
+      if(WA.streamEl.ended)waStreamEnded();
+      else if(WA.streamEl.paused){
+        const p=WA.streamEl.play();
+        if(p)p.catch(()=>{if(seq===WA.toggleSeq&&WA.want)
+          WA.streamEl.addEventListener('canplay',()=>{if(WA.want&&WA.streamEl.paused)WA.streamEl.play().catch(()=>{});},{once:true});});
       }
-    }catch(e){}
-    if(seq===WA.toggleSeq)waSyncPlayUI();
-  });
-  return WA.toggleChain;
+    }
+    /* streamEl.src 为空=切歌防抖中，startStream 到点会按 WA.want 起播 */
+  }
+  waSyncPlayUI();
+  return Promise.resolve();
 }
 function togglePlay(){
   if(!WA.cur)return;
-  waSetPlaying(!WA.playing);
+  waSetPlaying(!WA.want);
+}
+/* 播放键统一用 pointerdown 触发：click 在按钮 :active 缩放、图标 DOM
+   刷新时偶发丢失（按一下不生效）；pointerdown 按下即生效，
+   随后的 click 抑制掉防双触发，键盘 Enter/Space 的 click 仍可达。 */
+function bindPress(el,fn){
+  if(!el)return;
+  let handledAt=0;
+  el.addEventListener('pointerdown',e=>{
+    if(e.button!==undefined&&e.button!==0)return;
+    handledAt=Date.now();fn(e);
+    if(el.blur)el.blur();
+  });
+  el.addEventListener('click',e=>{
+    if(Date.now()-handledAt<700){e.preventDefault();e.stopPropagation();return;}
+    fn(e);if(el.blur)el.blur();
+  });
 }
 function waStreamEnded(){
   if(!WA.cur||!WA.cur.stream||!WA.want)return;
@@ -2329,11 +2361,11 @@ function waProgress(){
   const tick=()=>{
     if(WA.cur&&WA.playing){
       const pos=WA.cur.stream&&WA.streamEl?WA.streamEl.currentTime
-        :Math.min(WA.cur.dur,WA.ctx.currentTime-WA.cur.startAt+WA.cur.offset);
+        :(WA.cur.pausedAt!=null?WA.cur.pausedAt:Math.min(WA.cur.dur,WA.ctx.currentTime-WA.cur.startAt+WA.cur.offset));
       if(!seekDragging)setSeekSlider(document.getElementById('pbSeek'),WA.cur.dur?pos/WA.cur.dur:0);
       document.getElementById('pbCur').textContent=fmtTime(pos);
     }else if(WA.cur&&!seekDragging){
-      const pos=WA.cur.stream&&WA.streamEl?WA.streamEl.currentTime:(WA.ctx?Math.min(WA.cur.dur,WA.ctx.currentTime-WA.cur.startAt+WA.cur.offset):0);
+      const pos=WA.cur.stream&&WA.streamEl?WA.streamEl.currentTime:(WA.cur.pausedAt!=null?WA.cur.pausedAt:(WA.ctx?Math.min(WA.cur.dur,WA.ctx.currentTime-WA.cur.startAt+WA.cur.offset):0));
       setSeekSlider(document.getElementById('pbSeek'),WA.cur.dur?pos/WA.cur.dur:0);
     }
     WA.raf=setTimeout(()=>requestAnimationFrame(tick),90);
@@ -2347,7 +2379,7 @@ function waNextIdx(){
   return queueIdx+1<playQueue.length?queueIdx+1:-1;
 }
 async function waScheduleNext(gen){
-  const ni=waNextIdx();if(ni<0||!WA.cur||WA.cur.stream)return;
+  const ni=waNextIdx();if(ni<0||!WA.cur||WA.cur.stream||!WA.cur.source)return;
   const track=playQueue[ni];
   let buffer;
   const ac=new AbortController();WA.loadAbort=ac;
@@ -2436,6 +2468,10 @@ async function waPlay(track,idx,offset,keepState){
         document.getElementById('pbDur').textContent=fmtTime(WA.streamEl.duration);}
     });
     WA.streamEl.addEventListener('ended',waStreamEnded);
+    /* 守卫：暂停后任何过期 play()（含 pending 的）把元素拉起，立即按回去 */
+    const guardPlay=()=>{if(!WA.want&&!WA.streamEl.paused)WA.streamEl.pause();};
+    WA.streamEl.addEventListener('play',guardPlay);
+    WA.streamEl.addEventListener('playing',guardPlay);
     WA.streamEl.addEventListener('canplay',()=>{if(WA.want&&WA.cur&&WA.cur.stream&&WA.streamEl.paused)WA.streamEl.play().catch(()=>{});});
     WA.streamEl.addEventListener('error',()=>{
       if(WA.cur&&WA.cur.stream)document.getElementById('pbArtist').textContent='这首歌拿不到播放地址（可能无版权）';
@@ -2583,12 +2619,12 @@ function bindSleepBtn(np,btn,variant){
 /* ===== 聚焦播放页：多界面框架（CDJ 碟机 / Apple Music / CD 播放器） =====
    npView 记忆在 localStorage；三界面共用 WA 引擎与同一套状态刷新，
    切换界面只重渲染 DOM，不动播放。 */
-let npView=(()=>{try{const v=localStorage.getItem('npView');return['cdj','apple','cd'].includes(v)?v:'cdj';}catch(e){return 'cdj';}})();
+let npView=(()=>{try{const v=localStorage.getItem('npView');return['cdj','apple','cd'].includes(v)?v:'apple';}catch(e){return 'apple';}})();
 function npTrack(){return (WA.cur&&WA.cur.track)||playQueue[queueIdx]||curSong||{name:'',artist:'',cover:''};}
 function npPosDur(){
   if(!WA.cur)return{pos:0,dur:0};
   const pos=WA.cur.stream&&WA.streamEl?WA.streamEl.currentTime
-    :Math.min(WA.cur.dur,WA.ctx?WA.ctx.currentTime-WA.cur.startAt+WA.cur.offset:0);
+    :(WA.cur.pausedAt!=null?WA.cur.pausedAt:Math.min(WA.cur.dur,WA.ctx?WA.ctx.currentTime-WA.cur.startAt+WA.cur.offset:0));
   const dur=WA.cur.stream&&WA.streamEl?WA.streamEl.duration:WA.cur.dur;
   return{pos:pos||0,dur:dur||0};
 }
@@ -2694,11 +2730,11 @@ function bindNpCommon(np){
   bindNpLinks(np);
   waSyncPlayUI();
   const playBtn=np.querySelector('#npPlay');
-  if(playBtn)playBtn.onclick=()=>{
+  if(playBtn)bindPress(playBtn,()=>{
     /* CD 机 PLAY 键只负责播放（暂停走独立 PAUSE 键），其余界面保持播放/暂停切换 */
     if(playBtn.classList.contains('cdp-key-play')){if(WA.cur)waSetPlaying(true);}
     else togglePlay();
-  };
+  });
   const prev=np.querySelector('#npPrev'),next=np.querySelector('#npNext');
   if(prev)prev.onclick=()=>playNext(-1);
   if(next)next.onclick=()=>playNext(1);
@@ -2999,7 +3035,7 @@ function renderNpApple(np){
     scrollQueueToCurrent(np.querySelector('#npQueue'));
   });
   const coverWrap=np.querySelector('#amCoverWrap');
-  coverWrap.onclick=()=>togglePlay();
+  bindPress(coverWrap,()=>togglePlay());
   const syncPlayLabel=()=>{
     am.classList.toggle('playing',!!WA.playing);
     const label=np.querySelector('#amPlayLabel');
@@ -3098,7 +3134,7 @@ function renderNpCd(np){
   };
   applyTrack(track);
   np._onTrack=applyTrack;
-  np.querySelector('#cdpPause').onclick=()=>waSetPlaying(false);
+  bindPress(np.querySelector('#cdpPause'),()=>waSetPlaying(false));
   np.querySelector('#cdpStop').onclick=async()=>{await waSeek(0);waSetPlaying(false);};
   np.querySelector('#cdpOpen').onclick=e=>{
     const w=np.querySelector('#cdpWindow');const open=w.classList.toggle('open');
@@ -3200,7 +3236,7 @@ function ensurePlayer(){
   const vol=document.getElementById('pbVol');
   setSlider(vol,1);
   makeSlider(vol,r=>{waInit();WA.gain.gain.value=r;if(WA.streamEl)WA.streamEl.volume=r;});
-  document.getElementById('pbPlay').onclick=()=>togglePlay();
+  bindPress(document.getElementById('pbPlay'),()=>togglePlay());
   document.getElementById('pbCover').style.cursor='pointer';
   document.getElementById('pbCover').title='打开播放页面';
   document.getElementById('pbCover').onclick=()=>nowPlaying();
