@@ -587,10 +587,14 @@ body.electron .np-close{top:auto}
 .card,.row,.pl,.idx-card{content-visibility:auto;contain-intrinsic-size:auto 220px}
 .row{contain-intrinsic-size:auto 64px}
 body::before{will-change:transform;transform:translateZ(0)}
+
+#updToast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,16px);z-index:400;background:rgba(36,36,38,.88);backdrop-filter:blur(20px);color:#f5f5f7;padding:11px 20px;border-radius:999px;font-size:14px;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:all .3s ease}
+#updToast.show{opacity:1;transform:translate(-50%,0)}
+#updToast.clickable{pointer-events:auto;cursor:pointer;background:var(--accent)}
 @media(max-width:640px){.searchbox{margin-left:0;width:100%}.searchbox input{width:100%}.energy{display:none}}
 
 </style>
-<script>window.APP_VERSION="2026-12-27-61648.10";</script></head>
+<script>window.APP_VERSION="2026-12-27-61648.11";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -718,6 +722,38 @@ function cropImage(file,aspect,outW,cb){
   };
   img.src=url;
 }
+
+function watchUpdate(){
+  if(window._updWatch)return;window._updWatch=true;
+  let toast=document.getElementById('updToast');
+  if(!toast){toast=document.createElement('div');toast.id='updToast';document.body.appendChild(toast);}
+  const poll=async()=>{
+    try{
+      const j=await (await fetch('/api/update/progress')).json();
+      const job=j.job||{};
+      const st=document.getElementById('updState');
+      if(job.state==='downloading'){
+        const pct=job.total?Math.min(99,Math.round(job.received/job.total*100)):null;
+        const txt='热更新下载中 '+(pct!==null?pct+'%':(job.received/1048576).toFixed(1)+' MB');
+        toast.textContent=txt;toast.className='show';
+        if(st)st.textContent=txt+'（可退出设置，后台继续）';
+        setTimeout(poll,600);return;
+      }
+      window._updWatch=false;
+      if(job.state==='done'){
+        toast.textContent='更新完成，点击刷新界面';toast.className='show clickable';
+        toast.onclick=()=>location.reload();
+        if(st)st.textContent='更新完成，刷新界面生效';
+      }else if(job.state==='error'){
+        toast.textContent=job.error;toast.className='show';
+        if(st)st.textContent=job.error;
+        setTimeout(()=>toast.className='',5000);
+      }else toast.className='';
+    }catch(e){window._updWatch=false;toast.className='';}
+  };
+  poll();
+}
+
 function settingsView(){
   recordNav({type:'settings'});
   const accent=localStorage.getItem('accent')||'#fa2d48';
@@ -788,11 +824,10 @@ function settingsView(){
       const px=encodeURIComponent(localStorage.getItem('updateProxy')||'');const j=await (await fetch('/api/update/check?proxy='+px)).json();
       if(!j.ok){st.textContent=j.error;updBtn.disabled=false;return;}
       if(j.remote.version===window.APP_VERSION){st.textContent='已是最新版（'+j.remote.version+'）';updBtn.disabled=false;return;}
-      st.textContent='发现新版 '+j.remote.version+'，正在下载…';
-      const r=await (await fetch('/api/update/apply?proxy='+px,{method:'POST'})).json();
-      if(!r.ok){st.textContent=r.error;updBtn.disabled=false;return;}
-      st.textContent='更新完成，正在重启界面…';
-      setTimeout(()=>location.reload(),600);
+      st.textContent='发现新版 '+j.remote.version+'，后台下载中…';
+      await fetch('/api/update/apply?proxy='+px,{method:'POST'});
+      updBtn.disabled=false;
+      watchUpdate();
     }catch(e){st.textContent='检查失败，稍后再试';updBtn.disabled=false;}
   };
   app.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{setAccent(b.dataset.c);settingsView();});
