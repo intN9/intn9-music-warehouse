@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="boot-promo">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>私人音乐库</title>
 <meta name="description" content="私人音乐库：为大批量管理个人歌曲而生。收藏成千上万首也管得住，每首歌自动带速度/调子/心情/能量标签，多种播放界面，无缝无损播放。">
-<script>/* 首屏定版：主题色/背景在首次绘制前就位，防闪白闪色 */
+<script>/* 首帧定版：宣传层默认可见、app 根默认隐藏；本地/app 域名在首次绘制前同步切 app，防旧 app 界面残留 */
+try{var _h=location.hostname;if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(_h)||/\.localhost$/.test(_h)){document.documentElement.classList.remove('boot-promo');document.documentElement.classList.add('boot-app');}}catch(e){}
+/* 主题色/背景在首次绘制前就位，防闪白闪色 */
 try{var _a=localStorage.getItem('accent');if(_a)document.documentElement.style.setProperty('--accent',_a);
 var _b=localStorage.getItem('bgImage');if(_b){document.documentElement.style.setProperty('--bg-image','url('+_b+')');
 document.documentElement.style.setProperty('--bg-blur',(localStorage.getItem('bgBlur')||0)+'px');
@@ -1241,9 +1243,43 @@ html{background:#161617;color-scheme:dark}
 .accent-actions{display:flex;gap:10px;align-items:center}
 .accent-apply{background:var(--accent)!important;color:#fff!important;font-weight:800;border:none!important}
 .accent-note{margin:14px 0 0;font-size:12.5px;color:#aeaeb2}
+/* ===== 首帧防残留：宣传层默认可见，app 根（侧边栏/主区/页脚/返回键/标题栏）默认隐藏 =====
+   公开站/file 首帧只画静态宣传 hero，完整宣传页就绪（promo-ready）后无缝替换；
+   localhost/*.localhost（本地服务/Electron/Tauri）首帧同步 boot-app 直接画 app；
+   其它域名等 /api/ping 确认本地服务后由 bootShowApp() 切 app，确认前绝不露旧 app 骨架。 */
+#promoBoot{display:block}
+html.boot-promo body{padding-bottom:0}
+html.boot-app #promoBoot,html.app-ready #promoBoot,html.promo-ready #promoBoot{display:none!important}
+html:not(.boot-app):not(.app-ready):not(.promo-ready) .top,
+html:not(.boot-app):not(.app-ready):not(.promo-ready) #app,
+html:not(.boot-app):not(.app-ready):not(.promo-ready) #detail,
+html:not(.boot-app):not(.app-ready):not(.promo-ready) footer,
+html:not(.boot-app):not(.app-ready):not(.promo-ready) #backBtn,
+html:not(.boot-app):not(.app-ready):not(.promo-ready) #titlebar{display:none!important}
+.pr-boot-tile{width:100%;aspect-ratio:1;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.pr-boot-tile:nth-child(4n+2){transform:translateY(18px)}
 </style>
 <script>window.APP_VERSION="2026-12-28-61648.59";</script></head>
 <body>
+<div id="promoBoot" aria-label="私人音乐库"><div class="promo">
+  <div class="pr-nav"><div class="pr-logo">N</div><div class="pr-brand">私人音乐库<span>Private Music Library</span></div><div class="sp"></div>
+    <a class="pr-cta" href="https://github.com/intN9/intn9-music-warehouse/releases/tag/v1.0" target="_blank" rel="noopener">免费下载</a></div>
+  <section class="pr-hero"><div>
+    <div class="pr-kicker">为大批量管理个人歌曲而生</div>
+    <h1>收藏了几千首，<br>找的时候<em>别靠猜</em></h1>
+    <p class="pr-sub">收藏成千上万首，也管得住：软件替每一首歌写好一张小卡片——多快、什么调、什么心情、能量多高。想找哪首，不用翻记忆，点几下就在眼前。它不绑死在某一个平台上：平台是插件，装上哪个，哪个平台的收藏就进来。</p>
+    <div class="pr-actions"><a class="pr-cta" href="https://github.com/intN9/intn9-music-warehouse/releases/download/v1.0/PrivateMusicLibrary-tauri.zip" target="_blank" rel="noopener">下载 PC 版</a>
+    <a class="pr-cta ghost" href="#pr-features">先逛逛</a></div>
+    <p class="pr-note">轻量小巧，不占内存，开着听歌不拖电脑。不用安装：下载、解压、双击打开，再用手机扫一下码——就这么多。</p>
+    <div class="pr-stats">
+      <div><b>速度</b><span>快慢一目了然</span></div>
+      <div><b>调子</b><span>同调的歌放一起</span></div>
+      <div><b>心情 · 能量</b><span>今晚要哪种，一眼挑</span></div>
+      <div><b>封面</b><span>只记得样子，也能找</span></div>
+    </div></div>
+    <div class="pr-mosaic" aria-hidden="true"><div class="pr-boot-tile" style="background:linear-gradient(150deg,#fa2d48,#5e1224)"></div><div class="pr-boot-tile" style="background:linear-gradient(150deg,#0a84ff,#123a5e)"></div><div class="pr-boot-tile" style="background:linear-gradient(150deg,#ffd60a,#7a4d00)"></div><div class="pr-boot-tile" style="background:linear-gradient(150deg,#30d158,#0d4d24)"></div><div class="pr-boot-tile" style="background:linear-gradient(150deg,#bf5af2,#3d145e)"></div><div class="pr-boot-tile" style="background:linear-gradient(150deg,#ff9f0a,#6e2b00)"></div><div class="pr-boot-tile" style="background:linear-gradient(150deg,#64d2ff,#0f4c5c)"></div><div class="pr-boot-tile" style="background:linear-gradient(150deg,#ff375f,#4d0f2e)"></div><div class="pr-boot-tile" style="background:linear-gradient(150deg,#e8e8ec,#5a5a62)"></div><div class="pr-boot-tile" style="background:linear-gradient(150deg,#5e5ce6,#1c1c4d)"></div><div class="pr-boot-tile" style="background:linear-gradient(150deg,#ac8e68,#3d2c17)"></div><div class="pr-boot-tile" style="background:linear-gradient(150deg,#161617,#3a3a3c)"></div></div>
+  </section>
+</div></div>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
   <nav id="nav">
@@ -1943,7 +1979,7 @@ function setLoadStage(text){if(!_stageOn)return;
 function stopLoadStage(){clearInterval(_loadTimer);_loadTimer=null;_loadT0=0;_stageOn=false;libBanner('');}
 function enterShell(){
   // 登录确认后立刻进界面骨架：先清内嵌数据（绝不冒充），专辑/歌单异步填充
-  shellEntered=true;
+  bootShowApp();shellEntered=true;
   document.getElementById('nav').style.visibility='';document.getElementById('nav').style.display='';
   const sb=document.querySelector('.searchbox');if(sb){sb.style.visibility='';sb.style.display='';}
   discoverView();_libSig=libSig();
@@ -2006,7 +2042,7 @@ function rerenderLibView(force){
   else if(curView==='home'){patchHomeNumbers();}
 }
 function showLoadFailure(title,msg){
-  loadFailed=true;stopLoadStage();albums=[];playlists=[];playQueue=[];queueIdx=-1;curSong=null;
+  bootShowApp();loadFailed=true;stopLoadStage();albums=[];playlists=[];playQueue=[];queueIdx=-1;curSong=null;
   document.getElementById('nav').style.display='none';
   const sb=document.querySelector('.searchbox');if(sb)sb.style.display='none';
   const pb=document.getElementById('playerBar');if(pb)pb.style.display='none';
@@ -2028,7 +2064,7 @@ async function detectLocal(){
   if(!r.ok){enterPromo();return;} // 公开站：无本地服务，宣传展示页
   const j=await r.json().catch(()=>null);
   if(!j||!j.ok){enterPromo();return;}
-  localMode=true;diag.serverBuild=j.serverBuild||'旧版(无标记)';loggedIn=!!j.loggedIn;myUid=j.uid||0;myName=j.nickname||'';
+  localMode=true;bootShowApp();diag.serverBuild=j.serverBuild||'旧版(无标记)';loggedIn=!!j.loggedIn;myUid=j.uid||0;myName=j.nickname||'';
   try{const ca=localStorage.getItem('customAvatar');if(ca)setAvatar(ca);else if(j.avatar)setAvatar(j.avatar);}catch(e){console.error(e);} // 头像失败绝不阻断同步
   if(!loggedIn){stopLoadStage();loginGate();return;}
   // 先秒进界面：有同账号缓存先显缓存，没有就空骨架+灵感歌曲，收藏异步填充
@@ -2111,7 +2147,7 @@ async function loadLibrary(descById,colorById){
   await fetchLibraryFresh(descById,colorById);
 }
 function loginGate(){
-  albums=[];playlists=[];playQueue=[];queueIdx=-1;curSong=null;
+  bootShowApp();albums=[];playlists=[];playQueue=[];queueIdx=-1;curSong=null;
   document.getElementById('nav').style.display='none';
   const sb=document.querySelector('.searchbox');if(sb)sb.style.display='none';
   const pb=document.getElementById('playerBar');if(pb)pb.style.display='none';
@@ -4121,6 +4157,9 @@ function pickDiscover(){
 let promoMode=false;
 const PROMO_DL='https://github.com/intN9/intn9-music-warehouse/releases/tag/v1.0';
 const PROMO_ZIP='https://github.com/intN9/intn9-music-warehouse/releases/download/v1.0/PrivateMusicLibrary-tauri.zip';
+/* 首帧层切换：app 确认后撤宣传层显 app 根；完整宣传页渲染后才撤首帧层，中间不露旧 app 骨架 */
+function bootShowApp(){document.documentElement.classList.add('app-ready');document.documentElement.classList.remove('boot-promo');const p=document.getElementById('promoBoot');if(p)p.remove();}
+function bootShowPromo(){document.documentElement.classList.add('promo-ready');document.documentElement.classList.remove('boot-promo');const p=document.getElementById('promoBoot');if(p)p.remove();}
 function enterPromo(){
   promoMode=true;stopLoadStage();
   document.body.classList.add('promo-mode');
@@ -4284,7 +4323,7 @@ function promoView(){
     <a class="pr-cta" href="${PROMO_DL}" target="_blank" rel="noopener">下载 PC 版</a></section>
   <div class="pr-foot">私人音乐库 · Private Music Library<br>你的收藏，自己会说话 · 更新于 ${esc(meta.updated)}</div>
   </div>`;
-  window.scrollTo(0,0);
+  bootShowPromo();window.scrollTo(0,0);
 }
 function discoverView(){
   if(promoMode){promoView();return;}
