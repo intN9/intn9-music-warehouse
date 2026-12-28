@@ -1,0 +1,29 @@
+name: build-windows
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guard - annotation asset must stay the empty placeholder
+        shell: pwsh
+        run: |
+          $size = (Get-Item private-music-library-rust/assets/annotations.db.gz).Length
+          if ($size -gt 1048576) { throw "annotations.db.gz is $size bytes; public builds must use the empty placeholder (see ANNOTATIONS.md)" }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: private-music-library-tauri/src-tauri
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Build
+        working-directory: private-music-library-tauri
+        run: cargo tauri build --no-bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrivateMusicLibrary-windows-unsigned
+          path: private-music-library-tauri/src-tauri/target/release/PrivateMusicLibrary.exe
+          if-no-files-found: error
