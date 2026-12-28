@@ -1268,7 +1268,7 @@ html:not(.boot-app):not(.app-ready):not(.promo-ready) #titlebar{display:none!imp
     <div class="pr-kicker">为大批量管理个人歌曲而生</div>
     <h1>收藏了几千首，<br>找的时候<em>别靠猜</em></h1>
     <p class="pr-sub">收藏成千上万首，也管得住：软件替每一首歌写好一张小卡片——多快、什么调、什么心情、能量多高。想找哪首，不用翻记忆，点几下就在眼前。它不绑死在某一个平台上：平台是插件，装上哪个，哪个平台的收藏就进来。</p>
-    <div class="pr-actions"><a class="pr-cta" href="https://github.com/intN9/intn9-music-warehouse/releases/download/v1.0/PrivateMusicLibrary-tauri.zip" target="_blank" rel="noopener">下载 PC 版</a>
+    <div class="pr-actions"><a class="pr-cta" href="https://github.com/intN9/intn9-music-warehouse/releases/download/v1.0/PrivateMusicLibrary-win-x64.zip" target="_blank" rel="noopener">下载 PC 版</a>
     <a class="pr-cta ghost" href="#pr-features">先逛逛</a></div>
     <p class="pr-note">轻量小巧，不占内存，开着听歌不拖电脑。不用安装：下载、解压、双击打开，再用手机扫一下码——就这么多。</p>
     <div class="pr-stats">
@@ -4156,7 +4156,7 @@ function pickDiscover(){
 /* ===== 网页展示版宣传页：仅无本地服务（公开站）生效，app 登录模式不走这里 ===== */
 let promoMode=false;
 const PROMO_DL='https://github.com/intN9/intn9-music-warehouse/releases/tag/v1.0';
-const PROMO_ZIP='https://github.com/intN9/intn9-music-warehouse/releases/download/v1.0/PrivateMusicLibrary-tauri.zip';
+const PROMO_ZIP='https://github.com/intN9/intn9-music-warehouse/releases/download/v1.0/PrivateMusicLibrary-win-x64.zip';
 /* 首帧层切换：app 确认后撤宣传层显 app 根；完整宣传页渲染后才撤首帧层，中间不露旧 app 骨架 */
 function bootShowApp(){document.documentElement.classList.add('app-ready');document.documentElement.classList.remove('boot-promo');const p=document.getElementById('promoBoot');if(p)p.remove();}
 function bootShowPromo(){document.documentElement.classList.add('promo-ready');document.documentElement.classList.remove('boot-promo');const p=document.getElementById('promoBoot');if(p)p.remove();}
