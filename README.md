@@ -11,7 +11,7 @@ QQ 音乐、Apple Music、YouTube Music 没有可用的公开 API，走外部插
 
 ## 下载
 
-- PC 版：[Release v1.0](https://github.com/intN9/intn9-music-warehouse/releases/tag/v1.0) 里的 [`PrivateMusicLibrary-tauri.zip`](https://github.com/intN9/intn9-music-warehouse/releases/download/v1.0/PrivateMusicLibrary-tauri.zip)（重构版，轻量低内存），免安装，解压双击扫码即用。
+- PC 版：[Release v1.0](https://github.com/intN9/intn9-music-warehouse/releases/tag/v1.0) 里的 [`PrivateMusicLibrary-win-x64.zip`](https://github.com/intN9/intn9-music-warehouse/releases/download/v1.0/PrivateMusicLibrary-win-x64.zip)（重构版，轻量低内存），免安装，解压双击扫码即用。
 - 安卓版：同步迭代中。
 - 网页版是展示页，真播放、真下载在 app 里。
 
