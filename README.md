@@ -62,3 +62,11 @@ QQ 音乐、Apple Music、YouTube Music 没有可用的公开 API，走外部插
 - 情绪、曲风、封面描述依赖 AI 批量标注；没有 AI 辅助时这部分不会自动生成，
   软件自动补的只有 BPM、调性、能量。
 - AI 接入：可接任意 OpenAI 兼容接口（DeepSeek、通义、Kimi、GLM、OpenAI、Ollama）给你的歌批量标注，Key 只存本机，不经过任何服务器。
+
+## 源码与构建
+
+源码公开（Apache-2.0，见 LICENSE）：Tauri 壳在 `private-music-library-tauri/`，Rust host 与插件在 `private-music-library-rust/`，构建方法见 BUILDING.md，标注库为空库占位、登录后在本机逐步补齐（见 ANNOTATIONS.md）。
+
+## Code signing policy
+
+见 [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)。
