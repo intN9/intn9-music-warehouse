@@ -1,0 +1,11 @@
+[package]
+name = "pml-plugin-discogs"
+version = "0.1.0"
+edition = "2021"
+description = "私人音乐库 · Discogs 实体收藏插件（用户名+个人 token，只存本机）"
+
+[dependencies]
+pml-plugin-api = { path = "../plugin-api" }
+serde_json = { workspace = true }
+ureq = { workspace = true }
+percent-encoding = { workspace = true }
