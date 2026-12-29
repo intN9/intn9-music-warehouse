@@ -1,0 +1,48 @@
+name: 报 bug
+description: 软件哪里不对劲、打不开、播不了、显示错乱，都报这里
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先确认你装的是最新版（设置里检查更新）。**不要**把登录 cookie、
+        Discogs token、AI API Key 贴到 issue 里。
+  - type: input
+    id: version
+    attributes:
+      label: 软件版本
+      description: 发布版号（如 v1.02）和界面里显示的 build 号（如 build63），两个都写
+      placeholder: "v1.02 / build63"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 平台
+      options:
+        - Windows
+        - macOS
+        - Android
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 你点了什么、看到了什么；能截图就截图（注意遮住账号信息）
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 本来应该怎样
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 怎么复现
+      description: 一步一步写；每次都这样还是偶尔这样
+    validations:
+      required: true
