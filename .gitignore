@@ -1,0 +1,10 @@
+target/
+dist/
+data/
+*.db
+!private-music-library-rust/assets/annotations.db.gz
+sessions.json
+cookie.txt
+*.pem
+*.cer
+downloads/

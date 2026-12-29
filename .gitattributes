@@ -1,0 +1,8 @@
+# 界面是构建产物（瘦身生成的单文件前端），不计入语言统计；
+# 本体源码是 Rust（Tauri 壳 + host + 插件），见 README「架构」。
+/index.html linguist-generated=true
+/app-index.html linguist-generated=true
+/private-music-library-rust/assets/index.html linguist-generated=true
+/private-music-library-rust/assets/qrcode.min.js linguist-vendored=true
+*.lock linguist-generated=true
+/private-music-library-tauri/src-tauri/gen/** linguist-generated=true

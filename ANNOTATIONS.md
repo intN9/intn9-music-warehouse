@@ -28,3 +28,12 @@
 （见 CODE_SIGNING_POLICY.md）。不要把私有标注数据塞回
 `assets/annotations.db.gz` 再发布——CI 里有体积守卫会直接失败。
 标注数据的分发如需另行提供，应作为独立数据包、与程序二进制分开。
+
+## 前端 EMBEDDED 字段
+
+前端文件里有一段 `const EMBEDDED={...}`，公开版恒为
+`{"meta":{全 0},"physical":[],"handoff":""}`：不含任何人的专辑、
+曲目、标注或实体收藏清单。登录后 meta 被你自己的收藏统计覆写，
+实体收藏走 Discogs 同步（token 只存本机），标注走本机 SQLite
+`/api/ann` 按需查询。热更新包（app-index.html）同样使用空 EMBEDDED，
+build64 起已与公开源码一致。
