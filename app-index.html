@@ -1973,7 +1973,7 @@ html.scrolling .top,html.scrolling #playerBar,html.scrolling .searchbox input,
 html.scrolling #titlebar,html.scrolling #backBtn,html.scrolling #topLyric{
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-/* ===== build67 播放器成组居中 / 顶栏同排 / 预览重画 / 三家照 Apple 排布 ===== */
+/* ===== build68 播放器成组居中 / 顶栏同排 / 预览重画 / 三家照 Apple 排布 ===== */
 /* 右栏统一几何：歌词/队列/标注同一位置，左栏+右栏成组居中，宽屏不散架 */
 #nowPlaying{--np-group:min(1176px,calc(100vw - 68px));--np-left:520px;--np-gap:56px;
   --np-right:calc(var(--np-group) - var(--np-left) - var(--np-gap));
@@ -2164,9 +2164,9 @@ html.scrolling #titlebar,html.scrolling #backBtn,html.scrolling #topLyric{
   box-shadow:0 3px 0 rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.24)}
 .pv-cd-keys i.play{background:linear-gradient(180deg,#315c3d,#1d3524)}
 
-/* build67 布局成组+顶栏同排+预览重画 */
+/* build68 布局成组+顶栏同排+预览重画 */
 
-/* ===== build67 滚动中固定层实底色兜底（关模糊不透底） ===== */
+/* ===== build68 滚动中固定层实底色兜底（关模糊不透底） ===== */
 /* 侧栏静止 rgba(30,30,32,.66)+blur30；滚动换 .94 实底，明暗一致 */
 html.scrolling .top{background:rgba(29,29,31,.94)!important}
 /* 底播放栏静止 rgba(44,44,46,.62)+blur32；滚动换 .94 实底 */
@@ -2180,9 +2180,90 @@ html.scrolling #backBtn,html.scrolling #backHomeBtn{
 html.scrolling #titlebar .tb-btns{background:rgba(30,30,34,.92)!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-/* build67 滚动实底色 */
+/* build68 滚动实底色 */
+
+/* ===== build68 浮层不透字 + 队列动画同标注抽屉 ===== */
+/* Apple 队列: 常驻 DOM, 与标注 .am-sheet 同款升起/落下 */
+.am .am-queue-panel{display:flex!important;position:absolute!important;
+  left:auto!important;right:14px!important;width:min(430px,92vw)!important;
+  top:66px!important;bottom:14px!important;height:auto;max-height:none;z-index:30;
+  background:rgba(22,22,27,.97)!important;
+  transform:translateY(calc(100% + 40px));pointer-events:none;visibility:hidden;
+  transition:transform .48s cubic-bezier(.22,1,.36,1),visibility 0s linear .48s}
+.am.queue-open .am-queue-panel{transform:none;pointer-events:auto;visibility:visible;
+  left:auto!important;right:14px!important;width:min(430px,92vw)!important;
+  transition:transform .48s cubic-bezier(.22,1,.36,1)}
+/* 歌词互斥提权: 压过 .am-lyr.fit 的 display:flex!important, 不再压在列表上 */
+.am.queue-open .am-lyr,.am.queue-open .am-lyr.fit{display:none!important}
+/* 设计系统三家队列: 同款动画(标注 .npd-sheet 为 .45s 同曲线) */
+.npd .npd-queue-panel{display:flex;transform:translateY(calc(100% + 40px));
+  pointer-events:none;visibility:hidden;
+  transition:transform .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s}
+.npd.queue-open .npd-queue-panel{transform:none;pointer-events:auto;visibility:visible;
+  transition:transform .45s cubic-bezier(.22,1,.36,1)}
+/* 六播放器队列/标注面板 alpha>=.96 */
+.cdp-queue-panel{background:rgba(24,24,29,.97)!important}
+.cdp-sheet{background:rgba(20,20,25,.97)!important}
+.np-queue{background:rgba(18,18,22,.96)!important}
+.npd-fluent .npd-queue-panel{background:rgba(255,255,255,.97)!important}
+.npd-fluent .npd-lyr-panel{background:rgba(255,255,255,.97)!important}
+.am .am-sheet,.am.lyr-mode .am-sheet{background:rgba(26,26,31,.97)!important}
+.am-drawer{background:rgba(28,28,32,.97)!important}
+/* 选择面板/下拉/弹窗/提示同类 */
+.np-view-menu{background:rgba(22,22,27,.97)!important}
+.pml-dd-menu{background:rgba(28,28,34,.97)!important}
+.sleep-pop{background:rgba(24,24,30,.97)!important}
+.sleep-pop-apple{background:rgba(40,40,46,.97)!important}
+#queuePanel{background:rgba(28,28,32,.97)!important}
+.sc-panel{background:rgba(28,28,32,.97)!important}
+.audio-device-panel{background:rgba(30,30,36,.97)!important}
+#audioDeviceToast{background:rgba(30,30,36,.97)!important}
+#updToast{background:rgba(20,20,24,.97)!important}
+#updPrompt{background:rgba(28,28,32,.97)!important}
+/* ===== build68 Apple 回到 build60 布局(全宽左右分栏), 去 build66 成组居中 ===== */
+.am-layout{width:100%!important;margin:0!important;
+  grid-template-columns:minmax(400px,1.02fr) minmax(330px,.98fr)!important;
+  gap:34px!important;padding:72px 34px 22px!important}
+.am-main{width:min(520px,100%);justify-self:center}
+.am.lyr-mode .am-lyr{left:calc(50% + 28px)!important;right:36px!important;width:auto!important;
+  top:66px!important;bottom:24px!important}
+.am .am-sheet,.am.lyr-mode .am-sheet{left:50%!important;right:auto!important;top:auto!important;
+  bottom:18px!important;width:min(520px,92vw)!important;max-height:min(54dvh,540px)!important;
+  transform:translate(-50%,calc(100% + 40px))!important}
+.am .am-sheet.open,.am.lyr-mode .am-sheet.open{transform:translate(-50%,0)!important}
+@media(max-width:900px){
+  .am-layout{grid-template-columns:1fr!important;padding:72px 20px 22px!important}
+  .am.lyr-mode .am-lyr{left:20px!important;right:20px!important}}
+/* 新三排布跟还原后的 Apple 一致: 全宽 1.02/.98 分栏, 队列右浮层, 标注底部升起 */
+.npd-body{width:100%!important;margin:18px 0 0!important;
+  grid-template-columns:minmax(400px,1.02fr) minmax(330px,.98fr)!important;
+  gap:34px!important;padding:0 20px;box-sizing:border-box}
+.npd-carbon .npd-body{gap:34px!important;background:transparent}
+.npd.lyr-off .npd-body{grid-template-columns:minmax(400px,660px)!important;justify-content:center}
+.npd .npd-queue-panel{left:auto!important;right:14px!important;width:min(430px,92vw)!important;
+  top:66px!important;bottom:14px!important}
+.npd .npd-sheet{left:50%!important;right:auto!important;top:auto!important;bottom:18px!important;
+  width:min(520px,92vw)!important;max-height:min(54dvh,540px)!important;
+  transform:translate(-50%,calc(100% + 40px))}
+.npd .npd-sheet.open{transform:translate(-50%,0)}
+@media(max-width:1100px){.npd-body{display:flex!important;flex-direction:column;overflow-y:auto}}
+/* 定版: 新三只换UI元素不改布局, 几何与还原后Apple逐项同 */
+/* 顶距: 14(容器)+38(顶栏)+20=72 同Apple padding-top; 侧距14+20=34 同Apple */
+.npd{padding:14px 14px 22px!important}
+.npd-body{margin-top:20px!important}
+.npd-main{width:min(520px,100%)!important;justify-self:center;align-self:center;
+  background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important}
+.npd-lyr-panel{background:transparent!important;border:none!important;box-shadow:none!important}
+.npd-lyr-head{display:none!important}
+.npd-lyr{padding:34vh 16px 34vh 8px!important}
+.npd-lyr.fit{padding:28px 20px!important}
+.npd-lyr .lrc-line{font-size:clamp(20px,2.1vw,28px)!important;line-height:1.45!important;
+  margin:20px 0!important;font-weight:600}
+.npd-lyr.fit .lrc-line{margin:7px 0!important}
+
+/* build68 浮层不透字 */
 </style>
-<script>window.APP_VERSION="20261229.67";</script></head>
+<script>window.APP_VERSION="20261229.68";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
