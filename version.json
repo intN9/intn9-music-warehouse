@@ -1,1 +1,1 @@
-{"version": "20261229.81", "display": "V1.12", "optional": true, "sha256": "ac8c3636e9a6c2f54068f8533a7aedc4e9ca61a4d05127661aa6466a000287dc", "note": "V1.12：更新改toast提示，新增新手引导、悬停预测锥。累积：三款设计系统播放器、示波器、插件中心与网页壁纸、SMTC、AI/Discogs 插件页接入、静默自检不强制更新。外置小窗与 SMTC 需完整包。"}
+{"version": "20261229.82", "display": "V1.13", "optional": true, "sha256": "9eb9622eafa0b59d79516fe824e2068f72677c09cacf51d203705d7e006dc475", "note": "V1.13：全局自检修复对齐与无障碍细节。累积：更新toast、新手引导、预测锥、三款设计系统播放器、示波器、插件中心与网页壁纸、SMTC、AI/Discogs 插件页接入。外置小窗与 SMTC 需完整包。"}
