@@ -1,0 +1,9 @@
+[package]
+name = "pml-plugin-api"
+version = "0.1.0"
+edition = "2021"
+description = "私人音乐库数据源插件接口（壳与数据源之间的契约）"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
