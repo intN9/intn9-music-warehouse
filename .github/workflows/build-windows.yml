@@ -43,6 +43,8 @@ jobs:
           python-version: "3.12"
       - name: Frontend check (inline script syntax + packed gz in sync)
         run: python tools/check_frontend.py
+        env:
+          PYTHONUTF8: "1"
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
