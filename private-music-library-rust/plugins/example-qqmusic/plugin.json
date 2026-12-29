@@ -1,0 +1,1 @@
+{"args":["stub.py"],"capabilities":["qr-login","library","album","playlist","stream","download"],"command":"python3","id":"qqmusic-example","name":"QQ音乐（示例骨架，未实现）","version":"0.0.1"}
