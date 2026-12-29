@@ -1,0 +1,31 @@
+[package]
+name = "private-music-library"
+version = "0.1.0"
+edition = "2021"
+description = "私人音乐库（Rust 版）：不带数据源的壳 + 标注库，数据源走插件"
+
+[lib]
+name = "pml_host"
+path = "src/lib.rs"
+
+[[bin]]
+name = "PrivateMusicLibrary"
+path = "src/main.rs"
+
+[dependencies]
+pml-plugin-api = { path = "../plugin-api" }
+pml-plugin-netease = { path = "../plugin-netease" }
+pml-plugin-discogs = { path = "../plugin-discogs" }
+pml-plugin-streaming = { path = "../plugin-streaming" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+ureq = { workspace = true }
+percent-encoding = { workspace = true }
+tiny_http = "0.12"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+rand = "0.8"
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha2 = "0.10"
+
+[build-dependencies]
+embed-resource = "3"
