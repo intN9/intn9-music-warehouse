@@ -1,1 +1,1 @@
-{"version": "20261229.65", "optional": true, "sha256": "1f4381185f9cc4903a7af36f1470ef759d5c0a20e2d9956ca4066555f4d498a2", "note": "小更新：Material 3、Fluent 2、Carbon 播放器带歌词，播放器分实体机/设计系统两类；专辑墙左右等距；滚动更顺；灵感同批不重复专辑歌手；更新不强制，设置里检查更新可更"}
+{"version": "20261229.66", "optional": true, "sha256": "a836f6aad9d7034988df17cdfaafe5eeba3359075b09970aa2546322f2deeb0e", "note": "小更新：播放器左右成组居中，歌词/播放列表/标注同一位置；Material 3、Fluent 2、Carbon 界面按钮与窗口按钮同一排，封面排布照 Apple Music；播放器预览图重画；更新不强制，设置里检查更新可更"}

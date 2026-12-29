@@ -1972,8 +1972,201 @@ body::before{filter:var(--bg-filter,blur(var(--bg-blur,0px)) brightness(var(--bg
 html.scrolling .top,html.scrolling #playerBar,html.scrolling .searchbox input,
 html.scrolling #titlebar,html.scrolling #backBtn,html.scrolling #topLyric{
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* ===== build66 播放器成组居中 / 顶栏同排 / 预览重画 / 三家照 Apple 排布 ===== */
+/* 右栏统一几何：歌词/队列/标注同一位置，左栏+右栏成组居中，宽屏不散架 */
+#nowPlaying{--np-group:min(1176px,calc(100vw - 68px));--np-left:520px;--np-gap:56px;
+  --np-right:calc(var(--np-group) - var(--np-left) - var(--np-gap));
+  --np-right-x:calc(50% - var(--np-group)/2 + var(--np-left) + var(--np-gap))}
+@media(max-width:1250px){#nowPlaying{--np-group:calc(100vw - 56px);--np-left:min(520px,44vw);--np-gap:40px}}
+/* Apple：布局限宽成组，右栏三面板同位 */
+.am-layout{width:var(--np-group);margin:0 auto;grid-template-columns:var(--np-left) var(--np-right);
+  gap:var(--np-gap);padding:72px 0 24px!important}
+.am-main{width:100%;justify-self:stretch}
+.am.lyr-mode .am-lyr{left:var(--np-right-x)!important;right:auto!important;width:var(--np-right);
+  top:66px!important;bottom:24px!important}
+.am.queue-open .am-queue-panel{left:var(--np-right-x)!important;right:auto!important;
+  width:var(--np-right);top:66px!important;bottom:24px!important}
+.am .am-sheet,.am.lyr-mode .am-sheet{left:var(--np-right-x)!important;right:auto!important;width:var(--np-right)!important;
+  top:66px!important;bottom:24px!important;max-height:none!important;
+  transform:translateY(calc(100% + 40px))!important;pointer-events:none!important;background:rgba(26,26,31,.96)!important}
+.am.lyr-mode:has(.am-sheet.open) .am-lyr{display:none!important}
+.am .am-sheet.open,.am.lyr-mode .am-sheet.open{transform:none!important;pointer-events:auto!important}
+@media(max-width:900px){
+  #nowPlaying{--np-group:calc(100vw - 40px);--np-right:var(--np-group);--np-right-x:20px}
+  .am-layout{grid-template-columns:1fr;padding:72px 0 22px!important}
+  .am-main{width:min(520px,100%);justify-self:center}
+}
+/* 三家新播放器：顶栏与收起/窗口三键同一排（top14/高38/右让108+10） */
+.npd{--np-group:min(1240px,calc(100vw - 68px));--np-left:584px;--np-gap:56px;
+  --np-right:calc(var(--np-group) - var(--np-left) - var(--np-gap));
+  --np-right-x:calc(50% - var(--np-group)/2 + var(--np-left) + var(--np-gap));
+  padding:14px 14px 24px!important}
+@media(max-width:1250px){.npd{--np-group:calc(100vw - 56px);--np-left:min(584px,46vw);--np-gap:40px}}
+.npd-topbar{position:relative;height:38px;flex:none}
+.npd-toptitle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.npd-topbtn{height:38px;box-sizing:border-box;padding:0 16px}
+.npd-viewbtn{margin-right:118px}
+.npd-fluent .npd-topbar{background:transparent;border:none;box-shadow:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.npd-fluent .npd-topbtn{background:rgba(255,255,255,.86);border:1px solid rgba(0,0,0,.06);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.npd-fluent .npd-viewbtn{background:#0f6cbd;color:#fff;border-color:#0f6cbd}
+.npd-carbon .npd-topbar{background:transparent;border-bottom:none;padding:0}
+.npd-carbon .npd-batchbar{width:var(--np-group);margin:14px auto 0;box-sizing:border-box}
+.npd-fluent .npd-pivot{width:var(--np-group);margin:0 auto;box-sizing:border-box}
+/* 三家 body 成组居中，右栏歌词/队列/标注同位 */
+.npd-body{width:var(--np-group);margin:18px auto 0;grid-template-columns:var(--np-left) var(--np-right);gap:var(--np-gap)}
+.npd-carbon .npd-body{margin-top:14px;gap:var(--np-gap);background:transparent}
+.npd{--np-panel-top:70px}.npd-fluent{--np-panel-top:108px}.npd-carbon{--np-panel-top:126px}
+.npd-queue-panel{left:var(--np-right-x);right:auto;width:var(--np-right);top:var(--np-panel-top);bottom:24px}
+.npd-carbon .npd-queue-panel{right:auto;bottom:24px}
+.npd-sheet{left:var(--np-right-x);right:auto;width:var(--np-right);top:var(--np-panel-top);bottom:24px;
+  max-height:none;transform:translateY(calc(100% + 40px))}
+.npd-sheet.open{transform:none}
+.npd.lyr-off .npd-body{grid-template-columns:var(--np-left);justify-content:center}
+/* 三家左栏照 Apple：大封面居中、歌名艺人、进度、控制、音量、工具行 */
+.npd-hero{flex-direction:column;align-items:center;gap:0}
+.npd-coverwrap,.npd-fluent .npd-coverwrap,.npd-carbon .npd-coverwrap{
+  width:min(100%,calc(100dvh - 545px),460px)}
+.npd-meta{align-self:stretch;width:auto;margin-top:20px}
+.npd-meta h1{font-size:22px;font-weight:700;white-space:nowrap;display:block}
+.npd-artist{font-size:19px;margin-top:3px}
+.npd-chips{margin-top:12px}
+.npd-seekwrap{margin-top:18px}
+.npd-ctl{gap:46px;margin-top:12px}
+.npd-carbon .npd-ctl{justify-content:center}
+.npd-volrow{margin-top:14px}
+.npd-tools{margin-top:16px}
+@media(max-height:760px) and (min-width:1101px){
+  .npd-coverwrap,.npd-fluent .npd-coverwrap,.npd-carbon .npd-coverwrap{
+    width:min(100%,calc(100dvh - 505px),460px)}
+}
+@media(max-width:1100px){
+  .npd{--np-group:calc(100vw - 40px);--np-right:var(--np-group);--np-right-x:20px}
+  .npd-body{width:var(--np-group)}
+  .npd-main{width:100%}
+  .npd-coverwrap{width:min(100%,38dvh,460px)}
+  .npd-toptitle{display:none}
+}
+/* CDJ 窄高不溢出：转盘按高度封顶 */
+.cdj-jogwrap{width:min(460px,40vw,calc(100dvh - 430px))}
+/* 预览卡重画：统一 16/10，内部百分比布局 */
+.np-prev.pv{height:auto;aspect-ratio:16/10;display:flex;box-sizing:border-box}
+.pv img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-left{flex:0 0 46%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5%;padding:6% 4% 6% 7%;box-sizing:border-box;position:relative;z-index:1}
+.pv-cover{width:82%;aspect-ratio:1;overflow:hidden;flex:none}
+.pv-lines{align-self:stretch;display:flex;flex-direction:column;gap:4px}
+.pv-lines i{display:block;height:5px;border-radius:99px;width:72%}
+.pv-lines i:first-child{width:96%;height:6px}
+.pv-seek{align-self:stretch;height:4px;border-radius:99px;position:relative}
+.pv-seek i{position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:99px}
+.pv-ctl{display:flex;align-items:center;gap:14%}
+.pv-ctl i{display:block;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.pv-ctl i:first-child{border-right:8px solid currentColor}
+.pv-ctl i:last-child{border-left:8px solid currentColor}
+.pv-ctl i.play{width:16px;height:16px;border:none;border-radius:50%;background:currentColor;position:relative}
+.pv-lyr{flex:1;display:flex;flex-direction:column;justify-content:center;gap:9%;padding:7% 8% 7% 2%;box-sizing:border-box;position:relative;z-index:1}
+.pv-lyr i{display:block;height:6px;border-radius:99px;width:88%}
+.pv-lyr i:nth-child(3){width:64%}.pv-lyr i:nth-child(4){width:76%}.pv-lyr i:nth-child(5){width:58%}
+.pv-lyr i.on{height:8px;width:96%}
+/* Apple 预览 */
+.pv-apple{background:#241a20;color:#fff}
+.pv-apple .pv-bg{position:absolute;inset:-14%;filter:blur(14px) brightness(.55) saturate(1.7)}
+.pv-apple .pv-cover{border-radius:9px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.pv-apple .pv-lines i{background:rgba(255,255,255,.9)}
+.pv-apple .pv-lines i:last-child{background:rgba(255,255,255,.45)}
+.pv-apple .pv-seek{background:rgba(255,255,255,.3)}.pv-apple .pv-seek i{background:#fff}
+.pv-apple .pv-lyr i{background:rgba(255,255,255,.32)}.pv-apple .pv-lyr i.on{background:#fff}
+/* Material 预览 */
+.pv-material{background:linear-gradient(150deg,#4f378b,#211f26 72%);color:#eaddff}
+.pv-material .pv-cover{border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.pv-material .pv-lines i{background:rgba(234,221,255,.9)}
+.pv-material .pv-lines i:last-child{background:rgba(234,221,255,.45)}
+.pv-material .pv-seek{background:#49454f;height:7px}.pv-material .pv-seek i{background:#d0bcff}
+.pv-material .pv-ctl i.play{width:24px;height:24px;border-radius:8px;background:#4f378b;box-shadow:inset 0 0 0 2px #d0bcff}
+.pv-material .pv-lyr i{background:rgba(208,188,255,.35)}.pv-material .pv-lyr i.on{background:#eaddff}
+/* Fluent 预览 */
+.pv-fluent{background:linear-gradient(160deg,#f7fafd,#dce9f6);color:#242424;flex-direction:column}
+.pv-fl-bar{flex:none;height:13%;margin:4% 4% 0;background:#fff;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.12);
+  display:flex;align-items:center;gap:5px;padding:0 7px;box-sizing:border-box}
+.pv-fl-bar i{display:block;height:7px;border-radius:2px;background:#c7e0f4;width:17%}
+.pv-fl-bar i:first-child{background:#0f6cbd;width:13%}
+.pv-fl-body{flex:1;display:flex;min-height:0}
+.pv-fluent .pv-cover{border-radius:6px;box-shadow:0 8px 18px rgba(0,0,0,.2)}
+.pv-fluent .pv-lines i{background:#605e5c}.pv-fluent .pv-lines i:last-child{background:#a19f9d}
+.pv-fluent .pv-seek{background:#d2d0ce}.pv-fluent .pv-seek i{background:#0f6cbd}
+.pv-fluent .pv-ctl i.play{border-radius:4px;background:#0f6cbd}
+.pv-fluent .pv-lyr i{background:#c8c6c4;border-radius:2px}.pv-fluent .pv-lyr i.on{background:#0f6cbd}
+/* Carbon 预览 */
+.pv-carbon{background:#161616;color:#f4f4f4;flex-direction:column}
+.pv-cb-bar{flex:none;height:13%;background:#0f62fe;display:flex;align-items:center;gap:6px;padding:0 4%;box-sizing:border-box}
+.pv-cb-bar i{display:block;height:6px;background:rgba(255,255,255,.85);width:22%}
+.pv-cb-bar i:last-child{width:13%;background:rgba(255,255,255,.5)}
+.pv-cb-body{flex:1;display:flex;min-height:0}
+.pv-carbon .pv-cover{border-radius:0}
+.pv-carbon .pv-lines i{background:#f4f4f4;border-radius:0}.pv-carbon .pv-lines i:last-child{background:#8d8d8d}
+.pv-carbon .pv-seek{background:#393939;border-radius:0}.pv-carbon .pv-seek i{background:#0f62fe;border-radius:0}
+.pv-carbon .pv-ctl i.play{border-radius:0;background:#0f62fe}
+.pv-carbon .pv-lyr{gap:0;padding-top:4%;padding-bottom:4%}
+.pv-carbon .pv-lyr i{flex:1;height:auto;border-radius:0;border-bottom:1px solid #393939;
+  background:linear-gradient(90deg,rgba(244,244,244,.55) 0 58%,transparent 58%) center/100% 6px no-repeat}
+.pv-carbon .pv-lyr i.on{background-color:#262626;box-shadow:inset 3px 0 0 #0f62fe;
+  background-image:linear-gradient(90deg,#fff 0 74%,transparent 74%)}
+/* CDJ 预览：屏 / Hot Cue / 转盘+电平，比例布局不拉伸 */
+.pv-cdj{background:linear-gradient(180deg,#2b2b31,#141417);flex-direction:column;padding:4.5% 4%;gap:5%;box-sizing:border-box}
+.pv-screen{flex:0 0 30%;background:#0b0d12;border:1px solid rgba(255,255,255,.12);border-radius:6px;
+  display:flex;align-items:center;gap:4%;padding:2.5% 3.5%;box-sizing:border-box}
+.pv-thumb{flex:none;height:100%;aspect-ratio:1;min-width:0;border-radius:4px;overflow:hidden;display:block;position:relative}
+.pv-thumb img{position:absolute;inset:0;width:100%;height:100%}
+.pv-screen-lines{flex:1;display:flex;flex-direction:column;gap:7px}
+.pv-screen-lines i{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.6);width:78%}
+.pv-screen-lines i:last-child{width:46%;background:#38bdf8}
+.pv-screen b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+.pv-hotcues{flex:none;display:flex;gap:1.6%}
+.pv-hotcues i{flex:1;height:10px;border-radius:2px;background:#ef4444}
+.pv-hotcues i:nth-child(2){background:#f97316}.pv-hotcues i:nth-child(3){background:#eab308}
+.pv-hotcues i:nth-child(4){background:#22c55e}.pv-hotcues i:nth-child(5){background:#06b6d4}
+.pv-hotcues i:nth-child(6){background:#a855f7}.pv-hotcues i:nth-child(7){background:#ec4899}
+.pv-hotcues i:nth-child(8){background:#f43f5e}
+.pv-deck{flex:1;min-height:0;display:flex;align-items:center;justify-content:space-between;padding:0 3%}
+.pv-transport{display:flex;align-items:center;gap:10px;color:#f5c518}
+.pv-transport i{display:block;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.pv-transport i:first-child{border-right:10px solid currentColor}
+.pv-transport i:last-child{border-left:10px solid currentColor}
+.pv-transport i.play{width:26px;height:26px;border:2px solid #22c55e;border-radius:50%;background:rgba(34,197,94,.16)}
+.pv-jog{height:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;flex:none;
+  background:radial-gradient(circle,#3f3f46,#17171a 68%);
+  box-shadow:0 0 0 3px rgba(255,255,255,.14),0 8px 18px rgba(0,0,0,.55);
+  display:block;position:relative}
+.pv-jog img{position:absolute;left:24%;top:24%;width:52%;height:52%;border-radius:50%}
+.pv-meter{display:flex;align-items:flex-end;gap:3px;height:82%}
+.pv-meter i{width:5px;border-radius:2px;background:#22c55e}
+.pv-meter i:nth-child(1){height:26%}.pv-meter i:nth-child(2){height:44%}
+.pv-meter i:nth-child(3){height:62%}.pv-meter i:nth-child(4){height:80%;background:#eab308}
+.pv-meter i:nth-child(5){height:96%;background:#ef4444}
+/* CD 机预览：光盘窗 / VFD / 实体键 */
+.pv-cd{background:linear-gradient(180deg,#414149,#222228 72%,#17171b);flex-direction:column;padding:5% 4.5%;gap:6%;box-sizing:border-box}
+.pv-cd-top{flex:1;min-height:0;display:flex;align-items:center;gap:6%}
+.pv-disc{height:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;flex:none;position:relative;
+  background:repeating-radial-gradient(circle,#e5e7eb 0 2px,#aeb6c2 2px 4px,#f3f4f6 4px 6px);
+  box-shadow:0 10px 22px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.55);
+  display:flex;align-items:center;justify-content:center}
+.pv-disc img{width:58%;height:58%;border-radius:50%}
+.pv-disc::after{content:"";position:absolute;left:50%;top:50%;width:15%;height:15%;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,#111 0 42%,#f4f4f7 45% 70%,#9ca3af 72%)}
+.pv-vfd{flex:1;align-self:stretch;background:#02100a;border:1px solid rgba(74,222,128,.4);border-radius:6px;
+  box-shadow:inset 0 0 14px rgba(34,197,94,.22);display:flex;flex-direction:column;justify-content:center;gap:16%;padding:0 7%;box-sizing:border-box}
+.pv-vfd i{display:block;height:7px;border-radius:99px;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.85);width:82%}
+.pv-vfd i:nth-child(2){width:56%}.pv-vfd i:nth-child(3){width:68%}
+.pv-cd-keys{flex:none;display:flex;gap:2%}
+.pv-cd-keys i{flex:1;height:17px;border-radius:4px;background:linear-gradient(180deg,#555560,#2c2c33);
+  box-shadow:0 3px 0 rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.24)}
+.pv-cd-keys i.play{background:linear-gradient(180deg,#315c3d,#1d3524)}
+
+/* build66 布局成组+顶栏同排+预览重画 */
 </style>
-<script>window.APP_VERSION="20261229.65";</script></head>
+<script>window.APP_VERSION="20261229.66";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -4131,12 +4324,14 @@ const NP_VIEW_GROUPS=[['实体机','照真机样子 · 无歌词',[['cdj','CDJ-3
 const NP_VIEWS=NP_VIEW_GROUPS.flatMap(g=>g[2]);
 function npViewPreview(v,coverUrl){
   const img=coverUrl?`<img referrerpolicy="no-referrer" src="${cover(coverUrl,160)}" alt="">`:'';
-  if(v==='cdj')return `<div class="np-prev np-prev-cdj"><div class="np-prev-screen">${img}<i></i><i></i></div><div class="np-prev-hotcues"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="np-prev-jog">${img}</div><div class="np-prev-meter"><i></i><i></i><i></i><i></i><i></i></div></div>`;
-  if(v==='apple')return `<div class="np-prev np-prev-apple"><div class="np-prev-am-bg">${img}</div><div class="np-prev-am-cover">${img}</div><div class="np-prev-am-lines"><i></i><i></i><i></i></div><div class="np-prev-lyr np-prev-am-lyr"><i></i><i></i><i></i><i></i></div></div>`;
-  if(v==='material')return `<div class="np-prev np-prev-material"><div class="np-prev-m3-cover">${img}</div><div class="np-prev-lyr np-prev-m3-lyr"><i></i><i></i><i></i><i></i></div><div class="np-prev-m3-lines"><i></i><i></i></div><div class="np-prev-m3-fab"></div></div>`;
-  if(v==='fluent')return `<div class="np-prev np-prev-fluent"><div class="np-prev-fl-bar"><i></i><i></i><i></i></div><div class="np-prev-fl-cover">${img}</div><div class="np-prev-lyr np-prev-fl-lyr"><i></i><i></i><i></i><i></i></div><div class="np-prev-fl-play"></div></div>`;
-  if(v==='carbon')return `<div class="np-prev np-prev-carbon"><div class="np-prev-cb-bar"></div><div class="np-prev-cb-cover">${img}</div><div class="np-prev-lyr np-prev-cb-lyr"><i></i><i></i><i></i><i></i></div></div>`;
-  return `<div class="np-prev np-prev-cd"><div class="np-prev-cd-disc">${img}</div><div class="np-prev-vfd"><i></i><i></i></div><div class="np-prev-cd-keys"><i></i><i></i><i></i><i></i></div></div>`;
+  const lyr='<div class="pv-lyr"><i></i><i class="on"></i><i></i><i></i><i></i></div>';
+  const left=`<div class="pv-left"><div class="pv-cover">${img}</div><div class="pv-lines"><i></i><i></i></div><div class="pv-seek"><i></i></div><div class="pv-ctl"><i></i><i class="play"></i><i></i></div></div>`;
+  if(v==='cdj')return `<div class="np-prev pv pv-cdj"><div class="pv-screen"><span class="pv-thumb">${img}</span><span class="pv-screen-lines"><i></i><i></i></span><b>124</b></div><div class="pv-hotcues"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pv-deck"><span class="pv-transport"><i></i><i class="play"></i><i></i></span><span class="pv-jog">${img}</span><span class="pv-meter"><i></i><i></i><i></i><i></i><i></i></span></div></div>`;
+  if(v==='cd')return `<div class="np-prev pv pv-cd"><div class="pv-cd-top"><span class="pv-disc">${img}</span><span class="pv-vfd"><i></i><i></i><i></i></span></div><div class="pv-cd-keys"><i></i><i class="play"></i><i></i><i></i></div></div>`;
+  if(v==='apple')return `<div class="np-prev pv pv-apple"><div class="pv-bg">${img}</div>${left}${lyr}</div>`;
+  if(v==='material')return `<div class="np-prev pv pv-material">${left}${lyr}</div>`;
+  if(v==='fluent')return `<div class="np-prev pv pv-fluent"><div class="pv-fl-bar"><i></i><i></i><i></i></div><div class="pv-fl-body">${left}${lyr}</div></div>`;
+  return `<div class="np-prev pv pv-carbon"><div class="pv-cb-bar"><i></i><i></i></div><div class="pv-cb-body">${left}${lyr}</div></div>`;
 }
 function npViewMenu(np,btn){
   const old=np.querySelector('.np-view-menu');
@@ -6493,7 +6688,7 @@ function syncVars(){
   var toast=document.getElementById('updToast');
   var updW=(toast&&toast.classList.contains('show'))?toast.offsetWidth+10:0;
   root.setProperty('--upd-w',updW+'px');
-  var sw=document.querySelector('#nowPlaying[data-view="apple"] .am-switch');
+  var sw=document.querySelector('#nowPlaying .am-switch,#nowPlaying .npd-viewbtn');
   root.setProperty('--switch-w',sw?(sw.offsetWidth+10)+'px':'0px');
 }
 /* 胶囊滚动歌词（主界面顶栏） */
