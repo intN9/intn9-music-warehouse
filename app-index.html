@@ -2412,7 +2412,7 @@ input[type=range]::-webkit-slider-thumb{box-shadow:0 0 12px color-mix(in srgb,va
 
 /* build69 队列动画占位预览同几何滚动 */
 </style>
-<script>window.APP_VERSION="20261229.75";window.APP_DISPLAY="V1.06";</script></head>
+<script>window.APP_VERSION="20261229.76";window.APP_DISPLAY="V1.07";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -3000,8 +3000,8 @@ function settingsView(){curView='settings';setTimeout(renderSwitchBox,50);
   </div>
   <div class="set-group"><div class="set-title">关于</div>
     <div class="set-item" id="eggItem"><div class="set-main"><b>私人音乐库</b>
-    <span class="muted">${loggedIn&&!libSyncDone?esc(myName)+' 的库：收藏同步中，同步完再统计 · ':loggedIn?esc(myName)+' 的库：收藏专辑 '+albums.length.toLocaleString()+' 张 · 歌单 '+playlists.length.toLocaleString()+' 个 · 已带标注 '+myAnn().length.toLocaleString()+' 首 · ':'你的收藏自动带标注 · '}${meta.updated?'更新于 '+esc(meta.updated)+' · ':''}版本 ${esc(window.APP_DISPLAY||'V1.06')}</span></div></div>
-    ${localMode?`<div class="set-item"><div class="set-main"><b>诊断</b><span class="muted">界面版本 ${esc(window.APP_DISPLAY||'V1.06')} · 音乐库来源 ${esc(diag.librarySource||'未加载')}${diag.libraryError?' · 加载错误：'+esc(diag.libraryError):''} · 界面专辑数 ${albums.length.toLocaleString()}</span></div></div>`:''}
+    <span class="muted">${loggedIn&&!libSyncDone?esc(myName)+' 的库：收藏同步中，同步完再统计 · ':loggedIn?esc(myName)+' 的库：收藏专辑 '+albums.length.toLocaleString()+' 张 · 歌单 '+playlists.length.toLocaleString()+' 个 · 已带标注 '+myAnn().length.toLocaleString()+' 首 · ':'你的收藏自动带标注 · '}${meta.updated?'更新于 '+esc(meta.updated)+' · ':''}版本 ${esc(window.APP_DISPLAY||'V1.07')}</span></div></div>
+    ${localMode?`<div class="set-item"><div class="set-main"><b>诊断</b><span class="muted">界面版本 ${esc(window.APP_DISPLAY||'V1.07')} · 音乐库来源 ${esc(diag.librarySource||'未加载')}${diag.libraryError?' · 加载错误：'+esc(diag.libraryError):''} · 界面专辑数 ${albums.length.toLocaleString()}</span></div></div>`:''}
     ${localMode?`<div class="set-item"><div class="set-main"><b>更新代理</b><span class="muted">仅热更新走代理，如 127.0.0.1:7890，留空直连</span></div><input class="set-input" id="proxyInput" placeholder="127.0.0.1:7890" style="width:170px"><button class="set-btn" id="proxySave">保存</button></div>
     <div class="set-item"><div class="set-main"><b>AI 标注</b><span class="muted">用你自己的 AI 给缺情绪/曲风/发行信息的歌标注：按专辑查一次发行时间/发行公司/简短介绍，逐首定情绪/能量。支持 DeepSeek、通义、Kimi、GLM、OpenAI、Ollama 本地等 OpenAI 兼容接口。Key 只存本机，只发往你填的地址。</span></div></div>
     <div class="set-item"><div class="set-main"><b>服务商</b></div><select class="set-input" id="aiPreset" style="width:190px">
@@ -4883,7 +4883,17 @@ function renderNpPlugin(np){
         <div class="aslider" id="npSeek"><div class="as-buffered"></div><div class="as-fill"></div><div class="as-thumb"></div></div>
         <span class="pb-time" id="npDur">${fmtTime(WA.cur?WA.cur.dur:0)}</span></div>
       <div class="aslider plg-player-vol" id="npVol"><div class="as-fill"></div><div class="as-thumb"></div></div>
-    </div>`;
+      <div class="plg-player-tools">
+        <button class="plg-tool" id="plgFavBtn" title="收藏到歌单">＋ 收藏</button>
+        <button class="plg-tool" id="plgQueueBtn" title="播放列表">播放列表</button>
+        <button class="plg-tool" id="plgAnnBtn" title="标注信息">标注</button>
+        <button class="plg-tool" id="plgModeBtn" title="播放模式"><span id="plgModeLabel">顺序播放</span></button>
+        <button class="plg-tool" id="plgSleepBtn" data-sleep-btn="plugin" title="睡眠定时"><span data-sleep-label>睡眠定时</span></button>
+        <a class="plg-tool" id="plgDlBtn" download title="下载无损 FLAC">下载</a>
+      </div>
+    </div>
+    <div class="plg-player-panel" id="plgQueuePanel" hidden><div class="plg-panel-head"><b>播放列表</b><button class="plg-tool" data-plg-panel-close>关闭</button></div><div class="plg-panel-list" id="npQueue"></div></div>
+    <div class="plg-player-panel" id="plgAnnPanel" hidden><div class="plg-panel-head"><b>标注</b><button class="plg-tool" data-plg-panel-close>关闭</button></div><div class="plg-panel-list" id="plgAnnBody"></div></div>`;
   np._onTrack=t=>{
     const ti=np.querySelector('#plgPlayerTitle');if(ti)ti.textContent=t.name||'';
     const cv=np.querySelector('#plgPlayerCover');if(cv)cv.src=t.cover?cover(t.cover,160):'';
@@ -4893,6 +4903,36 @@ function renderNpPlugin(np){
     if(!box)return;
     if(box.hidden&&window.__plgPropsPanel)window.__plgPropsPanel(box);
     box.hidden=!box.hidden;};
+  const syncTools=()=>{
+    const t=npTrack();
+    const dl=np.querySelector('#plgDlBtn');
+    if(dl)dl.href='/api/download?id='+t.id+'&name='+encodeURIComponent((t.name||'')+' - '+(t.artist||''));
+    const ml=np.querySelector('#plgModeLabel');
+    if(ml)ml.textContent={seq:'顺序播放',loop:'列表循环',one:'单曲循环'}[playMode]||'顺序播放';
+    const q=np.querySelector('#npQueue');if(q)q.innerHTML=queueListHTML();
+    const ab=np.querySelector('#plgAnnBody');
+    if(ab){const{alb,an}=npAlbumOf(t);const rows=[];
+      if(an&&an.b)rows.push(['BPM',an.b+(an.k?' · '+an.k:'')]);else if(an&&an.k)rows.push(['调性',an.k]);
+      if(an&&an.e!=null)rows.push(['能量',an.e+' / 10']);
+      if(an&&an.g&&an.g.length)rows.push(['曲风',an.g.join(' / ')]);
+      if(an&&an.m&&an.m.length)rows.push(['情绪',an.m.join(' · ')]);
+      if(an&&an.intro)rows.push(['介绍',an.intro]);if(an&&an.rd)rows.push(['发行时间',an.rd]);
+      if(an&&an.lb)rows.push(['发行公司',an.lb]);if(alb&&alb[4])rows.push(['封面',alb[4]]);
+      ab.innerHTML=rows.length?rows.map(r=>'<div class="am-lyr-row"><span>'+esc(r[0])+'</span><p>'+esc(String(r[1]))+'</p></div>').join(''):'<p class="muted">这首还没有标注信息</p>';}
+  };
+  const prevOnTrack=np._onTrack;
+  np._onTrack=t=>{if(prevOnTrack)prevOnTrack(t);syncTools();};
+  syncTools();
+  const fav=np.querySelector('#plgFavBtn');
+  if(fav)fav.onclick=()=>{const t=npTrack();if(typeof openCollect==='function')openCollect(t.id,t.name,t.artist);};
+  const togglePanel=id=>{const el=np.querySelector(id);if(!el)return;
+    const open=el.hidden;np.querySelectorAll('.plg-player-panel').forEach(x=>x.hidden=true);
+    el.hidden=!open;if(open)syncTools();};
+  const qb=np.querySelector('#plgQueueBtn');if(qb)qb.onclick=()=>togglePanel('#plgQueuePanel');
+  const ab2=np.querySelector('#plgAnnBtn');if(ab2)ab2.onclick=()=>togglePanel('#plgAnnPanel');
+  np.querySelectorAll('[data-plg-panel-close]').forEach(b=>b.onclick=()=>{b.closest('.plg-player-panel').hidden=true;});
+  const mb=np.querySelector('#plgModeBtn');if(mb)mb.onclick=()=>{cyclePlayMode();syncTools();};
+  if(typeof bindSleepBtn==='function')bindSleepBtn(np,np.querySelector('#plgSleepBtn'),'plugin');
   const go=np.querySelector('#plgGoPlugins');
   if(go)go.onclick=()=>closeNp(np,()=>{if(window.pluginsView)pluginsView();});
   /* 壁纸 iframe 补挂(重渲染会清掉子元素) + 无启用插件时显示空状态 */
@@ -7402,7 +7442,9 @@ moveChrome();syncVars();tlTick();
 /* build71 壁纸全屏铺满 */
 .plg-frame{border:0;pointer-events:none;background:transparent;display:block}
 .plg-frame-bg{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0}
-.plg-frame-player{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0}
+.plg-frame-player{position:fixed;left:14px;top:64px;width:calc(100vw - 28px);height:calc(100vh - 64px - 132px);border-radius:16px;z-index:149;visibility:hidden;opacity:0;transition:opacity .18s ease}
+body.plg-player-open .plg-frame-player{visibility:visible;opacity:1}
+body.plg-player-open #nowPlaying{background:transparent!important}
 body.plg-bg-on{background:transparent}
 body.plg-bg-on main,body.plg-bg-on #detail,body.plg-bg-on footer{position:relative;z-index:1}
 #nowPlaying>*{position:relative;z-index:1}
@@ -7700,9 +7742,12 @@ function sendMedia(force){
   const ae=(typeof WA!=='undefined'&&WA.streamEl)||null;
   post('mediaTime',{position:ae?ae.currentTime||0:0,duration:ae&&isFinite(ae.duration)?ae.duration:0});
 }
+let _feedSkip=0;
 function feedTick(){
   if(!frame||document.visibilityState!=='visible')return;
-  if(frameRec&&frameRec.place==='player'&&!$('nowPlaying'))return;
+  const propsOpen=document.querySelector('.plg-props:not([hidden]),#plgPlayerProps:not([hidden])');
+  if(propsOpen&&((++_feedSkip)%4)!==0)return;
+  if(frameRec&&frameRec.place==='player'&&!document.body.classList.contains('plg-player-open')&&((++_feedSkip)%10)!==0)return;
   const playing=(typeof WA!=='undefined'&&WA.playing)||false;
   const t=performance.now()/1000;
   for(let i=0;i<128;i++){
@@ -7726,10 +7771,8 @@ async function mount(rec){
   f.onload=()=>{sendAll(rec);post('resize',{w:innerWidth,h:innerHeight});
     setTimeout(()=>{sendAll(rec);post('resize',{w:innerWidth,h:innerHeight});},400);
     setTimeout(()=>sendAll(rec),1500);};
-  if(rec.place==='player'){
-    const np=$('nowPlaying');
-    if(np)np.appendChild(f); // 播放界面没开时由观察器补挂
-  }else{document.body.appendChild(f);document.body.classList.add('plg-bg-on');}
+  document.body.appendChild(f); // 常驻保活, 永不搬动
+  if(rec.place!=='player')document.body.classList.add('plg-bg-on');
   f.srcdoc=await buildSrcdoc(rec);
   feedTimer=setInterval(feedTick,50);
 }
@@ -7784,15 +7827,17 @@ window.__plgActivate=async id=>{
 };
 window.__plgEnsurePlayer=np=>{
   if(!frameRec||!frameRec.enabled||frameRec.place!=='player')return false;
-  if(frame&&np&&frame.parentNode!==np)np.appendChild(frame);
+  document.body.classList.add('plg-player-open');
+  if(frame)sendAll(frameRec);
   return true;
 };
 // 播放界面打开/关闭时补挂/摘除 player 位插件
 new MutationObserver(()=>{
-  if(!frameRec||frameRec.place!=='player')return;
   const np=$('nowPlaying');
-  if(np&&frame&&frame.parentNode!==np)np.appendChild(frame);
-}).observe(document.body,{childList:true});
+  const open=!!(np&&frameRec&&frameRec.place==='player'&&np.querySelector('.plg-player-bar'));
+  document.body.classList.toggle('plg-player-open',open);
+  if(open&&frame)sendAll(frameRec);
+}).observe(document.body,{childList:true,subtree:true});
 
 /* ---------- 可调项实时预览 ---------- */
 let previewFrame=null,previewRec=null,previewTimer=null;
@@ -7835,7 +7880,7 @@ async function mountPreview(rec,box){
         spec[i]+=(target-spec[i])*(target>spec[i]?0.55:0.18);}
     }
     postPreview('audio',spec.slice());
-  },80);
+  },170);
 }
 
 /* ---------- 插件页 ---------- */
@@ -7967,8 +8012,10 @@ window.pluginsView=async function(){
 const plgInstanceId='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let plgChannel=null;
 try{plgChannel=new BroadcastChannel('pml-plg-props');}catch(e){}
+const _bcTimers={};
 function broadcastProp(id,k,v){
-  try{plgChannel&&plgChannel.postMessage({id,k,v,src:plgInstanceId});}catch(e){}
+  const key=id+'|'+k;clearTimeout(_bcTimers[key]);
+  _bcTimers[key]=setTimeout(()=>{try{plgChannel&&plgChannel.postMessage({id,k,v,src:plgInstanceId});}catch(e){}},50);
 }
 if(plgChannel)plgChannel.onmessage=ev=>{
   const m=ev.data||{};
@@ -7983,23 +8030,33 @@ if(plgChannel)plgChannel.onmessage=ev=>{
   });
 };
 async function openPropsWindow(id){
-  /* 完整包: Tauri 后端命令开第二窗口; 不通走 host 接口; 都不通=热更新旧后端 */
+  const errs=[];
   try{
     if(window.__TAURI__&&window.__TAURI__.core&&window.__TAURI__.core.invoke){
       await window.__TAURI__.core.invoke('open_props_window',{pluginId:id});
-      return;
+      return true;
     }
-    throw new Error('no tauri');
-  }catch(e){
-    try{
-      const r=await fetch('/api/plg-props-window',{method:'POST',
-        headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
-      if(r.ok)return;
-      throw new Error('http '+r.status);
-    }catch(e2){
-      alert('外置小窗需装完整包（热更新带不了后端）。先用同屏分栏预览边改边看，装完整包后可跳出独立小窗。');
-    }
-  }
+    errs.push('Tauri命令不可用');
+  }catch(e){errs.push('Tauri命令失败: '+((e&&e.message)||e));}
+  try{
+    const r=await fetch('/api/plg-props-window',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+    if(r.ok)return true;
+    let msg='';try{const j=await r.json();msg=j.error||j.message||'';}catch(_){}
+    errs.push('后端接口 HTTP '+r.status+(msg?(' '+msg):''));
+  }catch(e){errs.push('后端接口失败: '+((e&&e.message)||e));}
+  /* 兜底: 自动打开同屏调项面板(插件页卡片分栏 / 播放器侧面板) */
+  let opened=false;
+  const card=document.querySelector('[data-plg="'+id+'"]');
+  if(card){const box=card.querySelector('.plg-props');
+    if(box){box.hidden=false;opened=true;
+      idbAll().then(all=>{const rec=all.find(r=>r.id===id);
+        if(rec)mountPreview(rec,card.querySelector('.plg-preview-box'));}).catch(()=>{});
+      box.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+  if(!opened){const panel=document.querySelector('#plgPlayerProps');
+    if(panel&&window.__plgPropsPanel){window.__plgPropsPanel(panel);panel.hidden=false;opened=true;}}
+  alert('外置小窗打开失败：'+errs.join('；')+'。'+(opened?'已打开同屏调项面板边改边看。':'请用同屏调项面板。')+'装最新完整包可修复外置小窗。');
+  return false;
 }
 async function renderPopout(id){
   document.body.classList.add('plg-popout');
@@ -8053,7 +8110,7 @@ window.__plgPropsPanel=async function(box){
   });
 };
 const popoutMatch=location.hash.match(/plg-props=([\w-]+)/);
-if(popoutMatch)setTimeout(()=>renderPopout(popoutMatch[1]).catch(()=>{}),300);
+if(popoutMatch)renderPopout(popoutMatch[1]).catch(e=>{document.body.classList.add('plg-popout');const w=document.createElement('div');w.id='plgPopout';w.innerHTML='<div class="plg-popout-head"><b>壁纸可调项</b></div><p class="muted">小窗加载失败: '+escH(String((e&&e.message)||e))+'</p>';document.body.appendChild(w);});
 
 // 启动时恢复已启用的视觉插件(不阻塞首屏)
 setTimeout(()=>{if(!popoutMatch)refreshMount().catch(()=>{});},800);
@@ -8170,7 +8227,7 @@ body.plg-bg-on .card,body.plg-bg-on .pl{background:rgba(22,22,28,.9)}
   pointer-events:none;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55))}
 .plg-player-top{position:absolute!important;top:18px;left:18px;z-index:5!important;
   display:flex;gap:10px;pointer-events:none}
-.plg-player-props{position:absolute!important;top:66px;right:18px;z-index:5!important;width:min(360px,92vw);
+.plg-player-props{position:fixed!important;top:66px;right:18px;z-index:400!important;width:min(360px,92vw);
   max-height:calc(100vh - 190px);overflow-y:auto;box-sizing:border-box;padding:16px;border-radius:18px;
   border:1px solid rgba(255,255,255,.16);background:rgba(18,18,22,.96);color:#fff;
   box-shadow:0 24px 70px rgba(0,0,0,.65)}
@@ -8202,6 +8259,13 @@ body.plg-bg-on .card,body.plg-bg-on .pl{background:rgba(22,22,28,.9)}
 .plg-player-seek .aslider{flex:1}
 .plg-player-vol{width:96px;flex:none}
 @media(max-width:820px){.plg-player-vol{display:none}.plg-player-meta{flex-basis:130px}}
+.plg-player-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.plg-tool{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.plg-tool:hover{background:rgba(255,255,255,.16)}
+.plg-player-panel{position:fixed;top:66px;right:18px;z-index:401;width:min(430px,94vw);max-height:calc(100vh - 210px);display:flex;flex-direction:column;box-sizing:border-box;padding:16px;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:rgba(18,18,22,.97);color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+.plg-player-panel[hidden]{display:none!important}
+.plg-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.plg-panel-list{overflow-y:auto;min-height:0;overscroll-behavior:contain}
 .plg-player-empty{position:absolute!important;inset:0;z-index:2!important;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center;padding:24px}
 .plg-player-empty[hidden]{display:none!important}
@@ -8215,17 +8279,20 @@ body.plg-bg-on .card,body.plg-bg-on .pl{background:rgba(22,22,28,.9)}
   font-size:13px;padding:8px;box-sizing:border-box;text-align:center}
 </style><style>
 /* build72 可调项同屏预览: 左预览右调项 */
-.plg-props-split{display:grid;grid-template-columns:minmax(300px,1.15fr) minmax(280px,1fr);gap:20px;align-items:start}
+.plg-props:not([hidden]){position:fixed;inset:64px 24px 24px;z-index:390;overflow:hidden;background:rgba(18,18,22,.97);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.65);padding:18px;box-sizing:border-box}
+.plg-props-split{height:100%;display:grid;grid-template-columns:minmax(300px,1.15fr) minmax(280px,1fr);gap:20px;align-items:start}
 @media(max-width:900px){.plg-props-split{grid-template-columns:1fr}}
-.plg-preview{position:sticky;top:14px}
+.plg-preview{position:sticky;top:0;align-self:start}
 .plg-preview-label{font-size:12px;letter-spacing:.08em;color:rgba(255,255,255,.55);margin-bottom:8px}
 .plg-preview-box{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;
   background:#0a0d10;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .plg-preview-frame{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:transparent}
-.plg-props-list{min-width:0;max-height:62vh;overflow-y:auto;padding-right:4px}
+.plg-props-list{min-width:0;max-height:100%;overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
 .plg-props-list .plg-prop label{flex:0 0 150px}
 </style><style>
 /* build72 调项外置小窗模式 */
+body.plg-popout>*:not(#plgPopout){display:none!important}
+body.plg-popout{background:#16161a!important}
 body.plg-popout .top,body.plg-popout main,body.plg-popout #detail,body.plg-popout footer,
 body.plg-popout #playerBar,body.plg-popout .searchbox,body.plg-popout #titlebar,
 body.plg-popout #splash{display:none!important}
