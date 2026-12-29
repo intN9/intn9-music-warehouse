@@ -1935,12 +1935,6 @@ body.electron .npd{padding-top:88px}
 .npd-carbon #npVol::before,.npd-carbon #npVol .as-fill{height:4px;margin-top:-2px;border-radius:0}
 .npd-carbon #npVol .as-thumb{background:#0f62fe}
 
-#updPrompt{position:fixed;top:64px;right:18px;z-index:1300;width:min(340px,calc(100vw - 36px));padding:16px 18px;border-radius:18px;background:rgba(28,28,32,.92);backdrop-filter:blur(18px);color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.42);font-size:13.5px;line-height:1.55}
-#updPrompt b{font-size:15px}
-#updPrompt p{margin:6px 0 12px;color:rgba(255,255,255,.78)}
-#updPrompt .row{display:flex;gap:8px;justify-content:flex-end}
-#updPrompt button{border:0;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
-#updPrompt button.go{background:#fa2d48;font-weight:700}
 /* build65 设计系统带歌词+选择分类（基底 build64 脱敏版） */
 
 /* build65 选择面板分类：实体机 / 设计系统 */
@@ -2219,7 +2213,6 @@ html.scrolling #titlebar .tb-btns{background:rgba(30,30,34,.92)!important;
 .audio-device-panel{background:rgba(30,30,36,.97)!important}
 #audioDeviceToast{background:rgba(30,30,36,.97)!important}
 #updToast{background:rgba(20,20,24,.97)!important}
-#updPrompt{background:rgba(28,28,32,.97)!important}
 /* ===== build69 Apple 回到 build60 布局(全宽左右分栏), 去 build66 成组居中 ===== */
 .am-layout{width:100%!important;margin:0!important;
   grid-template-columns:minmax(400px,1.02fr) minmax(330px,.98fr)!important;
@@ -2435,8 +2428,24 @@ body.plg-player-open:has(#nowPlaying[data-view="plugin"]) main,body.plg-player-o
 /* V1.11 unslop轻改: 图标一线宽, 外壳安静, 不动定版布局 */
 svg{stroke-width:1.5}
 button{transition:background-color .15s cubic-bezier(.22,1,.36,1),color .15s cubic-bezier(.22,1,.36,1),opacity .15s cubic-bezier(.22,1,.36,1)}
+
+/* V1.12 更新toast + 新手引导 */
+#updToastPrompt{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:1300;padding:10px 18px;border-radius:999px;background:rgba(28,28,32,.94);color:#fff;font-size:13.5px;box-shadow:0 10px 32px rgba(0,0,0,.45);cursor:pointer;max-width:92vw;white-space:nowrap}
+#onboard{position:fixed;inset:0;z-index:1400;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#onboard .card{width:min(420px,94vw);background:rgba(32,32,36,.97);color:#fff;border-radius:18px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#onboard h2{margin:0 0 10px;font-size:18px}#onboard p{margin:0 0 18px;line-height:1.65;color:rgba(255,255,255,.82)}
+#onboard .row{display:flex;justify-content:space-between;gap:10px}
+#onboard button{border:0;border-radius:999px;padding:8px 18px;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+#onboard button.go{background:#fa2d48;font-weight:700}
+
+/* V1.12 unslop+apple审计: 触控目标/焦点/减动效/图标线宽 */
+button{min-height:32px}
+#onboard button,#updToastPrompt{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button svg{stroke-width:1.5}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
-<script>window.APP_VERSION="20261229.80";window.APP_DISPLAY="V1.11";</script></head>
+<script>window.APP_VERSION="20261229.81";window.APP_DISPLAY="V1.12";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -3024,8 +3033,8 @@ function settingsView(){curView='settings';setTimeout(renderSwitchBox,50);
   </div>
   <div class="set-group"><div class="set-title">关于</div>
     <div class="set-item" id="eggItem"><div class="set-main"><b>私人音乐库</b>
-    <span class="muted">${loggedIn&&!libSyncDone?esc(myName)+' 的库：收藏同步中，同步完再统计 · ':loggedIn?esc(myName)+' 的库：收藏专辑 '+albums.length.toLocaleString()+' 张 · 歌单 '+playlists.length.toLocaleString()+' 个 · 已带标注 '+myAnn().length.toLocaleString()+' 首 · ':'你的收藏自动带标注 · '}${meta.updated?'更新于 '+esc(meta.updated)+' · ':''}版本 ${esc(window.APP_DISPLAY||'V1.11')}</span></div></div>
-    ${localMode?`<div class="set-item"><div class="set-main"><b>诊断</b><span class="muted">界面版本 ${esc(window.APP_DISPLAY||'V1.11')} · 音乐库来源 ${esc(diag.librarySource||'未加载')}${diag.libraryError?' · 加载错误：'+esc(diag.libraryError):''} · 界面专辑数 ${albums.length.toLocaleString()}</span></div></div>`:''}
+    <span class="muted">${loggedIn&&!libSyncDone?esc(myName)+' 的库：收藏同步中，同步完再统计 · ':loggedIn?esc(myName)+' 的库：收藏专辑 '+albums.length.toLocaleString()+' 张 · 歌单 '+playlists.length.toLocaleString()+' 个 · 已带标注 '+myAnn().length.toLocaleString()+' 首 · ':'你的收藏自动带标注 · '}${meta.updated?'更新于 '+esc(meta.updated)+' · ':''}版本 ${esc(window.APP_DISPLAY||'V1.12')}</span></div></div>
+    ${localMode?`<div class="set-item"><div class="set-main"><b>诊断</b><span class="muted">界面版本 ${esc(window.APP_DISPLAY||'V1.12')} · 音乐库来源 ${esc(diag.librarySource||'未加载')}${diag.libraryError?' · 加载错误：'+esc(diag.libraryError):''} · 界面专辑数 ${albums.length.toLocaleString()}</span></div></div>`:''}
     ${localMode?`<div class="set-item"><div class="set-main"><b>更新代理</b><span class="muted">仅热更新走代理，如 127.0.0.1:7890，留空直连</span></div><input class="set-input" id="proxyInput" placeholder="127.0.0.1:7890" style="width:170px"><button class="set-btn" id="proxySave">保存</button></div>
 <div class="set-item"><div class="set-main"><b>热更新</b><span class="muted" id="updState">可选更新，不强制；检查后由你决定是否下载</span></div>
       <button class="btn" id="updBtn">检查更新</button></div>`:''}
@@ -5610,14 +5619,12 @@ setTimeout(async()=>{
     const num=v=>{const m=String(v).match(/\.(\d+)$/);return m?+m[1]:0;};
     if(num(j.remote.version)<=num(window.APP_VERSION))return;
     if(localStorage.getItem('updDismissed')===j.remote.version)return;
-    const box=document.createElement('div');box.id='updPrompt';
-    box.innerHTML='<b>发现新版 '+(j.remote.display||'')+'</b><p></p><div class="row"><button data-later>稍后再说</button><button class="go" data-go>去设置更新</button></div>';
-    box.querySelector('p').textContent=(j.remote.note||j.remote.version)+'。更新不强制，不想更就先用着，设置里随时能检查更新。';
-    box.querySelector('[data-later]').onclick=()=>{
-      safeSet('updDismissed',j.remote.version);box.remove();};
-    box.querySelector('[data-go]').onclick=()=>{
-      box.remove();if(window.settingsView)window.settingsView();};
+    const box=document.createElement('div');box.id='updToastPrompt';
+    box.textContent='有新版 '+(j.remote.display||'')+'，点这里更新';
+    box.title='去设置更新';
+    box.onclick=()=>{box.remove();if(window.settingsView)window.settingsView();};
     document.body.appendChild(box);
+    setTimeout(()=>box.remove(),10000);
   }catch(e){}
 },2500);
 
@@ -8496,5 +8503,62 @@ body.plg-popout #splash{display:none!important}
   transform:translate(-50%,-50%);width:min(820px,calc(100vw - 24px));max-height:calc(100vh - 24px);
   overflow-y:auto;z-index:400;animation:npMenuIn .2s ease both}
 @keyframes npMenuIn{from{opacity:0;transform:translate(-50%,-48%)}to{opacity:1;transform:translate(-50%,-50%)}}
-</style></body>
+</style><script>
+/* V1.12 新手引导: 每账号只出现一次, 可跳过 */
+(function(){
+  const steps=[
+    ['欢迎使用私人音乐库','你的收藏会自动同步，标注会逐步补齐。'],
+    ['找歌','灵感库随机推荐，索引按歌手/曲风/情绪/颜色找，顶部可全局搜索。'],
+    ['设置与插件','点头像进设置；插件页可接 AI 标注、Discogs 和网页壁纸。']];
+  let tries=0;
+  const timer=setInterval(()=>{
+    tries++;
+    if(tries>120){clearInterval(timer);return;}
+    if(typeof localMode==='undefined'||!localMode||typeof loggedIn==='undefined'||!loggedIn||!myUid)return;
+    clearInterval(timer);
+    const key='onboardDone_'+myUid;
+    if(localStorage.getItem(key))return;
+    let i=0;const m=document.createElement('div');m.id='onboard';
+    const done=()=>{safeSet(key,'1');m.remove();};
+    const render=()=>{m.innerHTML='<div class="card"><h2></h2><p></p><div class="row"><button data-skip>跳过</button><button class="go" data-next></button></div></div>';
+      m.querySelector('h2').textContent=steps[i][0];
+      m.querySelector('p').textContent=steps[i][1];
+      m.querySelector('[data-next]').textContent=i===steps.length-1?'开始使用':'下一步 ('+(i+1)+'/'+steps.length+')';
+      m.querySelector('[data-skip]').onclick=done;
+      m.querySelector('[data-next]').onclick=()=>{i++;if(i>=steps.length)done();else render();};};
+    render();document.body.appendChild(m);
+  },1000);
+})();
+
+/* V1.12 预测锥: 悬停菜单斜移不消失 */
+window.__inTriangle=function(p,a,b,c){const d=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);if(!d)return false;const u=((b.y-c.y)*(p.x-c.x)+(c.x-b.x)*(p.y-c.y))/d,v=((c.y-a.y)*(p.x-c.x)+(a.x-c.x)*(p.y-c.y))/d;return u>=0&&v>=0&&u+v<=1;};
+window.__hoverIntent=function(trigger,menu,onLeave){
+  if(!trigger||!menu||trigger.__hoverIntent)return;trigger.__hoverIntent=true;
+  let last=null,timer=0;
+  const track=e=>{last={x:e.clientX,y:e.clientY};};
+  trigger.addEventListener('mousemove',track);menu.addEventListener('mousemove',track);
+  const leave=e=>{
+    const r=menu.getBoundingClientRect();if(!r.width)return onLeave&&onLeave();
+    const apex=last||{x:e.clientX,y:e.clientY};
+    const corners=[{x:r.left,y:r.top},{x:r.right,y:r.top},{x:r.left,y:r.bottom},{x:r.right,y:r.bottom}];
+    corners.sort((a,b)=>(Math.hypot(a.x-apex.x,a.y-apex.y)-Math.hypot(b.x-apex.x,b.y-apex.y)));
+    const b=corners[0],c=corners[1];let moved=false;
+    const move=ev=>{moved=true;last={x:ev.clientX,y:ev.clientY};
+      if(menu.contains(ev.target)||trigger.contains(ev.target)){cleanup();return;}
+      if(!window.__inTriangle(last,apex,b,c)){cleanup();onLeave&&onLeave();}};
+    const cleanup=()=>{document.removeEventListener('mousemove',move,true);clearTimeout(timer);};
+    document.addEventListener('mousemove',move,true);
+    timer=setTimeout(()=>{cleanup();if(!menu.matches(':hover')&&!trigger.matches(':hover'))onLeave&&onLeave();},450);
+  };
+  trigger.addEventListener('mouseleave',e=>{if(!menu.contains(e.relatedTarget))leave(e);});
+  menu.addEventListener('mouseleave',e=>{if(!trigger.contains(e.relatedTarget))leave(e);});
+};
+(function(){
+  const bind=()=>document.querySelectorAll('.pml-dd').forEach(w=>{
+    const b=w.querySelector('.pml-dd-btn'),m=document.querySelector('.pml-dd-menu.show');
+    if(b&&m)window.__hoverIntent(b,m,()=>{});
+  });
+  let pend=false;new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;bind();});}).observe(document.body,{childList:true,subtree:true});
+})();
+</script></body>
 </html>
