@@ -1,1 +1,1 @@
-{"version":"20261229.89","display":"V1.20","optional":true,"sha256":"5a68257273be1de4cef45f4fd57848cf4cf324b2c8bdbfb1262897b836226254","note":"V1.20：回滚到V1.03内容。"}
+{"version":"20261229.90","display":"V1.21","optional":true,"sha256":"a27232c3048dbcee946f4a8153e1b33ab9293211a9dec9f638803ee798850885","note":"V1.21：基于V1.03，移除网页壁纸插件，SMTC心跳上报。"}
