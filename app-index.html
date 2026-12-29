@@ -1973,7 +1973,7 @@ html.scrolling .top,html.scrolling #playerBar,html.scrolling .searchbox input,
 html.scrolling #titlebar,html.scrolling #backBtn,html.scrolling #topLyric{
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-/* ===== build68 播放器成组居中 / 顶栏同排 / 预览重画 / 三家照 Apple 排布 ===== */
+/* ===== build69 播放器成组居中 / 顶栏同排 / 预览重画 / 三家照 Apple 排布 ===== */
 /* 右栏统一几何：歌词/队列/标注同一位置，左栏+右栏成组居中，宽屏不散架 */
 #nowPlaying{--np-group:min(1176px,calc(100vw - 68px));--np-left:520px;--np-gap:56px;
   --np-right:calc(var(--np-group) - var(--np-left) - var(--np-gap));
@@ -2164,9 +2164,9 @@ html.scrolling #titlebar,html.scrolling #backBtn,html.scrolling #topLyric{
   box-shadow:0 3px 0 rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.24)}
 .pv-cd-keys i.play{background:linear-gradient(180deg,#315c3d,#1d3524)}
 
-/* build68 布局成组+顶栏同排+预览重画 */
+/* build69 布局成组+顶栏同排+预览重画 */
 
-/* ===== build68 滚动中固定层实底色兜底（关模糊不透底） ===== */
+/* ===== build69 滚动中固定层实底色兜底（关模糊不透底） ===== */
 /* 侧栏静止 rgba(30,30,32,.66)+blur30；滚动换 .94 实底，明暗一致 */
 html.scrolling .top{background:rgba(29,29,31,.94)!important}
 /* 底播放栏静止 rgba(44,44,46,.62)+blur32；滚动换 .94 实底 */
@@ -2180,9 +2180,9 @@ html.scrolling #backBtn,html.scrolling #backHomeBtn{
 html.scrolling #titlebar .tb-btns{background:rgba(30,30,34,.92)!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-/* build68 滚动实底色 */
+/* build69 滚动实底色 */
 
-/* ===== build68 浮层不透字 + 队列动画同标注抽屉 ===== */
+/* ===== build69 浮层不透字 + 队列动画同标注抽屉 ===== */
 /* Apple 队列: 常驻 DOM, 与标注 .am-sheet 同款升起/落下 */
 .am .am-queue-panel{display:flex!important;position:absolute!important;
   left:auto!important;right:14px!important;width:min(430px,92vw)!important;
@@ -2220,7 +2220,7 @@ html.scrolling #titlebar .tb-btns{background:rgba(30,30,34,.92)!important;
 #audioDeviceToast{background:rgba(30,30,36,.97)!important}
 #updToast{background:rgba(20,20,24,.97)!important}
 #updPrompt{background:rgba(28,28,32,.97)!important}
-/* ===== build68 Apple 回到 build60 布局(全宽左右分栏), 去 build66 成组居中 ===== */
+/* ===== build69 Apple 回到 build60 布局(全宽左右分栏), 去 build66 成组居中 ===== */
 .am-layout{width:100%!important;margin:0!important;
   grid-template-columns:minmax(400px,1.02fr) minmax(330px,.98fr)!important;
   gap:34px!important;padding:72px 34px 22px!important}
@@ -2261,9 +2261,158 @@ html.scrolling #titlebar .tb-btns{background:rgba(30,30,34,.92)!important;
   margin:20px 0!important;font-weight:600}
 .npd-lyr.fit .lrc-line{margin:7px 0!important}
 
-/* build68 浮层不透字 */
+/* build69 浮层不透字 */
+
+/* ===== build69 队列/标注占歌词区 + 同款升起动画 ===== */
+.am.am .am-queue-panel,.am.am .am-sheet,.am.am.lyr-mode .am-sheet,
+.npd.npd .npd-queue-panel,.npd.npd .npd-sheet{
+  left:calc(50% + 28px)!important;right:36px!important;width:auto!important;
+  top:66px!important;bottom:24px!important;height:auto!important;max-height:none!important;
+  display:flex!important;flex-direction:column;transform:translateY(56px)!important;opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform .48s cubic-bezier(.22,.61,.36,1),opacity .36s ease,visibility 0s linear .48s!important}
+.am.am.queue-open .am-queue-panel,.am.am .am-sheet.open,.am.am.lyr-mode .am-sheet.open,
+.npd.npd.queue-open .npd-queue-panel,.npd.npd .npd-sheet.open{
+  transform:none!important;opacity:1;visibility:visible;pointer-events:auto;
+  transition:transform .48s cubic-bezier(.22,.61,.36,1),opacity .36s ease!important}
+@media(max-width:900px){
+  .am.am .am-queue-panel,.am.am .am-sheet,.npd.npd .npd-queue-panel,.npd.npd .npd-sheet{
+    left:20px!important;right:20px!important}}
+/* CD机队列抽屉同款动画 */
+.cdp-queue-panel{transition:transform .48s cubic-bezier(.22,.61,.36,1),opacity .36s ease!important}
+/* ===== build69 预览卡: 四家同几何只换皮 ===== */
+.pv-fluent,.pv-carbon{flex-direction:row!important}
+.pv-fl-bar,.pv-cb-bar{display:none!important}
+.pv-fl-body,.pv-cb-body{flex:1;display:flex;min-height:0}
+.pv-material .pv-seek{height:4px!important}
+.pv-material .pv-ctl i.play,.pv-fluent .pv-ctl i.play,.pv-carbon .pv-ctl i.play{
+  width:16px!important;height:16px!important}
+.pv-carbon .pv-lyr{gap:9%!important;padding:7% 8% 7% 2%!important}
+.pv-carbon .pv-lyr i{flex:none!important;height:6px!important;border-bottom:none!important;
+  background:rgba(244,244,244,.32)!important}
+.pv-carbon .pv-lyr i.on{height:8px!important;background:#fff!important;box-shadow:inset 3px 0 0 #0f62fe}
+.pv-seek,.pv-lines,.pv-ctl{flex:none!important}.pv-ctl i{flex:none}
+/* CDJ转盘居中偏左, 电平右侧; CD光盘左VFD右 */
+.pv-deck{justify-content:flex-start!important;gap:6%}
+.pv-jog{margin-left:12%}
+.pv-meter{margin-left:auto}
+.pv-disc{height:94%!important}
+/* ===== build69 滚动跟手: 固定层常驻实底无模糊, 不切换滤镜 ===== */
+.top{background:rgba(29,29,31,.97)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#playerBar{background:rgba(40,40,42,.97)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.searchbox input,#topLyric,#backBtn,#backHomeBtn{
+  background:rgba(40,40,42,.97)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#titlebar .tb-btns{background:rgba(30,30,34,.97)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.scrolling .top{background:rgba(29,29,31,.97)!important}
+html.scrolling #playerBar{background:rgba(40,40,42,.97)!important}
+body::before{transform:translateZ(0);backface-visibility:hidden}
+.card,.pl,.row,.idx-card{contain:layout paint}
+
+/* ===== build69 示波器播放器(实体机) ===== */
+.np-view-cards-3{grid-template-columns:repeat(3,1fr)}
+.scope{position:absolute;inset:0;display:flex;gap:18px;padding:26px;background:radial-gradient(70% 90% at 30% 40%,#2a2d2a,#131512 75%);color:#d8e6d0}
+.scope-machine{flex:1;min-width:0;background:linear-gradient(160deg,#3c403c,#232623 60%,#1a1c1a);border:1px solid #555a55;border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 30px 80px rgba(0,0,0,.6);padding:20px;display:flex;flex-direction:column;gap:16px}
+.scope-top{display:flex;justify-content:space-between;align-items:center}
+.scope-brand b{letter-spacing:.22em;font-size:15px}.scope-brand span{display:block;font-size:10px;letter-spacing:.3em;color:#8fa58c}
+.scope-btn{background:linear-gradient(180deg,#4a4f4a,#2c2f2c);color:#d8e6d0;border:1px solid #5c625c;border-radius:6px;padding:8px 14px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.5)}
+.scope-btn:active{transform:translateY(2px);box-shadow:none}
+.scope-face{flex:1;min-height:0;display:flex;gap:22px}
+.scope-crt{flex:1;min-width:0;background:#021008;border:10px solid #101210;border-radius:26px;box-shadow:inset 0 0 60px rgba(60,255,170,.14),inset 0 0 8px #000;overflow:hidden;position:relative}
+.scope-crt canvas{width:100%;height:100%;display:block}
+.scope-side{width:190px;flex:none;display:flex;flex-direction:column;gap:18px;align-items:center;padding-top:8px}
+.scope-knob{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6a706a,#2a2d2a 70%);border:2px solid #141614;box-shadow:0 6px 14px rgba(0,0,0,.55);position:relative}
+.scope-knob i{position:absolute;left:50%;top:6px;width:3px;height:16px;background:#cfe8c8;transform:translateX(-50%) rotate(35deg);transform-origin:50% 26px}
+.scope-label{font-size:10px;letter-spacing:.24em;color:#8fa58c;text-align:center}
+.scope-meta{width:100%}.scope-meta h1{font-size:19px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scope-meta p{margin:0;color:#9db89a;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scope-controls{display:flex;align-items:center;gap:14px}
+.scope-seekwrap{flex:1;display:flex;align-items:center;gap:12px}
+.scope-queue{width:340px;flex:none;background:rgba(20,24,20,.97);border:1px solid #3c463c;border-radius:14px;padding:16px;overflow:hidden;display:flex;flex-direction:column}
+.scope-queue .cdp-queue-list{overflow-y:auto;min-height:0}
+.pv-scope{background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px),linear-gradient(160deg,#d7d9d4,#a9aca6);flex-direction:column;padding:5%;gap:6%;box-sizing:border-box}
+.pv-scope-top{flex:1;min-height:0;display:flex;gap:6%}
+.pv-crt{flex:1;background:#021008;border-radius:10px;position:relative;overflow:hidden}
+.pv-crt i{position:absolute;inset:18% 12%;border:2px solid #4dffb8;border-radius:50%;box-shadow:0 0 12px #4dffb8;transform:rotate(-18deg)}
+.pv-scope-knobs{width:16%;display:flex;flex-direction:column;gap:12%;justify-content:center}
+.pv-scope-knobs i{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6a706a,#2a2d2a 70%)}
+.pv-scope-keys{flex:none;display:flex;gap:3%}
+.pv-scope-keys i{flex:1;height:14px;border-radius:3px;background:linear-gradient(180deg,#e8eae5,#b4b7b1);box-shadow:0 2px 0 #6f726c}
+
+/* 示波器复古铝壳写实 */
+.scope{background:radial-gradient(70% 90% at 30% 40%,#3a3d38,#171917 75%)}
+.scope-machine{position:relative;color:#2b2e2b;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),
+ linear-gradient(160deg,#d7d9d4,#b9bcb6 45%,#cfd1cb 70%,#a9aca6);
+ border:1px solid #7d807a;box-shadow:inset 0 1px 0 #f4f5f1,inset 0 -2px 6px rgba(0,0,0,.25),0 30px 80px rgba(0,0,0,.65)}
+.scope-brand b{color:#262926;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.scope-brand span,.scope-label{color:#4c504c}
+.scope-btn{background:linear-gradient(180deg,#e8eae5,#b4b7b1);color:#262926;border:1px solid #83867f;
+ box-shadow:0 3px 0 #6f726c,inset 0 1px 0 #fff}
+.scope-crt{border:14px solid #242622;border-radius:30px;
+ box-shadow:inset 0 0 60px rgba(60,255,170,.14),inset 0 0 10px #000,0 2px 0 rgba(255,255,255,.55),0 10px 24px rgba(0,0,0,.35)}
+.scope-knob{background:radial-gradient(circle at 35% 28%,#5a5d58,#242622 68%,#101110);
+ border:2px solid #0c0d0c;box-shadow:0 7px 16px rgba(0,0,0,.5),inset 0 1px 2px rgba(255,255,255,.35)}
+.scope-meta h1{color:#262926}.scope-meta p{color:#4c504c}
+.scope-screw{position:absolute;width:15px;height:15px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#f0f1ec,#9a9d97 60%,#6d706a);
+ box-shadow:inset 0 -1px 2px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.35)}
+.scope-screw::after{content:"";position:absolute;left:2px;right:2px;top:50%;height:2px;margin-top:-1px;
+ background:#555852;transform:rotate(38deg);border-radius:1px}
+.scope-screw.tl{left:10px;top:10px}.scope-screw.tr{right:10px;top:10px}
+.scope-screw.bl{left:10px;bottom:10px}.scope-screw.br{right:10px;bottom:10px}
+.scope-toggle{width:20px;height:42px;border-radius:10px;background:linear-gradient(180deg,#8f928c,#c9cbc5);
+ border:1px solid #767a73;box-shadow:inset 0 2px 5px rgba(0,0,0,.45);position:relative}
+.scope-toggle i{position:absolute;left:50%;top:3px;width:8px;height:20px;border-radius:4px;
+ background:linear-gradient(180deg,#f2f3ee,#9fa29b);transform:translateX(-50%) rotate(-14deg);
+ transform-origin:50% 90%;box-shadow:0 3px 6px rgba(0,0,0,.45)}
+.scope-tick{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;
+ background:repeating-conic-gradient(from -135deg,#4c504c 0 2deg,transparent 2deg 27deg);
+ -webkit-mask:radial-gradient(circle,transparent 62%,#000 63%,#000 72%,transparent 73%);
+ mask:radial-gradient(circle,transparent 62%,#000 63%,#000 72%,transparent 73%)}
+.scope-knobwrap{display:grid;place-items:center}
+.scope-knobwrap .scope-knob{grid-area:1/1}
+.scope-knobwrap .scope-tick{grid-area:1/1}
+
+.scope .aslider{background:linear-gradient(180deg,#7e817a,#c6c8c2);border:1px solid #6d706a;
+ box-shadow:inset 0 2px 4px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.6);border-radius:3px}
+.scope .as-fill{background:linear-gradient(180deg,#4c504c,#2b2e2b)}
+.scope .as-thumb{background:radial-gradient(circle at 35% 30%,#f2f3ee,#8f928c 65%,#5c5f5a);
+ border:1px solid #4c504c;box-shadow:0 3px 7px rgba(0,0,0,.5)}
+.scope-controls .scope-btn{font-family:inherit;letter-spacing:.08em;font-weight:700}
+
+.scope-cover{width:54px;height:54px;border-radius:4px;object-fit:cover;border:1px solid #6d706a;
+ box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.scope-meta{display:flex;gap:10px;align-items:center;text-align:left}
+.scope-meta h1{font-size:14px!important}
+.scope-leds{display:flex;gap:16px;align-items:center}
+.scope-led{width:11px;height:11px;border-radius:50%;background:#3a1512;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.5),0 0 0 2px #6d706a}
+.scope-led.power{background:radial-gradient(circle at 40% 35%,#ffb59d,#ff4d2e 60%,#a81f08);
+ box-shadow:0 0 12px rgba(255,77,46,.85),0 0 0 2px #6d706a}
+.scope-led.signal{background:#123324}
+.scope.playing .scope-led.signal{background:radial-gradient(circle at 40% 35%,#c8ffe2,#2bff9d 60%,#0a8a52);
+ animation:scopeLed .62s ease-in-out infinite alternate}
+@keyframes scopeLed{from{box-shadow:0 0 4px rgba(43,255,157,.35),0 0 0 2px #6d706a}
+ to{box-shadow:0 0 18px rgba(43,255,157,.95),0 0 0 2px #6d706a}}
+/* ===== build69 氛围质感(不改布局,禁动态封面/转盘转动/淡入淡出) ===== */
+.am,.npd,.cdj,.cdp{transition:background .8s ease}
+.am-cover{box-shadow:0 42px 100px rgba(0,0,0,.72),0 12px 34px color-mix(in srgb,var(--accent) 34%,transparent)!important;
+  transition:box-shadow .8s ease}
+.am.playing .am-cover{box-shadow:0 48px 110px rgba(0,0,0,.78),0 16px 44px color-mix(in srgb,var(--accent) 46%,transparent)!important}
+.npd-cover{box-shadow:0 40px 96px rgba(0,0,0,.66),0 12px 34px color-mix(in srgb,var(--npd-seed,#6750a4) 38%,transparent)!important;
+  transition:box-shadow .8s ease,transform .6s cubic-bezier(.22,.61,.36,1)}
+.npd:not(.playing) .npd-cover{transform:scale(.965)}
+.npd.playing .npd-cover{transform:scale(1)}
+.am-ctl-btn,.am-tool,.npd-ctl-btn,.npd-tool,.cdp-btn{transition:transform .16s ease,background .16s ease,opacity .16s ease}
+.am-ctl-btn:active,.am-tool:active,.npd-ctl-btn:active,.npd-tool:active,.cdp-btn:active{transform:scale(.9)}
+.lrc-line{filter:blur(1.1px);opacity:.5;transition:filter .45s ease,opacity .45s ease,color .45s ease}
+.lrc-line.on{filter:none;opacity:1}
+input[type=range]::-webkit-slider-thumb{box-shadow:0 0 12px color-mix(in srgb,var(--accent) 72%,transparent)}
+.cdj .deck{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 30px 80px rgba(0,0,0,.6)}
+.cdp-disc{box-shadow:0 24px 60px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.35)}
+
+/* build69 队列动画占位预览同几何滚动 */
 </style>
-<script>window.APP_VERSION="20261229.68";</script></head>
+<script>window.APP_VERSION="20261229.69";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -4374,7 +4523,7 @@ function bindSleepBtn(np,btn,variant){
 /* ===== 聚焦播放页：多界面框架（CDJ 碟机 / Apple Music / CD 播放器） =====
    npView 记忆在 localStorage；三界面共用 WA 引擎与同一套状态刷新，
    切换界面只重渲染 DOM，不动播放。 */
-let npView=(()=>{try{const v=localStorage.getItem('npView');return['cdj','apple','cd','material','fluent','carbon'].includes(v)?v:'apple';}catch(e){return 'apple';}})();
+let npView=(()=>{try{const v=localStorage.getItem('npView');return['cdj','apple','cd','scope','material','fluent','carbon'].includes(v)?v:'apple';}catch(e){return 'apple';}})();
 function npTrack(){return (WA.cur&&WA.cur.track)||playQueue[queueIdx]||curSong||{name:'',artist:'',cover:''};}
 function npPosDur(){
   if(!WA.cur)return{pos:0,dur:0};
@@ -4412,23 +4561,24 @@ function closeNp(np,cb){
     if(cb)cb();},300);
 }
 function setNpView(v){
-  npView=['cdj','apple','cd','material','fluent','carbon'].includes(v)?v:'cdj';
+  npView=['cdj','apple','cd','scope','material','fluent','carbon'].includes(v)?v:'cdj';
   try{safeSet('npView',npView);}catch(e){}
   const np=document.getElementById('nowPlaying');
   if(np&&!np.classList.contains('closing'))renderNp(np);
 }
-const NP_VIEW_GROUPS=[['实体机','照真机样子 · 无歌词',[['cdj','CDJ-3000 碟机'],['cd','CD 机']]],['设计系统','大厂界面规范 · 带歌词',[['apple','Apple Music'],['material','Material 3'],['fluent','Fluent 2'],['carbon','Carbon']]]];
+const NP_VIEW_GROUPS=[['实体机','照真机样子 · 无歌词',[['cdj','CDJ-3000 碟机'],['cd','CD 机'],['scope','示波器']]],['设计系统','大厂界面规范 · 带歌词',[['apple','Apple Music'],['material','Material 3'],['fluent','Fluent 2'],['carbon','Carbon']]]];
 const NP_VIEWS=NP_VIEW_GROUPS.flatMap(g=>g[2]);
 function npViewPreview(v,coverUrl){
   const img=coverUrl?`<img referrerpolicy="no-referrer" src="${cover(coverUrl,160)}" alt="">`:'';
   const lyr='<div class="pv-lyr"><i></i><i class="on"></i><i></i><i></i><i></i></div>';
   const left=`<div class="pv-left"><div class="pv-cover">${img}</div><div class="pv-lines"><i></i><i></i></div><div class="pv-seek"><i></i></div><div class="pv-ctl"><i></i><i class="play"></i><i></i></div></div>`;
+  if(v==='scope')return `<div class="np-prev pv pv-scope"><div class="pv-scope-top"><div class="pv-crt"><i></i></div><div class="pv-scope-knobs"><i></i><i></i></div></div><div class="pv-scope-keys"><i></i><i></i><i></i><i></i></div></div>`;
   if(v==='cdj')return `<div class="np-prev pv pv-cdj"><div class="pv-screen"><span class="pv-thumb">${img}</span><span class="pv-screen-lines"><i></i><i></i></span><b>124</b></div><div class="pv-hotcues"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pv-deck"><span class="pv-transport"><i></i><i class="play"></i><i></i></span><span class="pv-jog">${img}</span><span class="pv-meter"><i></i><i></i><i></i><i></i><i></i></span></div></div>`;
   if(v==='cd')return `<div class="np-prev pv pv-cd"><div class="pv-cd-top"><span class="pv-disc">${img}</span><span class="pv-vfd"><i></i><i></i><i></i></span></div><div class="pv-cd-keys"><i></i><i class="play"></i><i></i><i></i></div></div>`;
   if(v==='apple')return `<div class="np-prev pv pv-apple"><div class="pv-bg">${img}</div>${left}${lyr}</div>`;
   if(v==='material')return `<div class="np-prev pv pv-material">${left}${lyr}</div>`;
-  if(v==='fluent')return `<div class="np-prev pv pv-fluent"><div class="pv-fl-bar"><i></i><i></i><i></i></div><div class="pv-fl-body">${left}${lyr}</div></div>`;
-  return `<div class="np-prev pv pv-carbon"><div class="pv-cb-bar"><i></i><i></i></div><div class="pv-cb-body">${left}${lyr}</div></div>`;
+  if(v==='fluent')return `<div class="np-prev pv pv-fluent">${left}${lyr}</div>`;
+  return `<div class="np-prev pv pv-carbon">${left}${lyr}</div>`;
 }
 function npViewMenu(np,btn){
   const old=np.querySelector('.np-view-menu');
@@ -4468,7 +4618,8 @@ function renderNp(np){
   (np._timers||[]).forEach(t=>clearInterval(t));np._timers=[];
   np.dataset.view=npView;
   try{
-    if(npView==='apple')renderNpApple(np);else if(npView==='cd')renderNpCd(np);else if(['material','fluent','carbon'].includes(npView))renderNpDesign(np,npView);else renderNpCdj(np);
+    if(np._scopeRaf)cancelAnimationFrame(np._scopeRaf);
+    if(npView==='apple')renderNpApple(np);else if(npView==='cd')renderNpCd(np);else if(npView==='scope')renderNpScope(np);else if(['material','fluent','carbon'].includes(npView))renderNpDesign(np,npView);else renderNpCdj(np);
   }catch(e){console.error('播放界面渲染失败',e);}
   bindNpCommon(np);
 }
@@ -4498,6 +4649,70 @@ function bindNpLinks(np){
 }
 /* 两界面共用绑定：播放/上下首/收起/进度/音量/链接/状态刷新定时器。
    界面特有元素（CDJ 电平表、Apple 抽屉等）由各自 render 通过 np._onTick/np._onTrack 挂钩。 */
+
+/* ---- 界面: 示波器(实体机,无歌词) XY李萨如真实左右声道 ---- */
+function renderNpScope(np){
+  const track=npTrack();np.removeAttribute('data-scheme');
+  np.innerHTML=`<div class="scope">
+    <section class="scope-machine" aria-label="示波器播放器"><i class="scope-screw tl"></i><i class="scope-screw tr"></i><i class="scope-screw bl"></i><i class="scope-screw br"></i>
+      <div class="scope-top"><button class="scope-btn" id="npClose">⏏ 收起</button>
+        <div class="scope-brand"><b>私人音乐库</b><span>OSCILLOSCOPE · XY MODE</span></div>
+        <button class="scope-btn" id="npViewBtn">DISPLAY</button></div>
+      <div class="scope-face">
+        <div class="scope-crt"><canvas id="scopeCanvas" width="720" height="560"></canvas></div>
+        <div class="scope-side">
+          <div><div class="scope-knobwrap"><span class="scope-tick"></span><div class="scope-knob"><i></i></div></div><div class="scope-label">INTENSITY</div></div>
+          <div><div class="scope-knobwrap"><span class="scope-tick"></span><div class="scope-knob"><i></i></div></div><div class="scope-label">FOCUS</div></div><div><div class="scope-toggle"><i></i></div><div class="scope-label">POWER</div></div><div><div class="scope-toggle"><i></i></div><div class="scope-label">XY / YT</div></div>
+          <div class="scope-leds"><span class="scope-led power"></span><span class="scope-label">POWER</span><span class="scope-led signal"></span><span class="scope-label">SIGNAL</span></div><div class="scope-meta"><img class="scope-cover" id="scopeCover" referrerpolicy="no-referrer" src="${track.cover?cover(track.cover,160):''}" alt=""><div><h1 id="scopeTitle">${esc(track.name||'')}</h1>
+            <p class="np-artist"><span id="npArtist"></span><span id="npAlbumWrap"></span></p></div></div>
+        </div>
+      </div>
+      <div class="scope-controls">
+        <button class="scope-btn" id="npPrev">◀◀</button>
+        <button class="scope-btn" id="npPlay">▶ / ❚❚</button>
+        <button class="scope-btn" id="npNext">▶▶</button>
+        <div class="scope-seekwrap"><span id="npCur">0:00</span>
+          <div class="aslider" id="npSeek" style="flex:1"><div class="as-buffered"></div><div class="as-fill"></div><div class="as-thumb"></div></div>
+          <span id="npDur">0:00</span></div>
+        <span class="scope-label">VOL</span>
+        <div class="aslider" id="npVol" style="width:110px"><div class="as-fill"></div><div class="as-thumb"></div></div>
+      </div>
+    </section>
+    <aside class="scope-queue" aria-label="播放列表">
+      <div class="cdp-queue-head"><div><b>播放列表</b></div><span>${playQueue.length} 首</span></div>
+      <div class="cdp-queue-list" id="npQueue">${queueListHTML()}</div>
+    </aside></div>`;
+  bindNpViewBtn(np);
+  np._onTrack=t=>{const el=np.querySelector('#scopeTitle');if(el)el.textContent=t.name||'';const im=np.querySelector('#scopeCover');if(im)im.src=t.cover?cover(t.cover,160):'';};
+  np._onTick=()=>{const r=np.querySelector('.scope');if(r)r.classList.toggle('playing',!!(typeof WA!=='undefined'&&WA.playing));};
+  const cv=np.querySelector('#scopeCanvas'),cx=cv.getContext('2d');
+  cx.fillStyle='#021008';cx.fillRect(0,0,cv.width,cv.height);
+  /* 模拟演示波形: 不接真实音频分析, 播放状态驱动幅度/相位 */
+  let phase=0;
+  const draw=()=>{
+    if(!document.contains(cv))return;
+    const W=cv.width,H=cv.height;
+    const playing=(typeof WA!=='undefined'&&WA.playing);
+    phase+=playing?0.045:0.004;
+    const amp=playing?1:0.14;
+    cx.fillStyle='rgba(2,16,8,.20)';cx.fillRect(0,0,W,H);
+    cx.strokeStyle='rgba(90,255,180,.13)';cx.lineWidth=1;cx.beginPath();
+    for(let i=1;i<10;i++){cx.moveTo(W*i/10,0);cx.lineTo(W*i/10,H);cx.moveTo(0,H*i/10);cx.lineTo(W,H*i/10);}
+    cx.stroke();
+    cx.strokeStyle='#4dffb8';cx.lineWidth=2.2;cx.shadowColor='#2bff9d';cx.shadowBlur=13;
+    cx.beginPath();
+    for(let i=0;i<=720;i++){
+      const t=i/720*Math.PI*2;
+      const x=W/2+Math.sin(2*t+phase)*W*.36*amp;
+      const y=H/2+Math.sin(3*t)*H*.36*amp;
+      if(i===0)cx.moveTo(x,y);else cx.lineTo(x,y);
+    }
+    cx.stroke();cx.shadowBlur=0;
+    np._scopeRaf=requestAnimationFrame(draw);
+  };
+  draw();
+}
+
 function bindNpCommon(np){
   bindQueueRows(np);
   bindNpLinks(np);
@@ -5216,11 +5431,15 @@ setTimeout(async()=>{
 },2500);
 
 /* build65 滚动中关固定层毛玻璃，停稳恢复 */
-let _scrollIdle=0,_isScrolling=false;
+let _scrollIdle=0,_isScrolling=false,_scrollLast=0;
 document.addEventListener('scroll',()=>{
-  if(!_isScrolling){_isScrolling=true;document.documentElement.classList.add('scrolling');}
-  clearTimeout(_scrollIdle);
-  _scrollIdle=setTimeout(()=>{_isScrolling=false;document.documentElement.classList.remove('scrolling');},140);
+  _scrollLast=performance.now();
+  if(_isScrolling)return;
+  _isScrolling=true;document.documentElement.classList.add('scrolling');
+  const check=()=>{if(performance.now()-_scrollLast>=140){
+      _isScrolling=false;document.documentElement.classList.remove('scrolling');}
+    else _scrollIdle=setTimeout(check,140);};
+  _scrollIdle=setTimeout(check,140);
 },{passive:true,capture:true});
 document.addEventListener('keydown',e=>{
   if(e.code!=='Space')return;
