@@ -1638,8 +1638,237 @@ html.np-open .card,html.np-open .row,html.np-open .pl{
 .showcase::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:radial-gradient(115% 100% at 50% 42%,transparent 58%,rgba(0,0,0,.34) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.016) 0 1px,transparent 1px 3px);box-shadow:inset 0 18px 34px rgba(0,0,0,.28),inset 0 -22px 38px rgba(0,0,0,.34)}
 .showcase.sc-bg-acrylic::after{background:radial-gradient(115% 100% at 50% 42%,transparent 62%,rgba(20,50,80,.20) 100%),linear-gradient(180deg,rgba(255,255,255,.16),transparent 12%,transparent 88%,rgba(255,255,255,.10));box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -14px 28px rgba(120,190,255,.16)}
 .showcase.sc-bg-plain::after{background:none;box-shadow:none}
+/* ===== 播放界面四/五/六：Material 3 / Fluent 2 / Carbon ===== */
+#nowPlaying[data-view=material],#nowPlaying[data-view=fluent],#nowPlaying[data-view=carbon]{padding:0!important}
+body.electron #nowPlaying[data-view=material],body.electron #nowPlaying[data-view=fluent],body.electron #nowPlaying[data-view=carbon]{padding-top:0!important}
+.npd{--npd-seed:#6750a4;position:absolute;inset:0;display:flex;flex-direction:column;overflow:clip;box-sizing:border-box;padding:56px 30px 24px}
+body.electron .npd{padding-top:88px}
+.npd-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none}
+.npd-toptitle{display:flex;align-items:baseline;gap:10px;min-width:0}
+.npd-toptitle b{font-size:20px;white-space:nowrap}
+.npd-toptitle span{font-size:12px;opacity:.55;letter-spacing:.06em;white-space:nowrap}
+.npd-topbtn{display:flex;align-items:center;gap:6px;border:none;cursor:pointer;font-size:13px;font-weight:600;padding:9px 16px;transition:transform .13s ease,background .15s ease,filter .15s ease}
+.npd-topbtn svg{width:17px;height:17px}
+.npd-topbtn:active{transform:scale(.94)}
+.npd-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(420px,1.05fr) minmax(320px,.95fr);gap:28px;margin-top:18px}
+.npd-main{min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:clip}
+.npd-hero{display:flex;gap:26px;align-items:center;min-width:0}
+.npd-coverwrap{flex:none;width:min(30vh,280px);aspect-ratio:1;cursor:pointer;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.npd.playing .npd-coverwrap{transform:scale(1.02)}
+.npd-cover{width:100%;height:100%;object-fit:cover;display:block;background:rgba(127,127,127,.15)}
+.npd-meta{min-width:0;flex:1}
+.npd-meta h1{margin:0;font-size:clamp(22px,2.4vw,32px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npd-artist{margin:8px 0 0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npd-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.npd-chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;padding:7px 13px;white-space:nowrap}
+.npd-chip i{font-style:normal;font-size:11px;opacity:.6;letter-spacing:.05em}
+.npd-seekwrap{margin-top:30px}
+.npd-seek{width:100%;min-width:0}
+.npd-times{display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums;margin-top:2px;opacity:.65}
+.npd-times #npRemain.warn{color:#ff453a;font-weight:700;opacity:1}
+.npd-ctl{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:18px}
+.npd-ctl-btn{border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:8px;transition:transform .13s ease,filter .15s ease,background .15s ease}
+.npd-ctl-btn svg{width:38px;height:38px}
+.npd-ctl-btn:active{transform:scale(.9)}
+.npd-play svg{width:44px;height:44px}
+.npd-volrow{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:12px}
+.npd-vol{flex:1;min-width:0}
+.npd-vol-ic{display:flex;opacity:.6}.npd-vol-ic svg{width:18px;height:18px}
+.npd-tools{display:flex;gap:10px;margin-top:20px}
+.npd-tool{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;border:none;cursor:pointer;padding:11px 6px 9px;font-size:12px;font-weight:600;transition:transform .13s ease,background .15s ease,color .15s ease}
+.npd-tool svg{width:23px;height:23px}
+.npd-tool:active{transform:scale(.95)}
+.npd-queue-panel{min-height:0;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .25s ease,border-color .25s ease}
+.npd-queue-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px 12px}
+.npd-queue-head b{font-size:19px;display:block}
+.npd-queue-head span{display:block;margin-top:3px;font-size:13px;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
+.npd-queue-count{flex:none}
+.npd-queue-list{flex:1;min-height:0;overflow-y:auto;padding:6px 12px 16px}
+.npd-sheet{position:absolute;left:50%;bottom:18px;z-index:8;width:min(560px,94vw);max-height:min(70dvh,560px);overflow-y:auto;padding:10px 24px 24px;box-sizing:border-box;transform:translate(-50%,calc(100% + 40px));transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.npd-sheet.open{transform:translate(-50%,0)}
+.npd-sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px}
+.npd-sheet-head b{font-size:17px}
+.npd-sheet-x{border:none;cursor:pointer;padding:7px 14px;font-size:12px;font-weight:600}
+.npd-ann-row{padding:10px 0}
+.npd-ann-row span{font-size:12px;opacity:.55;letter-spacing:.05em}
+.npd-ann-row p{margin:3px 0 0;font-size:16px;font-weight:600;line-height:1.5}
+.npd-ann-empty{opacity:.55;padding:16px 0}
+@media(max-width:900px){
+ .npd{padding:52px 18px 18px}body.electron .npd{padding-top:84px}
+ .npd-body{grid-template-columns:1fr;overflow-y:auto;gap:20px}
+ .npd-main{justify-content:flex-start}
+ .npd-coverwrap{width:min(30vh,240px)}
+ .npd-queue-panel{min-height:320px;max-height:50vh}
+}
+@media(max-height:760px) and (min-width:901px){
+ .npd-coverwrap{width:min(28vh,260px)}
+ .npd-seekwrap{margin-top:20px}.npd-ctl{margin-top:10px}.npd-volrow{margin-top:10px}.npd-tools{margin-top:12px}
+}
+
+/* ---- Material 3：同色系层次、大圆角、悬浮操作按钮 ---- */
+#nowPlaying[data-view=material]{background:#141218}
+.npd-material{font-family:Roboto,"PingFang SC","Microsoft YaHei",sans-serif;color:#e6e0e9;background:radial-gradient(900px 560px at 18% -10%,color-mix(in srgb,var(--npd-seed) 34%,#141218),#141218 68%)}
+.npd-material .npd-topbtn{border-radius:999px;background:color-mix(in srgb,var(--npd-seed) 30%,#2b2930);color:#eaddff}
+.npd-material .npd-topbtn:hover{filter:brightness(1.25)}
+.npd-material .npd-main{background:color-mix(in srgb,var(--npd-seed) 16%,#211f26);border-radius:28px;padding:30px 32px}
+.npd-material .npd-cover{border-radius:28px;box-shadow:0 24px 54px rgba(0,0,0,.5)}
+.npd-material .npd-artist,.npd-material .npd-artist a{color:#cac4d0}
+.npd-material .npd-chip{border-radius:999px;background:color-mix(in srgb,var(--npd-seed) 38%,#2b2930);color:#eaddff}
+.npd-material .npd-seek::before{background:#49454f;height:16px;margin-top:-8px;border-radius:8px}
+.npd-material .npd-seek .as-fill{background:#d0bcff;height:16px;margin-top:-8px;border-radius:8px}
+.npd-material .npd-seek .as-thumb{width:6px;height:28px;border-radius:3px;background:#eaddff;opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,var(--npd-seed) 22%,#211f26)}
+.npd-material .npd-ctl-btn{color:#e6e0e9;border-radius:999px}
+.npd-material .npd-ctl-btn:hover{background:rgba(208,188,255,.12)}
+.npd-material .npd-play{width:84px;height:84px;border-radius:28px;background:#4f378b;color:#eaddff;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.npd-material .npd-play:hover{background:#5d439e}
+.npd-material .npd-vol::before{background:#49454f;height:8px;margin-top:-4px;border-radius:4px}
+.npd-material .npd-vol .as-fill{background:#d0bcff;height:8px;margin-top:-4px;border-radius:4px}
+.npd-material .npd-tool{border-radius:20px;background:#2b2930;color:#cac4d0}
+.npd-material .npd-tool:hover{background:#36343b;color:#e6e0e9}
+.npd-material .npd-tool.on{background:#4f378b;color:#eaddff}
+.npd-material .npd-queue-panel{background:#211f26;border-radius:28px}
+.npd-material .npd-queue-panel.flash{box-shadow:0 0 0 2px #d0bcff}
+.npd-material .q-row{color:#e6e0e9;border-radius:16px}
+.npd-material .q-row.on{background:color-mix(in srgb,var(--npd-seed) 34%,#2b2930)}
+.npd-material .npd-sheet{background:#2b2930;color:#e6e0e9;border-radius:28px;box-shadow:0 -24px 60px rgba(0,0,0,.55)}
+.npd-material .npd-sheet-x{border-radius:999px;background:#49454f;color:#e6e0e9}
+.npd-material .npd-ann-row{border-bottom:1px solid rgba(230,224,233,.1)}
+.sleep-pop-material{border-radius:28px;background:#2b2930;border-color:rgba(208,188,255,.3)}
+
+/* ---- Fluent 2：紧凑工具栏、轻阴影、协作控件 ---- */
+#nowPlaying[data-view=fluent]{background:#eef3f9}
+.npd-fluent{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#242424;background:linear-gradient(160deg,#f7fafd 0%,#e9f1f9 55%,#dce9f6 100%)}
+.npd-fluent .npd-topbar{background:rgba(255,255,255,.72);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid rgba(0,0,0,.06);border-radius:8px;padding:8px 10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.npd-fluent .npd-topbtn{border-radius:4px;background:transparent;color:#242424}
+.npd-fluent .npd-topbtn:hover{background:rgba(0,0,0,.05)}
+.npd-fluent .npd-viewbtn{background:#0f6cbd;color:#fff}
+.npd-fluent .npd-viewbtn:hover{background:#115ea3}
+.npd-fluent .npd-pivot{display:flex;gap:26px;padding:14px 6px 0;font-size:15px;color:#605e5c;flex:none}
+.npd-fluent .npd-pivot span{padding-bottom:7px}
+.npd-fluent .npd-pivot .on{color:#242424;font-weight:600;box-shadow:inset 0 -3px 0 #0f6cbd}
+.npd-fluent .npd-body{margin-top:14px}
+.npd-fluent .npd-main{background:rgba(255,255,255,.86);border:1px solid rgba(0,0,0,.06);border-radius:8px;box-shadow:0 6.4px 14.4px rgba(0,0,0,.13),0 1.2px 3.6px rgba(0,0,0,.11);padding:28px 30px}
+.npd-fluent .npd-cover{border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.npd-fluent .npd-artist,.npd-fluent .npd-artist a{color:#605e5c}
+.npd-fluent .npd-chip{border-radius:4px;background:#eff6fc;color:#0f6cbd;border:1px solid #c7e0f4}
+.npd-fluent .npd-seek::before{background:#d2d0ce;height:4px}
+.npd-fluent .npd-seek .as-fill{background:#0f6cbd}
+.npd-fluent .npd-seek .as-thumb{background:#fff;border:2px solid #0f6cbd;opacity:1;width:16px;height:16px}
+.npd-fluent .npd-ctl-btn{color:#242424;border-radius:4px}
+.npd-fluent .npd-ctl-btn:hover{background:rgba(0,0,0,.05)}
+.npd-fluent .npd-play{width:72px;height:56px;border-radius:4px;background:#0f6cbd;color:#fff;box-shadow:0 3.2px 7.2px rgba(0,0,0,.16)}
+.npd-fluent .npd-play:hover{background:#115ea3}
+.npd-fluent .npd-vol::before{background:#d2d0ce}
+.npd-fluent .npd-vol .as-fill{background:#0f6cbd}
+.npd-fluent .npd-tool{border-radius:4px;background:#fff;color:#424242;border:1px solid #d2d0ce}
+.npd-fluent .npd-tool:hover{background:#f5f5f5}
+.npd-fluent .npd-tool.on{background:#eff6fc;color:#0f6cbd;border-color:#0f6cbd}
+.npd-fluent .npd-queue-panel{background:rgba(255,255,255,.86);border:1px solid rgba(0,0,0,.06);border-radius:8px;box-shadow:0 6.4px 14.4px rgba(0,0,0,.13)}
+.npd-fluent .npd-queue-panel.flash{box-shadow:0 0 0 2px #0f6cbd}
+.npd-fluent .npd-queue-head{border-bottom:1px solid #edebe9}
+.npd-fluent .q-row{color:#242424;border-radius:4px}
+.npd-fluent .q-row:hover{background:#f5f5f5}
+.npd-fluent .q-row.on{background:#eff6fc;box-shadow:inset 3px 0 0 #0f6cbd}
+.npd-fluent .npd-sheet{background:#fff;color:#242424;border-radius:8px;box-shadow:0 -12px 40px rgba(0,0,0,.22)}
+.npd-fluent .npd-sheet-x{border-radius:4px;background:#f5f5f5;color:#242424}
+.npd-fluent .npd-ann-row{border-bottom:1px solid #edebe9}
+.sleep-pop-fluent{border-radius:8px;background:#fff;color:#242424;border-color:rgba(0,0,0,.1)}
+.sleep-pop-fluent .sleep-pop-state{color:#605e5c}
+
+/* ---- Carbon：直角网格、紧凑表格、批量操作 ---- */
+#nowPlaying[data-view=carbon]{background:#161616}
+.npd-carbon{font-family:"IBM Plex Sans","PingFang SC","Microsoft YaHei",sans-serif;color:#f4f4f4;background:#161616;padding-left:0;padding-right:0;padding-bottom:0}
+.npd-carbon .npd-topbar{background:#000;border-bottom:1px solid #393939;padding:10px 20px}
+.npd-carbon .npd-toptitle b{font-size:16px;letter-spacing:.06em}
+.npd-carbon .npd-topbtn{border-radius:0;background:#262626;color:#f4f4f4;font-weight:400}
+.npd-carbon .npd-topbtn:hover{background:#353535}
+.npd-carbon .npd-viewbtn{background:#0f62fe;color:#fff}
+.npd-carbon .npd-viewbtn:hover{background:#0353e9}
+.npd-carbon .npd-batchbar{display:flex;justify-content:space-between;align-items:center;background:#0f62fe;color:#fff;font-size:14px;padding:13px 20px;flex:none}
+.npd-carbon .npd-body{margin-top:0;gap:1px;background:#393939}
+.npd-carbon .npd-main{background:#161616;padding:28px 32px}
+.npd-carbon .npd-cover{border-radius:0}
+.npd-carbon .npd-meta h1{font-weight:300}
+.npd-carbon .npd-artist,.npd-carbon .npd-artist a{color:#c6c6c6}
+.npd-carbon .npd-chip{border-radius:0;background:#262626;color:#f4f4f4;border-left:3px solid #0f62fe}
+.npd-carbon .npd-seek::before{background:#393939;height:2px;margin-top:-1px;border-radius:0}
+.npd-carbon .npd-seek .as-fill{background:#0f62fe;height:2px;margin-top:-1px;border-radius:0}
+.npd-carbon .npd-seek .as-thumb{width:14px;height:14px;border-radius:50%;background:#0f62fe;opacity:1}
+.npd-carbon .npd-times{font-family:ui-monospace,Menlo,Consolas,monospace}
+.npd-carbon .npd-ctl{justify-content:flex-start;gap:1px}
+.npd-carbon .npd-ctl-btn{background:#393939;color:#f4f4f4;border-radius:0;width:72px;height:56px}
+.npd-carbon .npd-ctl-btn:hover{background:#4c4c4c}
+.npd-carbon .npd-play{width:120px;background:#0f62fe;color:#fff}
+.npd-carbon .npd-play:hover{background:#0353e9}
+.npd-carbon .npd-vol::before{background:#393939;border-radius:0}
+.npd-carbon .npd-vol .as-fill{background:#0f62fe;border-radius:0}
+.npd-carbon .npd-tools{gap:1px}
+.npd-carbon .npd-tool{border-radius:0;background:#262626;color:#c6c6c6;font-weight:400;align-items:flex-start;padding:12px 14px}
+.npd-carbon .npd-tool:hover{background:#353535;color:#f4f4f4}
+.npd-carbon .npd-tool.on{background:#0f62fe;color:#fff}
+.npd-carbon .npd-queue-panel{background:#161616;border-radius:0}
+.npd-carbon .npd-queue-panel.flash{box-shadow:inset 0 0 0 2px #0f62fe}
+.npd-carbon .npd-queue-head{border-bottom:1px solid #393939}
+.npd-carbon .npd-queue-list{padding:0}
+.npd-carbon .q-row{color:#f4f4f4;border-radius:0;border-bottom:1px solid #262626;padding-left:16px;padding-right:16px}
+.npd-carbon .q-row:hover{background:#262626}
+.npd-carbon .q-row.on{background:#262626;box-shadow:inset 3px 0 0 #0f62fe}
+.npd-carbon .npd-sheet{background:#262626;color:#f4f4f4;border-radius:0;box-shadow:0 -16px 44px rgba(0,0,0,.6)}
+.npd-carbon .npd-sheet-x{border-radius:0;background:#393939;color:#f4f4f4}
+.npd-carbon .npd-ann-row{border-bottom:1px solid #393939}
+.sleep-pop-carbon{border-radius:0;background:#262626;border-color:#393939}
+
+/* 预览卡：Material / Fluent / Carbon */
+.np-prev-material{background:linear-gradient(150deg,#4f378b,#211f26 70%)}
+.np-prev-m3-cover{position:absolute;left:12px;top:12px;width:52px;height:52px;border-radius:16px;overflow:hidden;box-shadow:0 12px 26px rgba(0,0,0,.5)}
+.np-prev-m3-lines{position:absolute;left:13px;bottom:12px;width:64px;display:flex;flex-direction:column;gap:5px}
+.np-prev-m3-lines i{display:block;height:6px;border-radius:99px;background:rgba(234,221,255,.9)}
+.np-prev-m3-lines i:nth-child(2){width:70%;background:rgba(234,221,255,.45)}
+.np-prev-m3-fab{position:absolute;right:14px;bottom:14px;width:38px;height:38px;border-radius:13px;background:#d0bcff;box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.np-prev-m3-chips{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.np-prev-m3-chips i{display:block;width:44px;height:15px;border-radius:99px;background:rgba(208,188,255,.4)}
+.np-prev-fluent{background:linear-gradient(160deg,#f7fafd,#dce9f6)}
+.np-prev-fl-bar{position:absolute;left:9px;right:9px;top:8px;height:18px;border-radius:4px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12);display:flex;align-items:center;gap:5px;padding:0 6px;box-sizing:border-box}
+.np-prev-fl-bar i{display:block;height:8px;border-radius:2px;background:#c7e0f4}
+.np-prev-fl-bar i:nth-child(1){width:26px;background:#0f6cbd}.np-prev-fl-bar i:nth-child(2){width:34px}.np-prev-fl-bar i:nth-child(3){width:22px}
+.np-prev-fl-cover{position:absolute;left:11px;top:36px;width:50px;height:50px;border-radius:6px;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.2)}
+.np-prev-fl-lines{position:absolute;left:70px;top:42px;width:66px;display:flex;flex-direction:column;gap:6px}
+.np-prev-fl-lines i{display:block;height:7px;border-radius:2px;background:#a19f9d}
+.np-prev-fl-lines i:nth-child(1){background:#605e5c}.np-prev-fl-lines i:nth-child(2){width:72%}
+.np-prev-fl-play{position:absolute;left:70px;bottom:12px;width:52px;height:20px;border-radius:4px;background:#0f6cbd}
+.np-prev-carbon{background:#161616}
+.np-prev-cb-bar{position:absolute;left:0;right:0;top:0;height:20px;background:#0f62fe}
+.np-prev-cb-cover{position:absolute;left:11px;top:32px;width:48px;height:48px;overflow:hidden}
+.np-prev-cb-rows{position:absolute;left:68px;right:10px;top:32px;display:flex;flex-direction:column}
+.np-prev-cb-rows i{display:block;height:15px;border-bottom:1px solid #393939;background:linear-gradient(90deg,rgba(244,244,244,.75) 0 55%,transparent 55%) center/100% 6px no-repeat}
+.np-prev-cb-rows i:first-child{box-shadow:inset 3px 0 0 #0f62fe;background-color:#262626}
+
+/* build62 音量槽热区：布局不变，点击高 40px */
+#npVol,#pbVol{cursor:pointer}
+#npVol::after,#pbVol::after{content:"";position:absolute;left:0;right:0;top:-9px;bottom:-9px}
+#pbVol{width:108px;min-width:108px}
+#npVol::before,#pbVol::before{height:5px;margin-top:-2.5px;border-radius:2.5px}
+#npVol .as-fill,#pbVol .as-fill{height:5px;margin-top:-2.5px;border-radius:2.5px}
+#npVol:hover::before,#npVol.dragging::before,#pbVol:hover::before,#pbVol.dragging::before{height:8px;margin-top:-4px}
+#npVol:hover .as-fill,#npVol.dragging .as-fill,#pbVol:hover .as-fill,#pbVol.dragging .as-fill{height:8px;margin-top:-4px}
+#npVol .as-thumb,#pbVol .as-thumb{width:15px;height:15px;opacity:1;transform:translate(-50%,-50%)}
+#npVol:hover .as-thumb,#npVol.dragging .as-thumb,#pbVol:hover .as-thumb,#pbVol.dragging .as-thumb{transform:translate(-50%,-50%) scale(1.15)}
+/* 三家设计语言的音量槽规格保持原样，只借热区 */
+.npd-material #npVol::before,.npd-material #npVol .as-fill{height:8px;margin-top:-4px;border-radius:4px}
+.npd-material #npVol .as-thumb{background:#eaddff}
+.npd-fluent #npVol .as-thumb{background:#fff;border:2px solid #0f6cbd;box-sizing:border-box}
+.npd-carbon #npVol::before,.npd-carbon #npVol .as-fill{height:4px;margin-top:-2px;border-radius:0}
+.npd-carbon #npVol .as-thumb{background:#0f62fe}
+
+#updPrompt{position:fixed;top:64px;right:18px;z-index:1300;width:min(340px,calc(100vw - 36px));padding:16px 18px;border-radius:18px;background:rgba(28,28,32,.92);backdrop-filter:blur(18px);color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.42);font-size:13.5px;line-height:1.55}
+#updPrompt b{font-size:15px}
+#updPrompt p{margin:6px 0 12px;color:rgba(255,255,255,.78)}
+#updPrompt .row{display:flex;gap:8px;justify-content:flex-end}
+#updPrompt button{border:0;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+#updPrompt button.go{background:#fa2d48;font-weight:700}
+/* build64 标注算法同步+更新不强制 */
 </style>
-<script>window.APP_VERSION="2026-12-29-61648.63";</script></head>
+<script>window.APP_VERSION="20261229.64";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -1658,21 +1887,21 @@ html.np-open .card,html.np-open .row,html.np-open .pl{
 <main id="app"><p class="muted">加载中…</p></main>
 <footer>© 2026 私人音乐库 · 个人收藏整理</footer>
 <script>
-const EMBEDDED={"meta": {"albums": 6166, "albumTracks": 73537, "playlists": 156, "playlistTracks": 72030, "annotated": 61648, "bpm": 12379, "key": 5388, "physical": 137, "vinyl": 5, "updated": "2026-12-28"}, "physical": [{"artist": "Chinese Football", "album": "Continue?", "format": "CD", "year": "2019", "label": "Wild Records (14)", "type": "CD", "pic": "bkF_UbO6Y_Gq7NSVVaUjRw==/109951163894596359.jpg", "albumId": 75727755}, {"artist": "Childish Gambino", "album": "Awaken, My Love!", "format": "CD, Album", "year": "2016", "label": "Glassnote (2)", "type": "CD", "pic": "AiLOdJoMQtBghx6iuPHFBA==/18502581673446504.jpg", "albumId": 34985334}, {"artist": "IMMOOR", "album": "She Moves + Concrete Boots EP", "format": "CD, EP, Stereo, Digipak", "year": "2010", "label": "Thistime Records", "type": "CD", "pic": "k8ABObwwHvBAPDWl8FWzAQ==/109951164998136227.jpg", "albumId": 150632}, {"artist": "Hikaru Utada", "album": "One Last Kiss", "format": "CD, EP, Limited Edition, Stereo, Cardboard Sleeve", "year": "2021", "label": "Epic", "type": "CD", "pic": "l3G4LigZnOxFE9lB4bz_LQ==/109951165791860501.jpg", "albumId": 123718729}, {"artist": "Luke Slater", "album": "Freek Funk", "format": "CD, Album, Partially Mixed", "year": "1997", "label": "NovaMute", "type": "CD", "pic": "QkInYKE633bhBVsn4wVazg==/109951163409461858.jpg", "albumId": 2045834}, {"artist": "Daft Punk", "album": "Random Access Memories", "format": "CD, Album, Reissue / All Media, 10th Anniversary Expanded Edition", "year": "2023", "label": "Legacy, Columbia", "type": "CD", "pic": "GHFv5eordjbjzdXTh8i_8g==/109951167934241950.jpg", "albumId": 2462086}, {"artist": "Pink Floyd", "album": "The Dark Side Of The Moon", "format": "CD, Album, Remastered, Reissue, Cardboard Sleeve", "year": "2016", "label": "Pink Floyd Records, Sony Music", "type": "CD", "pic": "VedZWmCq-USwDJknsWVlbw==/109951172026965929.jpg", "albumId": 428503}, {"artist": "Underworld", "album": "Beaucoup Fish", "format": "CD, Album", "year": "1999", "label": "V2, JBO", "type": "CD", "pic": "_n0MS0dO9sA40ecCK4ztxA==/18847828323365043.jpg", "albumId": 36039377}, {"artist": "坂本真綾", "album": "かぜよみ", "format": "CD, Album + DVD, DVD-Video, NTSC / All Media, Limited Edition", "year": "2009", "label": "Flying Dog", "type": "CD", "pic": "7eUrFZNxGvgy1_f-KyPzKQ==/109951170423343906.jpg", "albumId": 61579}, {"artist": "Portishead", "album": "Dummy", "format": "CD, Album, Reissue, Arvato", "year": "年份未显示", "label": "Go! Beat", "type": "CD", "pic": "fLvQdknyGNyS1pwf5TNIVw==/109951165889518182.jpg", "albumId": 1681844}, {"artist": "Frankie Knuckles", "album": "Beyond The Mix", "format": "CD, Album", "year": "1991", "label": "Virgin", "type": "CD", "pic": "HxkjIfNfNHim5sFFoFy1Kw==/109951163909438830.jpg", "albumId": 75685444}, {"artist": "Cosmo@暴走P feat. 初音ミク", "album": "初音ミクの消失", "format": "CD, Album, Stereo", "year": "2010", "label": "Exit Tunes", "type": "CD", "pic": "8mbaHwL0VgPaY08wjA0c_w==/109951166289170285.jpg", "albumId": 2081400}, {"artist": "遠藤ナオキ", "album": "TVアニメ『ラブライブ! 虹ヶ咲学園スクールアイドル同好会』オリジナルサウンドトラック Sound of TOKIMEKI", "format": "2 x CD, Album, Stereo", "year": "2021", "label": "Lantis", "type": "CD", "pic": "mZG_-9qxmTFZM1ufeDKEhw==/109951170271321131.jpg", "albumId": 125599812}, {"artist": "遠藤ナオキ", "album": "TVアニメ『ラブライブ! 虹ヶ咲学園スクールアイドル同好会』2期 オリジナルサウンドトラック Bound for TOKIMEKI", "format": "2 x CD, Album, Stereo", "year": "2022", "label": "Lantis", "type": "CD", "pic": "twUUqA9zb2s1b2YQ4sMfCA==/109951170271334396.jpg", "albumId": 148059176}, {"artist": "MyGO!!!!!", "album": "迷跡波 = Meisekiha", "format": "CD, Album, Stereo", "year": "2023", "label": "Bushiroad Music", "type": "CD", "pic": "_0rz5AVl1HMq0_FBnRHSbA==/109951170225711695.jpg", "albumId": 178518010}, {"artist": "Polygon Window", "album": "Surfing On Sine Waves", "format": "CD, Album, Reissue", "year": "2000", "label": "Warp Records", "type": "CD", "pic": "eMTbxst9TCwpw_hyTQuI7g==/109951163370875386.jpg", "albumId": 1668444}, {"artist": "BT", "album": "A Song Across Wires", "format": "CD, Album", "year": "2013", "label": "Armada (4)", "type": "CD", "pic": "XBALYlo6N-S2XAY2tdEjOQ==/109951163125837213.jpg", "albumId": 2643129}, {"artist": "Propellerheads", "album": "Decksandrumsandrockandroll", "format": "CD, Album, DADC Pressing", "year": "1998", "label": "DreamWorks Records", "type": "CD", "pic": "rra6f-cobPTv0wNTjSKqkQ==/109951163409461425.jpg", "albumId": 1658856}, {"artist": "Alesso", "album": "Forever", "format": "CD, Album", "year": "2015", "label": "Def Jam Recordings, Virgin EMI Records, Refune Records", "type": "CD", "pic": "FzNIEdeyQPL45X7ZzB9pdQ==/109951169971698281.jpg", "albumId": 3117214}, {"artist": "Roni Size / Reprazent", "album": "In The Mode", "format": "CD, Album", "year": "2000", "label": "Talkin' Loud", "type": "CD", "pic": "i8TsA3L6EQV5dSPiUp9lrA==/109951168306495066.jpg", "albumId": 159968490}, {"artist": "Justice (3)", "album": "Audio, Video, Disco.", "format": "CD, Album", "year": "2011", "label": "Ed Banger Records, Because Music, Elektra", "type": "CD", "pic": "OvzT6PPb2k0iy9bhOuGrYQ==/6644348767527689.jpg", "albumId": 1711871}, {"artist": "Underworld", "album": "A Hundred Days Off", "format": "CD, Album", "year": "2002", "label": "JBO, V2", "type": "CD", "pic": "laXqR8iQVTN1Vv5y2AXlFQ==/109951165557691451.jpg", "albumId": 444884}, {"artist": "Dave Angel", "album": "Tales Of The Unexpected", "format": "CD, Album", "year": "年份未显示", "label": "Blunted, Island Records", "type": "CD", "pic": "MWrlY_G4WlS3QNOVl5WtNw==/17705435742547260.jpg", "albumId": 35412617}, {"artist": "Daniel Avery", "album": "Ultra Truth", "format": "CD, Album", "year": "2022", "label": "Mute", "type": "CD", "pic": "PC2E5aHg0Ingujc4QlfpRw==/109951168020609258.jpg", "albumId": 154180426}, {"artist": "Disclosure (3)", "album": "Caracal", "format": "CD, Album", "year": "2015", "label": "PMR Records (2), Island Records", "type": "CD", "pic": "FO7VjHr_a9FMKlqgG7SAqw==/17927537091145855.jpg", "albumId": 35416465}, {"artist": "Metro Boomin", "album": "Spider-Man: Across The Spider-Verse (Soundtrack From And Inspired By The Motion Picture)", "format": "CD, Album", "year": "2023", "label": "Boominati Worldwide, Republic Records", "type": "CD", "pic": "jLO_Jyyj5rfmfxA8V8hW5A==/109951168811499720.jpg", "albumId": 0}, {"artist": "Armin van Buuren", "album": "A State Of Trance Ibiza 2014 At Ushuaïa", "format": "2 x CD, Mixed", "year": "2014", "label": "Armada (4)", "type": "CD", "pic": "MAIj-FVmSYJTh8DnjfKOrQ==/109951163215175185.jpg", "albumId": 3010036}, {"artist": "The Cinematic Orchestra", "album": "Motion", "format": "CD, Album", "year": "1999", "label": "Ninja Tune", "type": "CD", "pic": "gBcVZtZIUDCSzLK7S0Qgeg==/109951163426786400.jpg", "albumId": 1798524}, {"artist": "Digitalism", "album": "I Love You Dude", "format": "CD, Album", "year": "2011", "label": "V2, Cooperative Music", "type": "CD", "pic": "a_LpRiV7d4-wZS8bexpYFw==/109951163418513856.jpg", "albumId": 1607805}, {"artist": "Digitalism", "album": "Idealism", "format": "CD, Album, Enhanced", "year": "2007", "label": "Virgin, Labels, Kitsuné Music", "type": "CD", "pic": "mo0f7DnVdNioGb0P5n0yfQ==/109951170103208855.jpg", "albumId": 1607804}, {"artist": "Club Cheval", "album": "Discipline", "format": "CD, Album", "year": "2016", "label": "Parlophone", "type": "CD", "pic": "82_S2KP_1W_tU9w15jVzFw==/109951163572784024.jpg", "albumId": 34532302}, {"artist": "Def Leppard", "album": "Pyromania", "format": "CD, Album, Reissue", "year": "1984", "label": "Vertigo", "type": "CD", "pic": "rdoz2NqiS3LI9vrdvCS36A==/109951173112965110.jpg", "albumId": 37351270}, {"artist": "Klaxons", "album": "Surfing The Void", "format": "CD, Album", "year": "2010", "label": "Polydor, Rinse (2)", "type": "CD", "pic": "JZc4z_8zcUZgnd4fYn8VyQ==/6627856093173550.jpg", "albumId": 1741015}, {"artist": "The Flaming Lips", "album": "The Soft Bulletin", "format": "CD, HDCD, Album", "year": "1999", "label": "Warner Bros. Records", "type": "CD", "pic": "ilj7K18N1Pe4rs8Bngemdw==/6644348767578004.jpg", "albumId": 1802972}, {"artist": "Florence + The Machine", "album": "Lungs", "format": "CD, Album, Enhanced", "year": "2009", "label": "Universal Music", "type": "CD", "pic": "zhRpvRCf9HdfVwlUhx-UPA==/109951166231976430.jpg", "albumId": 35382314}, {"artist": "Underworld", "album": "Everything, Everything (Underworld Live)", "format": "CD, Album", "year": "2000", "label": "JBO", "type": "CD", "pic": "D1t3gMXNCnu_tDq8gO2gfQ==/1763616650966401.jpg", "albumId": 444889}, {"artist": "Underworld", "album": "Second Toughest In The Infants", "format": "CD, Album, Reissue, Remastered", "year": "2015", "label": "Universal Music Catalogue", "type": "CD", "pic": "ep8vjZiub-20CTmKFiOMsg==/2544269906893004.jpg", "albumId": 444905}, {"artist": "DJ Shadow", "album": "Endtroducing.....", "format": "CD, Album, Reissue", "year": "年份未显示", "label": "Mo Wax, FFRR", "type": "CD", "pic": "omUXPF9Wsv3aI6jYRPwkDQ==/803742999948417.jpg", "albumId": 126057}, {"artist": "Radwimps", "album": "君の名は。", "format": "CD, Album, Stereo", "year": "2016", "label": "Universal Music, EMI, Voque Ting", "type": "CD", "pic": "UoHin_i29CVJr4gKPEY1kQ==/109951171836647530.jpg", "albumId": 34841090}, {"artist": "Radwimps", "album": "天気の子", "format": "CD, Album, Stereo", "year": "2019", "label": "Universal Music, EMI, Voque Ting", "type": "CD", "pic": "dRwInA9PpkiKkmNWeUvi0w==/109951164220136544.jpg", "albumId": 80440087}, {"artist": "虹ヶ咲学園スクールアイドル同好会", "album": "どこにいても君は君", "format": "CD, Album, Stereo", "year": "2024", "label": "Lantis", "type": "CD", "pic": "PFnJW_YZkAh8X96aVlnnUA==/109951169911446948.jpg", "albumId": 246269791}, {"artist": "Jamiroquai", "album": "Travelling Without Moving", "format": "CD, Album, Stereo", "year": "1996", "label": "Epic", "type": "CD", "pic": "AGkbPHeoNRYR7nl1KhzULw==/109951170504701189.jpg", "albumId": 1725599}, {"artist": "CJ Bolland", "album": "The 4th Sign", "format": "CD, Album, Reissue, Jewel Case", "year": "年份未显示", "label": "R & S Records", "type": "CD", "pic": "XsixNQYUD-GIMuyhYJmNyw==/109951168892362761.jpg", "albumId": 173994366}, {"artist": "Roni Size / Reprazent", "album": "New Forms", "format": "2 x CD, Album", "year": "1997", "label": "Talkin' Loud, Mercury", "type": "CD", "pic": "ODkfB_JOhcJXPzpLHpuxKw==/109951168306539940.jpg", "albumId": 159970014}, {"artist": "Swedish House Mafia", "album": "Until Now", "format": "CD, Compilation, Mixed, Arvato Pressing", "year": "2012", "label": "Virgin, EMI", "type": "CD", "pic": "dIc4CS1GJr4bzuoTbGSb1w==/109951169245011030.jpg", "albumId": 1760508}, {"artist": "Disclosure (3)", "album": "Settle", "format": "CD, Album", "year": "2013", "label": "Starsing Music", "type": "CD", "pic": "yBkZPOWo02sS7xaMlqzTJA==/109951169501074818.jpg", "albumId": 34482307}, {"artist": "Mura Masa", "album": "Demon Time", "format": "CD, Album", "year": "2022", "label": "Polydor", "type": "CD", "pic": "KCHlUK0LxZObzq4FPXvoBQ==/109951167881697165.jpg", "albumId": 151699811}, {"artist": "acloudyskye", "album": "This Won't Be The Last Time", "format": "CD, Album, Limited Edition", "year": "2025", "label": "Not On Label (acloudyskye Self-released)", "type": "CD", "pic": "oSSiXbArdTv9D94tXzfDKQ==/109951170462667973.jpg", "albumId": 261945240}, {"artist": "MyGO!!!!!", "album": "跡暖空 = Michinoku", "format": "CD, Album, Stereo", "year": "2024", "label": "Bushiroad Music", "type": "CD", "pic": "PrXtvzFdLofin2N29uoCSQ==/109951170155502529.jpg", "albumId": 253946279}, {"artist": "James Blake", "album": "The Colour In Anything", "format": "CD, Album", "year": "2016", "label": "Polydor", "type": "CD", "pic": "NFtt5LW-sFdlrvccMt4qGw==/17710933300459259.jpg", "albumId": 34696084}, {"artist": "James Blake", "album": "James Blake", "format": "CD, Album", "year": "2011", "label": "Universal Republic Records", "type": "CD", "pic": "rjeSugfgkcfvTfyMZXdy7A==/6649846325795781.jpg", "albumId": 1711619}, {"artist": "Avicii", "album": "True (Avicii By Avicii)", "format": "CD, Album", "year": "2014", "label": "PRMD, Universal Music", "type": "CD", "pic": "TODUHRLVeoUwGRjxWIx5BQ==/109951164313300848.jpg", "albumId": 2771286}, {"artist": "Radiohead", "album": "Kid A", "format": "CD, Album, Promo", "year": "2000", "label": "Capitol Records", "type": "CD", "pic": "9I_7fYAqVn7UAsuWsserfw==/109951167007438303.jpg", "albumId": 2065424}, {"artist": "Autechre", "album": "Confield", "format": "CD, Album", "year": "2001", "label": "Beat Records, Warp Records", "type": "CD", "pic": "kagqMARl522dUTIRJtt0rQ==/109951163370974211.jpg", "albumId": 1504184}, {"artist": "Aphex Twin", "album": "Come To Daddy", "format": "CD, EP", "year": "1997", "label": "WEA Japan, Sire, Warp Records", "type": "CD", "pic": "K-GUO4V6wFtbYfuo77W86Q==/109951163371074963.jpg", "albumId": 103678}, {"artist": "Radiohead", "album": "OK Computer OKNOTOK 1997 2017", "format": "CD, Album, Reissue, Remastered + CD, Compilation, Remastered, Special Edition / All Media, Special Edition, Gatefold", "year": "2017", "label": "XL Recordings, Casete", "type": "CD", "pic": "G7q64RST3hAZ36-DdtpLnA==/109951169071233650.jpg", "albumId": 35578057}, {"artist": "Radiohead", "album": "Amnesiac", "format": "CD, Album", "year": "2001", "label": "Parlophone", "type": "CD", "pic": "6VnJ_SLJCgpSD5k-MC9MpQ==/109951166301926670.jpg", "albumId": 1720836}, {"artist": "Chocolat", "album": "Hamster", "format": "CD, Album", "year": "1999", "label": "Neosite", "type": "CD", "pic": "wWGS1lX64CELgADcY79w2A==/109951168018663627.jpg", "albumId": 2084120}, {"artist": "4 Hero", "album": "Two Pages", "format": "CD, Album + CD, Album, Enhanced", "year": "1998", "label": "Talkin' Loud", "type": "CD", "pic": "SDCZdDIrtHt3Ja0iDm76fA==/559651418544905.jpg", "albumId": 1490359}, {"artist": "Squarepusher", "album": "Feed Me Weird Things", "format": "CD, Album", "year": "1996", "label": "Rephlex", "type": "CD", "pic": "Zn1A9cBi1Co9q5mJr14ycA==/554153860442415.jpg", "albumId": 346281}, {"artist": "The Flaming Lips", "album": "Yoshimi Battles The Pink Robots", "format": "CD, Album, Reissue", "year": "年份未显示", "label": "Warner Bros. Records", "type": "CD", "pic": "QMPq4Wgh6HNguZ3zsHwshQ==/109951172204773754.jpg", "albumId": 1802970}, {"artist": "The Strokes", "album": "The New Abnormal", "format": "CD, Album, O-ring Slipcase", "year": "2020", "label": "RCA, Cult Records (3)", "type": "CD", "pic": "pu1vwtrljdQ40bL_9mBI0A==/109951164882567410.jpg", "albumId": 87776761}, {"artist": "Hood", "album": "Outside Closer", "format": "CD, Album", "year": "2005", "label": "Domino", "type": "CD", "pic": "LmtQBmxMgdTVppvAti2cdw==/109951163392510572.jpg", "albumId": 272769}, {"artist": "Buffalo Daughter", "album": "New Rock", "format": "CD, Album + CD, Minimax, Maxi-Single", "year": "1998", "label": "InsideOut, Grand Royal", "type": "CD", "pic": "zNW9cX7HyqHNc_0tdrcSkQ==/109951168489333263.jpg", "albumId": 75888256}, {"artist": "Co3 (2)", "album": "Co3", "format": "CD, Mini-Album, EP", "year": "2011", "label": "maximum10", "type": "CD", "pic": "GrSWDSijbU8RERrCwMbctA==/943380976656884.jpg", "albumId": 2082521}, {"artist": "Daft Punk", "album": "Discovery", "format": "CD, Album, Stereo", "year": "2001", "label": "Virgin", "type": "CD", "pic": "qffNtz2SjLuhjgM5tjejIQ==/109951170418971665.jpg", "albumId": 1609277}, {"artist": "Sub Focus", "album": "Torus", "format": "CD, Album", "year": "2013", "label": "Virgin EMI Records, RAM Records", "type": "CD", "pic": "6VcFHgoF7Ve01Ea5zKty_A==/109951172548091677.jpg", "albumId": 2674213}, {"artist": "Underworld", "album": "1992-2002", "format": "2 x CD, Compilation, Stereo", "year": "2003", "label": "JBO, Junior Boy's Own, V2", "type": "CD", "pic": "3CdSnAOrkW2s6hrfTJLKvQ==/1763616650966397.jpg", "albumId": 444875}, {"artist": "Hans Zimmer", "album": "Interstellar (Original Motion Picture Soundtrack)", "format": "2 x CD, Album, Expanded Edition", "year": "2020", "label": "WaterTower Music, Sony Classical", "type": "CD", "pic": "U3oZfHlbzrFxuR9Y9jOgkA==/109951168223454519.jpg", "albumId": 3056517}, {"artist": "Girls Dead Monster", "album": "Little Braver", "format": "CD, Maxi-Single", "year": "2010", "label": "Key Sounds Label", "type": "CD", "pic": "49OH79fXwAbXEXC0tQIEUQ==/109951170245696160.jpg", "albumId": 2335843}, {"artist": "坂本真綾", "album": "かぜよみ", "format": "CD, Album + DVD, DVD-Video, NTSC / All Media, Limited Edition", "year": "2009", "label": "Flying Dog（与第9条同一版本，收藏中出现两次）", "type": "CD", "pic": "7eUrFZNxGvgy1_f-KyPzKQ==/109951170423343906.jpg", "albumId": 61579}, {"artist": "Robert Miles", "album": "Dreamland", "format": "CD, Album, Mixed, DDI Pressing", "year": "1996", "label": "Arista", "type": "CD", "pic": "_gXkrSo-JFeZdBbmzjLS9A==/109951165992675061.jpg", "albumId": 189351}, {"artist": "Squarepusher", "album": "Hard Normal Daddy", "format": "CD, Album", "year": "1997", "label": "Warp Records", "type": "CD", "pic": "Y1Ktd9RkuSTG1GUFCZhxLQ==/109951163370912264.jpg", "albumId": 1757212}, {"artist": "Underworld", "album": "Barking", "format": "CD, Album", "year": "2010", "label": "Om Records, Underworldlive.com", "type": "CD", "pic": "JtViuJnIhw4Umy_LUq1UdA==/109951167636615868.jpg", "albumId": 2019253}, {"artist": "BT", "album": "Movement In Still Life", "format": "CD, HDCD, Album, Stereo", "year": "2000", "label": "Nettwerk America", "type": "CD", "pic": "JgptL4aSNekNwlVUPu_EuA==/109951164525581589.jpg", "albumId": 113136}, {"artist": "Burial", "album": "Truant / Rough Sleeper", "format": "CD", "year": "2012", "label": "Beat Records, Hyperdub", "type": "CD", "pic": "e4DwXJfS7kdLXrczfFNs-g==/109951171610626682.jpg", "albumId": 2600445}, {"artist": "Porter Robinson", "album": "Nurture", "format": "CD, Album", "year": "2021", "label": "Sony Records Int'l", "type": "CD", "pic": "2qW-OYZod7SgrzxTwtyBqA==/109951165911363831.jpg", "albumId": 126338915}, {"artist": "Blur", "album": "Blur", "format": "CD, Album", "year": "1997", "label": "Virgin, Parlophone, Food", "type": "CD", "pic": "tP2zcd0PO-kBs7xO0r0jMw==/109951166951444106.jpg", "albumId": 1555607}, {"artist": "James Blake", "album": "Playing Robots Into Heaven", "format": "CD, Album", "year": "2023", "label": "Republic Records, Polydor", "type": "CD", "pic": "iAcOUlVkvK0K_4wQVxWoRA==/109951168900688163.jpg", "albumId": 174297197}, {"artist": "San Holo", "album": "Existential Dance Music", "format": "Vinyl, LP, White + Vinyl, LP, Single Sided, Etched, White / All Media, Album", "year": "2023", "label": "Helix Records (7)", "type": "黑胶", "pic": "BcG6l-z6kV_d5B0HZDhx3Q==/109951168910646834.jpg", "albumId": 174612666}, {"artist": "Fred again..", "album": "Actual Life 3 (January 1 - September 9 2022)", "format": "Vinyl, LP, Album, Limited Edition, Clear", "year": "2022", "label": "Atlantic", "type": "黑胶", "pic": "zs26_CnYg3e8YLL6r6xfhQ==/109951167877523715.jpg", "albumId": 151581569}, {"artist": "Odesza", "album": "The Last Goodbye", "format": "2 x Vinyl, LP, Album, Limited Edition, Clear, Art Print", "year": "2022", "label": "Ninja Tune, Foreign Family Collective", "type": "黑胶", "pic": "GgND5uuN9qi0zmAxFuQRTw==/109951167701883479.jpg", "albumId": 148475175}, {"artist": "The Chemical Brothers", "album": "Born In The Echoes", "format": "CD, Album", "year": "2015", "label": "Virgin EMI Records", "type": "CD", "pic": "SpkSM6aeec945r5iX0i3lQ==/7894493488535540.jpg", "albumId": 3194034}, {"artist": "Animal Collective", "album": "Fall Be Kind", "format": "CD, EP", "year": "2009", "label": "Domino", "type": "CD", "pic": "p24DgiwGzcIIzKdsZHZ2rQ==/109951163392118696.jpg", "albumId": 1521247}, {"artist": "Deadmau5", "album": "while(1<2)", "format": "2 x CD, Album", "year": "2014", "label": "Astralwerks, Mau5trap Recordings", "type": "CD", "pic": "_rjy2gmJuAS6P4XZ9PMH-Q==/109951164219932825.jpg", "albumId": 2847059}, {"artist": "Gold Panda", "album": "Lucky Shiner", "format": "CD, Album, Digipak", "year": "2010", "label": "Ghostly International", "type": "CD", "pic": "RZtF2IiqLKS3JM1mxJs6Kg==/109951163678931057.jpg", "albumId": 1656348}, {"artist": "Muse", "album": "The 2nd Law", "format": "CD, Album + DVD, NTSC", "year": "2012", "label": "Warner Bros. Records, Helium 3", "type": "CD", "pic": "7CWdeGMVUIRwOnJtD8RlJQ==/2537672837231379.jpg", "albumId": 1964046}, {"artist": "Hundred Waters", "album": "Hundred Waters", "format": "CD, Album", "year": "2012", "label": "Owsla", "type": "CD", "pic": "XnZHxqQDvV9lUc0CGoDPIg==/109951172769402581.jpg", "albumId": 416433}, {"artist": "Odesza", "album": "A Moment Apart", "format": "CD, Album", "year": "2017", "label": "Counter Records, Beat Records", "type": "CD", "pic": "GZhO2mRo5Jw4IM47PbbuVg==/109951169996847592.jpg", "albumId": 35630099}, {"artist": "Andrew Weatherall", "album": "Fabric 19", "format": "CD, Mixed, Reissue, Sony DADC, Southwater", "year": "年份未显示", "label": "Fabric (2)", "type": "CD", "pic": "MRSKAz24LB2ktduE-PpTog==/841126395291850.jpg", "albumId": 107694}, {"artist": "Basement Jaxx", "album": "The Singles", "format": "2 x CD, Compilation, Special Edition", "year": "2005", "label": "XL Recordings, Atlantic Jaxx", "type": "CD", "pic": "fFt1wtf_hOL5QH4WSTsLtw==/109951173640271994.jpg", "albumId": 34523452}, {"artist": "Yuragi (2)", "album": "Here I Stand", "format": "CD, Album", "year": "2023", "label": "Flake Sounds", "type": "CD", "pic": "wWIIDddF8SnL8uVdPDldlQ==/109951168896152946.jpg", "albumId": 162270562}, {"artist": "Hot Chip", "album": "One Life Stand", "format": "CD, Album + DVD, DVD-Video, NTSC", "year": "2010", "label": "Parlophone", "type": "CD", "pic": "dv7W8377l7h4AFYIfJAJkQ==/109951163391591951.jpg", "albumId": 1682303}, {"artist": "Mura Masa", "album": "R.Y.C", "format": "CD, Album", "year": "2020", "label": "Polydor", "type": "CD", "pic": "c1H_dbiU9R9Sd5nw5uDKVg==/109951164640798137.jpg", "albumId": 85019280}, {"artist": "The Chemical Brothers", "album": "No Geography", "format": "CD, Album", "year": "2019", "label": "Virgin EMI Records", "type": "CD", "pic": "EApNSK5fJubcfBBMfye1Gw==/109951163992015401.jpg", "albumId": 78478628}, {"artist": "Blackbird Blackbird", "album": "Tangerine Sky", "format": "CD, Album", "year": "2014", "label": "Plancha", "type": "CD", "pic": "7gTcAZ1DapfAsxcvK-oZJg==/109951172932564920.jpg", "albumId": 2810810}, {"artist": "Herbert", "album": "Scale", "format": "2 x CD, Album", "year": "2006", "label": "!K7 Records, Hostess Entertainment Unlimited", "type": "CD", "pic": "C0nARiXGS0lOV2wEQ-_tpQ==/1651466464920133.jpg", "albumId": 176785}, {"artist": "\"XXX\"", "album": "?", "format": "CD, Album", "year": "2018", "label": "Bad Vibes Forever", "type": "CD", "pic": "8TMjdt2YSoNKuhaXETgbJA==/109951163191729177.jpg", "albumId": 37873747}, {"artist": "M83", "album": "Junk", "format": "CD, Album, Digipak", "year": "2016", "label": "Mute", "type": "CD", "pic": "yYCvJFsysLpXBWm6ry_M5g==/109951163506825950.jpg", "albumId": 34565059}, {"artist": "4hero = 4ヒーロー", "album": "Play With The Changes = プレイ • ウィズ • ザ • チェンジズ", "format": "CD, Album, Limited Edition, Digipak (Embossed)", "year": "2007", "label": "Hostess Entertainment Unlimited, Raw Canvas Records", "type": "CD", "pic": "0VoJh19DCO_TX12We0mY0w==/109951163409440882.jpg", "albumId": 1490355}, {"artist": "James Blake", "album": "Overgrown", "format": "CD, Album", "year": "2013", "label": "Republic Records", "type": "CD", "pic": "eEeOWvo6fBGJdRpLzlg1vw==/2329865139309244.jpg", "albumId": 2438640}, {"artist": "Justice (3)", "album": "†", "format": "CD, Album, Black", "year": "2007", "label": "Ed Banger Records, Because Music", "type": "CD", "pic": "pQ6VzDrk4OSiPaeE36EtNw==/109951172342823048.jpg", "albumId": 153072}, {"artist": "Skrillex", "album": "Recess", "format": "CD, Album", "year": "2014", "label": "Owsla, Big Beat, Atlantic", "type": "CD", "pic": "UhpRLCVWmVSqNI4e_OCBNA==/109951168640145354.jpg", "albumId": 2767840}, {"artist": "Madeon", "album": "Adventure", "format": "2 x CD, Album, Deluxe Edition", "year": "2015", "label": "Sony Music, Columbia", "type": "CD", "pic": "qfrpBmckXZHe3bKcw24k0g==/109951165971854682.jpg", "albumId": 3094331}, {"artist": "Kygo", "album": "Cloud Nine", "format": "CD, Album, Gatefold", "year": "2016", "label": "Sony Music, Ultra Music", "type": "CD", "pic": "DMNEUgGWtufrbfVOLH4ksw==/109951167362382027.jpg", "albumId": 34569393}, {"artist": "Force Of Nature", "album": "The Forces Of Nature", "format": "CD, Album, Digipak", "year": "2002", "label": "Dimid Recordings", "type": "CD", "pic": "PPmbNDk8W2AGCM7yppICKg==/941181953423916.jpg", "albumId": 411800}, {"artist": "Låpsley", "album": "Through Water", "format": "CD, Album", "year": "2020", "label": "XL Recordings, Beat Records", "type": "CD", "pic": "K4_tCx76jKgPZApCx36peQ==/109951164809085508.jpg", "albumId": 86549857}, {"artist": "Caroline (48)", "album": "Caroline 2", "format": "CD, Album", "year": "2025", "label": "Rough Trade", "type": "CD", "pic": "ru9GX5zqKJvNBubVz_F7dA==/109951171012716511.jpg", "albumId": 272780692}, {"artist": "DoF", "album": "Mine Is May", "format": "CD, EP, Reissue", "year": "2006", "label": "Abandon Building Records, Zankyo Record", "type": "CD", "pic": "pTmf-ykXQMfB-nBypj0TvA==/109951165095728693.jpg", "albumId": 39291642}, {"artist": "Massive Attack", "album": "Mezzanine", "format": "CD, Album, Unofficial Release", "year": "1998", "label": "Not On Label (Massive Attack)", "type": "CD", "pic": "LuShIVqxz6u6h2DApDL6Bw==/109951170956899776.jpg", "albumId": 1963681}, {"artist": "Satoshi Tomiie", "album": "Full Lick", "format": "2 x CD, Album, Limited Edition", "year": "1999", "label": "SMEJ Associated Records", "type": "CD", "pic": "Vl9weKkwmkdLuNa6G9BsvQ==/109951166198153118.jpg", "albumId": 34519479}, {"artist": "Hardfloor", "album": "Home Run", "format": "CD, Album, Limited Edition", "year": "1996", "label": "Harthouse", "type": "CD", "pic": "d5zgNfwPYZN1TnyHHxfIEA==/6621259023418478.jpg", "albumId": 1677690}, {"artist": "SBTRKT", "album": "SBTRKT", "format": "CD, Album + CD, Mixed, Bonus", "year": "2011", "label": "Young Turks", "type": "CD", "pic": "sR_Wn0JNn2vp5C3eIGLBDA==/109951173674804739.jpg", "albumId": 1999602}, {"artist": "Japanese Breakfast", "album": "Sable (Video Game Soundtrack)", "format": "2 x CD, Album, Stereo", "year": "2021", "label": "Masterworks (3), Dead Oceans", "type": "CD", "pic": "pUZWCj4IgRlTOc8DBKGWKw==/109951166361444354.jpg", "albumId": 132835854}, {"artist": "San Holo", "album": "Bb U Ok?", "format": "CD, Album", "year": "2021", "label": "Counter Records, Beat Records", "type": "CD", "pic": "fZRsWjL57UwZAWMt_d4tFg==/109951173628345332.jpg", "albumId": 128204234}, {"artist": "RY X", "album": "Unfurl", "format": "CD, Album", "year": "2019", "label": "Infectious Music", "type": "CD", "pic": "Vu9w6ajWMwKfnS9Ksth9DQ==/109951173502642797.jpg", "albumId": 75560940}, {"artist": "Jamie xx", "album": "In Colour", "format": "CD, Album, Digipak", "year": "2015", "label": "Young Turks", "type": "CD", "pic": "Rl3bqR7kiGellF9a4sOG2w==/109951168461799110.jpg", "albumId": 3115052}, {"artist": "Radiohead", "album": "The King Of Limbs", "format": "CD, Album", "year": "2011", "label": "Ticker Tape Ltd., XL Recordings, TBD Records, Hostess Entertainment Unlimited", "type": "CD", "pic": "UCw8RmNVRHRJ99nggrQp0A==/109951165566184525.jpg", "albumId": 1720833}, {"artist": "James Blake", "album": "Friends That Break Your Heart", "format": "CD, Album", "year": "2021", "label": "Republic Records", "type": "CD", "pic": "rQt9RcIzkNnTrS3ZsdcX5Q==/109951166500869041.jpg", "albumId": 134445213}, {"artist": "ryo (44)", "album": "Ex-Otogibanashi", "format": "CD, Album, Stereo", "year": "2026", "label": "GoHands, スタジオごはん", "type": "CD", "pic": "otpQWO3_SYzNe7F7wLwbdA==/109951172602512218.jpg", "albumId": 358640241}, {"artist": "Radiohead", "album": "In Rainbows", "format": "CD, Album", "year": "2008", "label": "XL Recordings", "type": "CD", "pic": "0c0A7XozQUE1nqFT_pzfhQ==/109951168981920700.jpg", "albumId": 1720842}, {"artist": "MJ Cole", "album": "Sincere", "format": "CD, Album, Reissue + CD, Compilation", "year": "2006", "label": "Talkin' Loud Classics", "type": "CD", "pic": "_A9l5SKGMR5IK4nIq9V_rg==/6623458046765659.jpg", "albumId": 1957203}, {"artist": "Yellow Claw", "album": "Never Dies", "format": "CD, Album", "year": "2020", "label": "Roc Nation", "type": "CD", "pic": "Hm0lZLXdPZpgzeY0efQ0Xg==/109951164662271274.jpg", "albumId": 85334437}, {"artist": "SZA (2)", "album": "SOS", "format": "CD, Album", "year": "2023", "label": "Sony Music, RCA, Top Dawg Entertainment", "type": "CD", "pic": "qQ5e7rM-xY6YWJW9_3tR-w==/109951168121859537.jpg", "albumId": 156059897}, {"artist": "The Chainsmokers", "album": "So Far So Good", "format": "CD, Album", "year": "2022", "label": "Disruptor Records, Columbia", "type": "CD", "pic": "fMRSFFetpV-NSaZzWBVJSg==/109951167745367444.jpg", "albumId": 144704323}, {"artist": "C+C Music Factory", "album": "I'll Always Be Around", "format": "CD, Single", "year": "1995", "label": "MCA Records", "type": "CD", "pic": "", "albumId": 0}, {"artist": "Mouse On Mars", "album": "Niun Niggung", "format": "CD, Album", "year": "1999", "label": "Thrill Jockey", "type": "CD", "pic": "P2pghBMTi88FUdHqG3kBfA==/109951163371219713.jpg", "albumId": 307048}, {"artist": "Moby", "album": "Play", "format": "CD, Album", "year": "1999", "label": "V2", "type": "CD", "pic": "DK3SOj4haBim5yrqULufmg==/109951172621005614.jpg", "albumId": 2050477}, {"artist": "Eiffel 65", "album": "Europop", "format": "CD, Album", "year": "2000", "label": "Polydor", "type": "CD", "pic": "kmQ9osJc_ebo1l7uQw0vWw==/6628955604064549.jpg", "albumId": 136010}, {"artist": "United Future Organization", "album": "United Future Organization", "format": "CD, Album", "year": "1993", "label": "Brownswood Records", "type": "CD", "pic": "nFMk_B9CWGAXPsyseXC7Gw==/109951167806348354.jpg", "albumId": 1804395}, {"artist": "DJ Sammy", "album": "Heaven", "format": "CD, Album, Enhanced", "year": "2002", "label": "Central Station", "type": "CD", "pic": "BuxEm2EJtHv0YYvW7zoeWg==/109951171816525295.jpg", "albumId": 251726}, {"artist": "Junior Jack", "album": "Trust It", "format": "CD, Album, Partially Mixed, Black", "year": "2004", "label": "[PIAS] Recordings, Noise Traxx", "type": "CD", "pic": "XMtCcphC5gqSBrQ95kMrRg==/109951163787675050.jpg", "albumId": 159644}, {"artist": "王耍大", "album": "黄沙", "format": "Vinyl", "year": "", "label": "", "type": "黑胶", "pic": "l3pD3aieSRvrCuhJhmQgVA==/109951170428319625.jpg", "albumId": 260888643}, {"artist": "解密兄弟", "album": "Energy", "format": "Vinyl", "year": "", "label": "", "type": "黑胶", "pic": "bYwl8c5jErgbfGhv1tLJJA==/109951165276142037.jpg", "albumId": 94594707}, {"artist": "SASIOVERLXRD", "album": "成嶋亮", "format": "CD", "year": "", "label": "", "type": "CD", "pic": "cabX9QFRIZa2dHJny-qTpg==/109951167009569183.jpg", "albumId": 139836920}, {"artist": "apb", "album": "尖锐诗集", "format": "CD", "year": "", "label": "", "type": "CD", "pic": "qWTHU8lqGqDacQUiL5x0Yw==/109951170545675337.jpg", "albumId": 264834057}, {"artist": "wayway", "album": "穿过躯体", "format": "CD", "year": "", "label": "", "type": "CD", "pic": "pkzjkz_EySQS50HK7sKiYQ==/109951173028477369.jpg", "albumId": 370358085}], "handoff": ""}</script>
+const EMBEDDED={"meta": {"albums": 0, "albumTracks": 0, "playlists": 0, "playlistTracks": 0, "annotated": 0, "bpm": 0, "key": 0, "physical": 0, "vinyl": 0, "updated": ""}, "physical": [], "handoff": ""}</script>
 <script>
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function load(p){return EMBEDDED[p];}
 let meta,albums,ann,playlists,physical,albumTracks,extraAlbums,plAlbums,coverByAlbum,albumById,albumByName,annById;let dataReady=false,pendingView=null;
-/* ---- SQLite 按需标注（Tauri 版）：只拿本人命中/当前页，共享库不进内存 ---- */
+/* ---- SQLite 按需标注（Tauri 版）：只拿本人收藏/当前页，标注库不进 JS 内存 ---- */
 function annRowObj(s){return{i:s[0],n:s[1],a:s[2],al:s[3],b:s[4],k:s[5],e:s[6],
   m:Array.isArray(s[7])?s[7]:[],g:Array.isArray(s[8])?s[8]:[],c:s[9]||''};}
 async function ensureAnn(ids){
   const need=[...new Set(ids.map(Number).filter(id=>id&&!annById.has(id)))];
   if(!need.length||!localMode||!loggedIn)return;
   try{
-    const j=await (await fetch('/api/ann',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ids:need.slice(0,2000)})})).json();
+    const j=await (await fetchTimeout('/api/ann',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ids:need.slice(0,2000)})},30000,'读取标注')).json();
     for(const k in (j.ann||{}))annById.set(+k,annRowObj(j.ann[k]));
   }catch(e){}
 }
@@ -1685,6 +1914,10 @@ function mergeAiAnn(map){
       if(!(x.m&&x.m.length)&&v.m&&v.m.length)x.m=v.m;
       if(!(x.g&&x.g.length)&&v.g&&v.g.length)x.g=v.g;
       if(x.e==null&&v.e!=null)x.e=v.e;
+      if(!x.rd&&v.rd)x.rd=v.rd;
+      if(!x.lb&&v.lb)x.lb=v.lb;
+      if(!x.intro&&v.intro)x.intro=v.intro;
+      if(v.tried)x.aiTried=true;
       x.ai=true;
     }
   }
@@ -1700,15 +1933,15 @@ async function loadAlbumMetaAndAnn(){
   if(key===_annLoadKey)return;_annLoadKey=key;
   try{
     const ids=albums.map(a=>a[5]).filter(Boolean);
-    const jm=await (await fetch('/api/album-meta',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ids})})).json();
+    const jm=await (await fetchTimeout('/api/album-meta',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ids})},30000,'读取专辑信息')).json();
     for(const a of albums){const m=(jm.meta||{})[a[5]];if(m){a[4]=m[0]||a[4];a[6]=m[1]||a[6];a[7]=m[2]||a[7];}}
     const parts=x=>String(x||'').split(/[\/／、,&+]/).map(t=>t.trim()).filter(Boolean);
     const keys=[];
     for(const a of albums){keys.push([_normKey(a[0]),_normKey(a[1])]);
       for(const pt of parts(a[1]))keys.push([_normKey(a[0]),_normKey(pt)]);}
-    const ja=await (await fetch('/api/my-ann',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ids,keys})})).json();
+    const ja=await (await fetchTimeout('/api/my-ann',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ids,keys})},60000,'读取标注')).json();
     ann=(ja.ann||[]).map(annRowObj);
     for(const x of ann)if(!annById.has(x.i))annById.set(x.i,x);
     await loadAiAnn();
@@ -1771,7 +2004,7 @@ function _onAccent(c){try{let r,g,b;const m=String(c).trim().match(/^#([0-9a-f]{
   else{const n=String(c).match(/\d+(\.\d+)?/g);if(!n||n.length<3)return'#fff';[r,g,b]=n.map(Number);}
   const L=(0.2126*r+0.7152*g+0.0722*b)/255;return L>0.62?'#111':'#fff';}catch(e){return'#fff';}}
 function setAccent(c){document.documentElement.style.setProperty('--accent',c);
-  document.documentElement.style.setProperty('--on-accent',_onAccent(c));localStorage.setItem('accent',c);}
+  document.documentElement.style.setProperty('--on-accent',_onAccent(c));safeSet('accent',c);}
 function applyBg(){
   const img=localStorage.getItem('bgImage');
   document.documentElement.style.setProperty('--bg-image',img?`url(${img})`:'none');
@@ -2054,7 +2287,7 @@ async function analyzeAudio(buf){
 }
 // 自动分析缓存
 function loadAutoCache(){try{return JSON.parse(localStorage.getItem('autoAnn')||'{}');}catch(e){return{};}}
-function saveAutoCache(c){try{localStorage.setItem('autoAnn',JSON.stringify(c));}catch(e){}}
+function saveAutoCache(c){try{safeSet('autoAnn',JSON.stringify(c));}catch(e){}}
 function mergeAutoCache(){
   const cache=loadAutoCache();
   for(const [id,v] of Object.entries(cache)){
@@ -2202,7 +2435,7 @@ function settingsView(){curView='settings';setTimeout(renderSwitchBox,50);
     <span class="muted">${loggedIn?esc(myName)+' 的库：收藏专辑 '+albums.length.toLocaleString()+' 张 · 歌单 '+playlists.length.toLocaleString()+' 个 · ':''}${loggedIn?'已带标注 '+myAnn().length.toLocaleString()+' 首':'你的收藏自动带标注'} · 更新于 ${esc(meta.updated)} · 版本 ${esc('build'+String(window.APP_VERSION||'').split('.').pop())}</span></div></div>
     ${localMode?`<div class="set-item"><div class="set-main"><b>诊断</b><span class="muted">服务端版本 ${esc(diag.serverBuild||'未知')} · 音乐库来源 ${esc(diag.librarySource||'未加载')}${diag.libraryError?' · 加载错误：'+esc(diag.libraryError):''} · 界面专辑数 ${albums.length.toLocaleString()}</span></div></div>`:''}
     ${localMode?`<div class="set-item"><div class="set-main"><b>更新代理</b><span class="muted">仅热更新走代理，如 127.0.0.1:7890，留空直连</span></div><input class="set-input" id="proxyInput" placeholder="127.0.0.1:7890" style="width:170px"><button class="set-btn" id="proxySave">保存</button></div>
-    <div class="set-item"><div class="set-main"><b>AI 标注</b><span class="muted">用你自己的 AI 给缺情绪/曲风的歌标注。支持 DeepSeek、通义、Kimi、GLM、OpenAI、Ollama 本地等 OpenAI 兼容接口。Key 只存本机，只发往你填的地址。</span></div></div>
+    <div class="set-item"><div class="set-main"><b>AI 标注</b><span class="muted">用你自己的 AI 给缺情绪/曲风/发行信息的歌标注：按专辑查一次发行时间/发行公司/简短介绍，逐首定情绪/能量。支持 DeepSeek、通义、Kimi、GLM、OpenAI、Ollama 本地等 OpenAI 兼容接口。Key 只存本机，只发往你填的地址。</span></div></div>
     <div class="set-item"><div class="set-main"><b>服务商</b></div><select class="set-input" id="aiPreset" style="width:190px">
       <option value="https://api.deepseek.com/v1|deepseek-chat">DeepSeek</option>
       <option value="https://dashscope.aliyuncs.com/compatible-mode/v1|qwen-plus">通义千问</option>
@@ -2213,8 +2446,8 @@ function settingsView(){curView='settings';setTimeout(renderSwitchBox,50);
       <option value="|">自定义</option></select></div>
     <div class="set-item"><div class="set-main"><b>接口地址 / 模型</b></div><input class="set-input" id="aiBase" placeholder="https://api.deepseek.com/v1" style="width:230px"><input class="set-input" id="aiModel" placeholder="模型名" style="width:150px"></div>
     <div class="set-item"><div class="set-main"><b>API Key</b><span class="muted" id="aiKeyState"></span></div><input class="set-input" id="aiKey" type="password" placeholder="sk-…" style="width:230px"><button class="set-btn" id="aiSave">保存</button><button class="set-btn" id="aiTest">测试</button></div>
-    <div class="set-item"><div class="set-main"><b>批量标注</b><span class="muted" id="aiState">给本人命中里缺情绪/曲风的歌标，一批 50 首，不覆盖已有标注</span></div><button class="btn" id="aiRun">开始标注</button></div>
-<div class="set-item"><div class="set-main"><b>热更新</b><span class="muted" id="updState">从私人仓库拉取最新版界面与标注</span></div>
+    <div class="set-item"><div class="set-main"><b>批量标注</b><span class="muted" id="aiState">给本人收藏里缺标注的歌标，一次 300 首（分 6 次发），不覆盖已有标注，查不到留空不编造</span></div><button class="btn" id="aiRun">开始标注</button></div>
+<div class="set-item"><div class="set-main"><b>热更新</b><span class="muted" id="updState">可选更新，不强制；检查后由你决定是否下载</span></div>
       <button class="btn" id="updBtn">检查更新</button></div>`:''}
   </div>`;
   let eggN=0;
@@ -2232,7 +2465,7 @@ function settingsView(){curView='settings';setTimeout(renderSwitchBox,50);
   };
   const proxyInput=document.getElementById('proxyInput');
   if(proxyInput){proxyInput.value=localStorage.getItem('updateProxy')||'';
-    document.getElementById('proxySave').onclick=()=>{localStorage.setItem('updateProxy',proxyInput.value.trim());alert('已保存');};}
+    document.getElementById('proxySave').onclick=()=>{safeSet('updateProxy',proxyInput.value.trim());alert('已保存');};}
 
   /* AI 标注接入口 */
   (async()=>{
@@ -2262,34 +2495,59 @@ function settingsView(){curView='settings';setTimeout(renderSwitchBox,50);
     };
     $('aiRun').onclick=async()=>{
       await saveAi();
-      const pool=myAnn().filter(x=>!(x.m&&x.m.length)||!(x.g&&x.g.length));
-      if(!pool.length){$('aiState').textContent='本人命中歌曲都已有情绪/曲风标注，无需 AI 补';return;}
-      const batch=pool.slice(0,50);
-      $('aiState').textContent=`AI 标注中… 本批 ${batch.length} 首，还剩 ${pool.length} 首待标`;
+      const miss=x=>!(x.m&&x.m.length)||!(x.g&&x.g.length)||!x.rd||!x.lb||!x.intro;
+      let pool=myAnn().filter(x=>miss(x)&&!x.aiTried);
+      let retryRound=false;
+      if(!pool.length){pool=myAnn().filter(x=>miss(x));retryRound=pool.length>0;}
+      if(!pool.length){$('aiState').textContent='本人收藏歌曲标注已齐，无需 AI 补';return;}
+      // 按专辑排序：同专辑进同一小批，发行信息只查一次
+      pool.sort((a,b)=>String(a.al).localeCompare(String(b.al))||String(a.a).localeCompare(String(b.a)));
+      const batch=pool.slice(0,300);
       $('aiRun').disabled=true;
-      try{
+      let saved=0,done=0,emptyIds=[];
+      const send=async(list)=>{
         const j=await (await fetch('/api/ai/annotate',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({songs:batch.map(x=>({id:x.i,name:x.n,artist:x.a,album:x.al}))})})).json();
-        if(!j.ok)$('aiState').textContent='标注失败：'+(j.error||'未知');
-        else{
-          mergeAiAnn(j.ann);
-          $('aiState').textContent=`本批标好 ${j.saved}/${j.total} 首（不认识的没编造），还剩 ${Math.max(0,pool.length-j.saved)} 首，可继续点`;
+          body:JSON.stringify({songs:list.map(x=>({id:x.i,name:x.n,artist:x.a,album:x.al}))})})).json();
+        if(!j.ok)throw new Error(j.error||'未知');
+        mergeAiAnn(j.ann);saved+=j.saved;done+=j.total;
+        return j.empty||[];
+      };
+      try{
+        for(let i=0;i<batch.length;i+=50){
+          $('aiState').textContent=`AI 标注中… ${done}/${batch.length} 首（按专辑查发行信息，逐首定情绪/能量）`;
+          emptyIds.push(...await send(batch.slice(i,i+50)));
         }
-      }catch(e){$('aiState').textContent='标注失败：连不上本地服务';}
+        // 空标签：本批全部标完后再搜索重试一次，仍空就留空不编造
+        if(emptyIds.length&&!retryRound){
+          const byId=new Map(batch.map(x=>[x.i,x]));
+          const again=emptyIds.map(id=>byId.get(id)).filter(Boolean);
+          $('aiState').textContent=`空标签 ${again.length} 首，全批标完后重试中…`;
+          emptyIds=[];
+          for(let i=0;i<again.length;i+=50)emptyIds.push(...await send(again.slice(i,i+50)));
+        }
+        $('aiState').textContent=`本批标好 ${saved} 首，空标签 ${emptyIds.length} 首留空（没编造），还剩 ${Math.max(0,pool.length-batch.length)} 首，可继续点`;
+      }catch(e){$('aiState').textContent='标注失败：'+(e.message||'连不上本地服务');}
       $('aiRun').disabled=false;
     };
   })();
   const updBtn=document.getElementById('updBtn');
   if(updBtn)updBtn.onclick=async()=>{
-    const st=document.getElementById('updState');st.textContent='正在检查…';updBtn.disabled=true;
+    const st=document.getElementById('updState');
+    const px=encodeURIComponent(localStorage.getItem('updateProxy')||'');
+    // 更新不强制：已发现新版时，第二次点击才下载；不点就一直用当前版
+    if(updBtn.dataset.pending){
+      st.textContent='后台下载中…';updBtn.disabled=true;delete updBtn.dataset.pending;
+      try{await fetch('/api/update/apply?proxy='+px,{method:'POST'});watchUpdate();}
+      catch(e){st.textContent='下载失败，稍后再试';}
+      updBtn.disabled=false;updBtn.textContent='检查更新';return;
+    }
+    st.textContent='正在检查…';updBtn.disabled=true;
     try{
-      const px=encodeURIComponent(localStorage.getItem('updateProxy')||'');const j=await (await fetch('/api/update/check?proxy='+px)).json();
+      const j=await (await fetchTimeout('/api/update/check?proxy='+px,null,20000,'检查更新')).json();
       if(!j.ok){st.textContent=j.error;updBtn.disabled=false;return;}
       if(j.remote.version===window.APP_VERSION){st.textContent='已是最新版（'+j.remote.version+'）';updBtn.disabled=false;return;}
-      st.textContent='发现新版 '+j.remote.version+'，后台下载中…';
-      await fetch('/api/update/apply?proxy='+px,{method:'POST'});
-      updBtn.disabled=false;
-      watchUpdate();
+      st.textContent='发现新版 '+j.remote.version+'（可选，不强制更新）';
+      updBtn.dataset.pending=j.remote.version;updBtn.textContent='立即更新';updBtn.disabled=false;
     }catch(e){st.textContent='检查失败，稍后再试';updBtn.disabled=false;}
   };
   const audioDeviceRow=document.getElementById('audioDeviceRow');
@@ -2369,9 +2627,9 @@ function settingsView(){curView='settings';setTimeout(renderSwitchBox,50);
   const clr=document.getElementById('bgClear');
   if(clr)clr.onclick=()=>{localStorage.removeItem('bgImage');applyBg();settingsView();};
   const bb=document.getElementById('bgBlur');
-  if(bb)bb.addEventListener('input',e=>{localStorage.setItem('bgBlur',e.target.value);applyBg();});
+  if(bb)bb.addEventListener('input',e=>{safeSet('bgBlur',e.target.value);applyBg();});
   const bd=document.getElementById('bgDim');
-  if(bd)bd.addEventListener('input',e=>{localStorage.setItem('bgDim',e.target.value/100);applyBg();});
+  if(bd)bd.addEventListener('input',e=>{safeSet('bgDim',e.target.value/100);applyBg();});
   const lo=document.getElementById('setLogout');
   if(lo)lo.onclick=async()=>{localStorage.removeItem('libCache');await fetch('/api/logout');location.reload();};
   const li=document.getElementById('setLogin');
@@ -2512,6 +2770,7 @@ async function fetchTimeout(url,opts,ms,label){
   catch(e){if(e&&e.name==='AbortError')throw new Error((label||'请求')+'超时（'+Math.round(ms/1000)+'秒无响应），请检查网络后重试');throw e;}
   finally{clearTimeout(t);}
 }
+function safeSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}} // 容量满/隐私模式不抛错崩界面
 let _loadT0=0,_loadTimer=null,_stageOn=true,shellEntered=false,libHasData=false;
 let libSyncDone=false,discoverUid=null,showcaseUid=null; // 灵感/展示墙同账号只抽一次，同步回调不重抽
 function libBanner(text,isErr){
@@ -2661,8 +2920,8 @@ function applyLibrary(j,descById,colorById){
   loadAlbumMetaAndAnn();
   const pb=document.querySelector('[data-view="physical"]');
   if(pb)pb.style.display=''; // 实体收藏入口对所有账号保留
-  if(localMode&&myUid&&myUid!==1521422222&&phyState.uid!==String(myUid)){
-    physical=[];meta.physical=0;meta.vinyl=0; // 非本人账号绝不显示内嵌的他人实体收藏
+  if(localMode&&myUid&&myUid!==0&&phyState.uid!==String(myUid)){
+    physical=[];meta.physical=0;meta.vinyl=0; // 绝不显示他人的实体收藏
   }
 }
 async function fetchLibraryFresh(descById,colorById){
@@ -2672,7 +2931,7 @@ async function fetchLibraryFresh(descById,colorById){
   let j=await r.json().catch(()=>({}));
   if(r.ok&&Array.isArray(j.albums)){ // 缓存秒回（可能带后台刷新 jobId）
     applyLibrary(j,descById,colorById);rerenderLibView();
-    try{localStorage.setItem('libCache',JSON.stringify({uid:myUid,at:Date.now(),albums:j.albums,playlists:j.playlists||[]}));}catch(e){}
+    try{safeSet('libCache',JSON.stringify({uid:myUid,at:Date.now(),albums:j.albums,playlists:j.playlists||[]}));}catch(e){}
     if(!j.jobId)return j;
   }else if(!(r.ok&&j.jobId)){
     throw new Error(j.error||('服务器返回 '+r.status+'，请确认已替换最新 server.js 并重启应用'));
@@ -2701,7 +2960,7 @@ async function fetchLibraryFresh(descById,colorById){
   }
   if(!Array.isArray(j.albums))throw new Error('服务器返回的音乐库数据异常');
   applyLibrary(j,descById,colorById);
-  try{localStorage.setItem('libCache',JSON.stringify({uid:myUid,at:Date.now(),albums:j.albums,playlists:j.playlists||[]}));}catch(e){}
+  try{safeSet('libCache',JSON.stringify({uid:myUid,at:Date.now(),albums:j.albums,playlists:j.playlists||[]}));}catch(e){}
   return j;
 }
 async function loadLibrary(descById,colorById){
@@ -2779,7 +3038,7 @@ async function pluginLogin(pid){
   if(!clientId)return;
   const clientSecret=prompt(name+' 应用 Client Secret（只存本机）','');
   if(clientSecret===null)return;
-  localStorage.setItem(pid+'ClientId',clientId);
+  safeSet(pid+'ClientId',clientId);
   try{
     const j=await (await fetch('/api/plugin-auth?plugin='+pid+'&clientId='+encodeURIComponent(clientId)+'&clientSecret='+encodeURIComponent(clientSecret))).json();
     if(!j.ok){alert(j.error||'登录失败');return;}
@@ -3010,7 +3269,7 @@ async function applySinkId(id){
 }
 function clearSavedAudioDevice(){
   audioDeviceId='';audioDeviceLabel='系统默认设备';
-  try{localStorage.removeItem('audioDeviceId');localStorage.setItem('audioDeviceLabel',audioDeviceLabel);}catch(e){}
+  try{localStorage.removeItem('audioDeviceId');safeSet('audioDeviceLabel',audioDeviceLabel);}catch(e){}
   updateAudioDeviceUI();
 }
 async function fallbackToDefaultDevice(failedLabel){
@@ -3052,9 +3311,9 @@ async function selectAudioDevice(device,panel){
     audioDeviceId=device.deviceId||'';
     audioDeviceLabel=device.label||'系统默认设备';
     try{
-      if(audioDeviceId)localStorage.setItem('audioDeviceId',audioDeviceId);
+      if(audioDeviceId)safeSet('audioDeviceId',audioDeviceId);
       else localStorage.removeItem('audioDeviceId');
-      localStorage.setItem('audioDeviceLabel',audioDeviceLabel);
+      safeSet('audioDeviceLabel',audioDeviceLabel);
     }catch(e){}
     updateAudioDeviceUI();
     audioDeviceToast('已切换到「'+audioDeviceLabel+'」');
@@ -3700,7 +3959,7 @@ function bindSleepBtn(np,btn,variant){
 /* ===== 聚焦播放页：多界面框架（CDJ 碟机 / Apple Music / CD 播放器） =====
    npView 记忆在 localStorage；三界面共用 WA 引擎与同一套状态刷新，
    切换界面只重渲染 DOM，不动播放。 */
-let npView=(()=>{try{const v=localStorage.getItem('npView');return['cdj','apple','cd'].includes(v)?v:'apple';}catch(e){return 'apple';}})();
+let npView=(()=>{try{const v=localStorage.getItem('npView');return['cdj','apple','cd','material','fluent','carbon'].includes(v)?v:'apple';}catch(e){return 'apple';}})();
 function npTrack(){return (WA.cur&&WA.cur.track)||playQueue[queueIdx]||curSong||{name:'',artist:'',cover:''};}
 function npPosDur(){
   if(!WA.cur)return{pos:0,dur:0};
@@ -3738,16 +3997,19 @@ function closeNp(np,cb){
     if(cb)cb();},300);
 }
 function setNpView(v){
-  npView=['cdj','apple','cd'].includes(v)?v:'cdj';
-  try{localStorage.setItem('npView',npView);}catch(e){}
+  npView=['cdj','apple','cd','material','fluent','carbon'].includes(v)?v:'cdj';
+  try{safeSet('npView',npView);}catch(e){}
   const np=document.getElementById('nowPlaying');
   if(np&&!np.classList.contains('closing'))renderNp(np);
 }
-const NP_VIEWS=[['cdj','CDJ 碟机'],['apple','Apple Music'],['cd','CD 播放器']];
+const NP_VIEWS=[['cdj','CDJ 碟机'],['apple','Apple Music'],['cd','CD 播放器'],['material','Material 3'],['fluent','Fluent 2'],['carbon','Carbon']];
 function npViewPreview(v,coverUrl){
   const img=coverUrl?`<img referrerpolicy="no-referrer" src="${cover(coverUrl,160)}" alt="">`:'';
   if(v==='cdj')return `<div class="np-prev np-prev-cdj"><div class="np-prev-screen">${img}<i></i><i></i></div><div class="np-prev-hotcues"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="np-prev-jog">${img}</div><div class="np-prev-meter"><i></i><i></i><i></i><i></i><i></i></div></div>`;
   if(v==='apple')return `<div class="np-prev np-prev-apple"><div class="np-prev-am-bg">${img}</div><div class="np-prev-am-cover">${img}</div><div class="np-prev-am-lines"><i></i><i></i><i></i></div><div class="np-prev-am-queue"><i></i><i></i><i></i><i></i></div></div>`;
+  if(v==='material')return `<div class="np-prev np-prev-material"><div class="np-prev-m3-cover">${img}</div><div class="np-prev-m3-chips"><i></i><i></i></div><div class="np-prev-m3-lines"><i></i><i></i></div><div class="np-prev-m3-fab"></div></div>`;
+  if(v==='fluent')return `<div class="np-prev np-prev-fluent"><div class="np-prev-fl-bar"><i></i><i></i><i></i></div><div class="np-prev-fl-cover">${img}</div><div class="np-prev-fl-lines"><i></i><i></i><i></i></div><div class="np-prev-fl-play"></div></div>`;
+  if(v==='carbon')return `<div class="np-prev np-prev-carbon"><div class="np-prev-cb-bar"></div><div class="np-prev-cb-cover">${img}</div><div class="np-prev-cb-rows"><i></i><i></i><i></i><i></i></div></div>`;
   return `<div class="np-prev np-prev-cd"><div class="np-prev-cd-disc">${img}</div><div class="np-prev-vfd"><i></i><i></i></div><div class="np-prev-cd-keys"><i></i><i></i><i></i><i></i></div></div>`;
 }
 function npViewMenu(np,btn){
@@ -3759,7 +4021,7 @@ function npViewMenu(np,btn){
     `<button data-npview="${v}" class="np-view-card${v===npView?' on':''}" aria-label="切换到${label}">${npViewPreview(v,coverUrl)}<span class="np-view-card-name">${label}</span>${v===npView?'<em>当前</em>':''}</button>`).join('')+'</div>';
   np.appendChild(menu);
   const r=btn.getBoundingClientRect(),nr=np.getBoundingClientRect();
-  const mw=Math.min(620,nr.width-24);
+  const mw=Math.min(760,nr.width-24);
   menu.style.width=mw+'px';
   menu.style.top=Math.max(12,Math.min(r.bottom-nr.top+10,nr.height-menu.offsetHeight-12))+'px';
   menu.style.left=Math.max(12,Math.min(r.left+r.width/2-nr.left-mw/2,nr.width-mw-12))+'px';
@@ -3786,7 +4048,7 @@ function renderNp(np){
   (np._timers||[]).forEach(t=>clearInterval(t));np._timers=[];
   np.dataset.view=npView;
   try{
-    if(npView==='apple')renderNpApple(np);else if(npView==='cd')renderNpCd(np);else renderNpCdj(np);
+    if(npView==='apple')renderNpApple(np);else if(npView==='cd')renderNpCd(np);else if(['material','fluent','carbon'].includes(npView))renderNpDesign(np,npView);else renderNpCdj(np);
   }catch(e){console.error('播放界面渲染失败',e);}
   bindNpCommon(np);
 }
@@ -3890,7 +4152,7 @@ function renderNpCdj(np){
             <div class="aslider" id="npSeek"><div class="as-buffered"></div><div class="as-fill"></div><div class="as-thumb"></div></div>
             <span class="pb-time" id="npDur">${fmtTime(WA.cur?WA.cur.dur:0)}</span></div>
         </div>
-        <div class="cdj-hotcues"><button class="np-close" id="npClose" title="收起"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5 12 16.5 19 9.5"/></svg></button>${['A','B','C','D','E','F','G','H'].map(c=>`<button class="hotcue" tabindex="-1">${c}</button>`).join('')}<button class="hotcue hotcue-view" id="npViewBtn" title="切换播放界面（CDJ / Apple / CD）">VIEW</button><button class="hotcue hotcue-sleep" id="cdjSleepBtn" data-sleep-btn="cdj" title="睡眠定时：点击选择分钟"><span data-sleep-label>SLEEP</span></button><div class="np-dots" id="npDots" title="配色"><button data-scheme="white"></button><button data-scheme="black"></button><button data-scheme="glass"></button></div></div>
+        <div class="cdj-hotcues"><button class="np-close" id="npClose" title="收起"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5 12 16.5 19 9.5"/></svg></button>${['A','B','C','D','E','F','G','H'].map(c=>`<button class="hotcue" tabindex="-1">${c}</button>`).join('')}<button class="hotcue hotcue-view" id="npViewBtn" title="切换播放界面">VIEW</button><button class="hotcue hotcue-sleep" id="cdjSleepBtn" data-sleep-btn="cdj" title="睡眠定时：点击选择分钟"><span data-sleep-label>SLEEP</span></button><div class="np-dots" id="npDots" title="配色"><button data-scheme="white"></button><button data-scheme="black"></button><button data-scheme="glass"></button></div></div>
         <div class="deck-mid">
           <div class="cdj-jogwrap">
             <div class="cdj-ring" id="npRing"></div>
@@ -3918,7 +4180,7 @@ function renderNpCdj(np){
   bindSleepBtn(np,np.querySelector('#cdjSleepBtn'),'cdj');
   const applyScheme=sch=>{
     np.dataset.scheme=sch;
-    try{localStorage.setItem('cdjScheme',sch);}catch(e){}
+    try{safeSet('cdjScheme',sch);}catch(e){}
     np.querySelectorAll('#npDots button').forEach(b=>b.classList.toggle('on',b.dataset.scheme===sch));
   };
   applyScheme((()=>{try{return localStorage.getItem('cdjScheme')||'black';}catch(e){return 'black';}})());
@@ -4011,7 +4273,7 @@ function npAnnotationRows(t){
   if(an&&an.e!=null)rows.push(['能量',an.e+' / 10']);
   if(an&&an.g&&an.g.length)rows.push(['曲风',an.g.join(' / ')]);
   if(an&&an.m&&an.m.length)rows.push(['情绪',an.m.join(' · ')]);
-  if(alb&&alb[7])rows.push(['封面主色',alb[7]]);
+  if(an&&an.intro)rows.push(['介绍',an.intro]);if(an&&an.rd)rows.push(['发行时间',an.rd]);if(an&&an.lb)rows.push(['发行公司',an.lb]);if(alb&&alb[7])rows.push(['封面主色',alb[7]]);
   if(alb&&alb[4])rows.push(['封面',alb[4]]);
   if(playQueueSource)rows.push(['队列来源',playQueueSource]);
   return rows;
@@ -4077,7 +4339,7 @@ function renderNpApple(np){
     <div class="am">
       <div class="am-bg" id="amBg"></div>
       <button class="am-glass-btn am-close" id="npClose" title="收起播放界面" aria-label="收起播放界面">${AM_ICON.chev}<span>收起</span></button>
-      <button class="am-glass-btn am-switch" id="npViewBtn" title="切换播放界面（CDJ / Apple / CD）" aria-label="切换播放界面">${AM_ICON.disc}<span>界面</span></button>
+      <button class="am-glass-btn am-switch" id="npViewBtn" title="切换播放界面" aria-label="切换播放界面">${AM_ICON.disc}<span>界面</span></button>
       <div class="am-layout">
       <div class="am-main">
         <div class="am-coverwrap" id="amCoverWrap" title="点击封面切换歌词"><img class="am-cover" id="amCover" referrerpolicy="no-referrer" src="${track.cover?cover(track.cover,500):''}" alt=""></div>
@@ -4142,7 +4404,7 @@ function renderNpApple(np){
       if(an&&an.e!=null)rows.push(['能量',an.e+' / 10']);
       if(an&&an.g&&an.g.length)rows.push(['曲风',an.g.join(' / ')]);
       if(an&&an.m&&an.m.length)rows.push(['情绪',an.m.join(' · ')]);
-      if(alb&&alb[7])rows.push(['封面主色',alb[7]]);
+      if(an&&an.intro)rows.push(['介绍',an.intro]);if(an&&an.rd)rows.push(['发行时间',an.rd]);if(an&&an.lb)rows.push(['发行公司',an.lb]);if(alb&&alb[7])rows.push(['封面主色',alb[7]]);
       if(alb&&alb[4])rows.push(['封面',alb[4]]);
       if(playQueueSource)rows.push(['队列来源',playQueueSource]);
       body.innerHTML=rows.length?rows.map(r=>`<div class="am-lyr-row"><span>${esc(r[0])}</span><p>${esc(String(r[1]))}</p></div>`).join('')
@@ -4227,7 +4489,7 @@ function renderNpCd(np){
         <div class="cdp-topbar">
           <button class="cdp-smallbtn" id="npClose" title="收起播放界面">⏏ 收起</button>
           <div class="cdp-brand"><b>私人音乐库</b><span>COMPACT DISC PLAYER</span></div>
-          <button class="cdp-smallbtn cdp-display-btn" id="npViewBtn" title="切换播放界面（CDJ / Apple / CD）">DISPLAY</button>
+          <button class="cdp-smallbtn cdp-display-btn" id="npViewBtn" title="切换播放界面">DISPLAY</button>
         </div>
         <div class="cdp-face">
           <div class="cdp-window" id="cdpWindow" title="光盘窗口">
@@ -4377,6 +4639,142 @@ function renderNpCd(np){
     if(no)no.textContent='TRACK '+String(queueIdx+1).padStart(2,'0')+' / '+String(playQueue.length).padStart(2,'0');
   };
 }
+/* ---- 界面四/五/六：Material 3 / Fluent 2 / Carbon（大厂 UI 参照） ---- */
+function renderNpDesign(np,kind){
+  const track=npTrack();
+  np.removeAttribute('data-scheme');
+  const P={material:['Material 3','正在播放'],fluent:['Fluent 2','正在播放'],carbon:['Carbon','NOW PLAYING']}[kind];
+  np.innerHTML=`
+  <div class="npd npd-${kind}">
+    <div class="npd-topbar">
+      <button class="npd-topbtn" id="npClose" title="收起播放界面">${AM_ICON.chev}<span>收起</span></button>
+      <div class="npd-toptitle"><b>${P[1]}</b><span>${P[0]}</span></div>
+      <button class="npd-topbtn npd-viewbtn" id="npViewBtn" title="切换播放界面">${AM_ICON.disc}<span>界面</span></button>
+    </div>
+    ${kind==='carbon'?`<div class="npd-batchbar"><span>已选择 1 项</span><span class="npd-batch-actions">标注&nbsp;&nbsp;队列&nbsp;&nbsp;模式</span></div>`:''}
+    ${kind==='fluent'?`<div class="npd-pivot"><span class="on">正在播放</span><span>播放列表</span><span>标注信息</span></div>`:''}
+    <div class="npd-body">
+      <section class="npd-main">
+        <div class="npd-hero">
+          <div class="npd-coverwrap" id="npdCoverWrap" title="点击封面播放 / 暂停"><img class="npd-cover" id="npdCover" referrerpolicy="no-referrer" src="${track.cover?cover(track.cover,500):''}" alt=""></div>
+          <div class="npd-meta">
+            <h1 id="npdTitle">${esc(track.name||'')}</h1>
+            <p class="np-artist npd-artist"><span id="npArtist"></span><span id="npAlbumWrap"></span></p>
+            <div class="npd-chips" id="npdChips"></div>
+          </div>
+        </div>
+        <div class="npd-seekwrap">
+          <div class="aslider npd-seek" id="npSeek"><div class="as-buffered"></div><div class="as-fill"></div><div class="as-thumb"></div></div>
+          <div class="npd-times"><span id="npCur">0:00</span><span id="npRemain">-0:00</span></div>
+          <span id="npDur" style="display:none"></span>
+        </div>
+        <div class="npd-ctl">
+          <button class="npd-ctl-btn" id="npPrev" title="上一首" aria-label="上一首">${AM_ICON.prev}</button>
+          <button class="npd-ctl-btn npd-play" id="npPlay" title="播放 / 暂停" aria-label="播放 / 暂停"></button>
+          <button class="npd-ctl-btn" id="npNext" title="下一首" aria-label="下一首">${AM_ICON.next}</button>
+        </div>
+        <div class="npd-volrow"><span>音量</span><span class="npd-vol-ic">${AM_ICON.volLo}</span>
+          <div class="aslider npd-vol" id="npVol" title="拖动调节音量"><div class="as-fill"></div><div class="as-thumb"></div></div>
+          <span class="npd-vol-ic">${AM_ICON.volHi}</span></div>
+        <div class="npd-tools">
+          <button class="npd-tool" id="npdAnnBtn">${AM_ICON.lyrics}<span>标注信息</span></button>
+          <button class="npd-tool" id="npdQueueBtn">${AM_ICON.queue}<span>播放列表</span></button>
+          <button class="npd-tool" id="npdModeBtn">${AM_ICON.repeat}<span id="npdModeLabel">顺序播放</span></button>
+          <button class="npd-tool" id="npdSleepBtn" data-sleep-btn="${kind}">${AM_ICON.moon}<span data-sleep-label>睡眠定时</span></button>
+        </div>
+      </section>
+      <aside class="npd-queue-panel" id="npdQueuePanel" aria-label="播放列表">
+        <div class="npd-queue-head"><div><b>播放列表</b>${playQueueSource?`<span>${esc(playQueueSource)}</span>`:''}</div><span class="npd-queue-count">${playQueue.length} 首</span></div>
+        <div class="npd-queue-list" id="npQueue">${queueListHTML()}</div>
+      </aside>
+    </div>
+    <div class="npd-sheet" id="npdSheet">
+      <div class="npd-sheet-head"><b>标注信息</b><button class="npd-sheet-x" data-npd-close>✕ 关闭</button></div>
+      <div id="npdAnnBody"></div>
+    </div>
+  </div>`;
+  bindNpViewBtn(np);
+  const root=np.querySelector('.npd');
+  const applyTrack=t=>{
+    const sheet=np.querySelector('#npdSheet');
+    if(sheet&&np._npdInit){sheet.classList.remove('open');
+      const b=np.querySelector('#npdAnnBtn');if(b)b.classList.remove('on');}
+    np._npdInit=true;
+    const title=np.querySelector('#npdTitle');if(title)title.textContent=t.name||'';
+    const img=np.querySelector('#npdCover');
+    if(img){img.src=t.cover?cover(t.cover,500):'';img.style.visibility=t.cover?'visible':'hidden';}
+    root.style.setProperty('--npd-seed',amColorOf(t));
+    const rows=npAnnotationRows(t);
+    const chips=np.querySelector('#npdChips');
+    if(chips)chips.innerHTML=rows.slice(0,4).map(r=>`<span class="npd-chip"><i>${esc(r[0])}</i>${esc(String(r[1]))}</span>`).join('');
+    const body=np.querySelector('#npdAnnBody');
+    if(body)body.innerHTML=rows.length?rows.map(r=>`<div class="npd-ann-row"><span>${esc(r[0])}</span><p>${esc(String(r[1]))}</p></div>`).join('')
+      :'<p class="npd-ann-empty">这首还没有标注信息</p>';
+  };
+  applyTrack(track);
+  np._onTrack=applyTrack;
+  const syncMode=()=>{
+    const btn=np.querySelector('#npdModeBtn');
+    const label={seq:'顺序播放',loop:'列表循环',one:'单曲循环'}[playMode];
+    btn.classList.toggle('on',playMode!=='seq');
+    btn.title='当前：'+label+'，点击切换播放模式';
+    np.querySelector('#npdModeLabel').textContent=label;
+  };
+  syncMode();
+  np.querySelector('#npdModeBtn').onclick=()=>{cyclePlayMode();syncMode();};
+  bindSleepBtn(np,np.querySelector('#npdSleepBtn'),kind);
+  const sheet=np.querySelector('#npdSheet');
+  const closeSheet=()=>{sheet.classList.remove('open');np.querySelector('#npdAnnBtn').classList.remove('on');};
+  np.querySelector('#npdAnnBtn').onclick=e=>{
+    const open=!sheet.classList.contains('open');closeSheet();
+    if(open){sheet.classList.add('open');e.currentTarget.classList.add('on');}
+  };
+  np.querySelector('[data-npd-close]').onclick=closeSheet;
+  np.querySelector('#npdQueueBtn').onclick=()=>{
+    closeSheet();
+    const panel=np.querySelector('#npdQueuePanel');
+    scrollQueueToCurrent(np.querySelector('#npQueue'),true);
+    if(panel){panel.classList.remove('flash');void panel.offsetWidth;panel.classList.add('flash');
+      setTimeout(()=>panel.classList.remove('flash'),900);}
+  };
+  bindPress(np.querySelector('#npdCoverWrap'),()=>togglePlay());
+  requestAnimationFrame(()=>scrollQueueToCurrent(np.querySelector('#npQueue')));
+  np._onTick=()=>{root.classList.toggle('playing',!!WA.playing);};
+}
+
+/* build62 音量槽滚轮调节（悬停槽位滚动，同步两处滑杆） */
+document.addEventListener('wheel',e=>{
+  const el=e.target&&e.target.closest?e.target.closest('#npVol,#pbVol'):null;
+  if(!el)return;
+  e.preventDefault();
+  waInit();
+  const cur=WA.gain?WA.gain.gain.value:1;
+  const v=Math.max(0,Math.min(1,cur+(e.deltaY<0?0.05:-0.05)));
+  if(WA.gain)WA.gain.gain.value=v;
+  if(WA.streamEl)WA.streamEl.volume=v;
+  document.querySelectorAll('#npVol,#pbVol').forEach(s=>setSlider(s,v));
+},{passive:false});
+
+/* build64 打开提示更新内容，不强制；设置里检查更新可更 */
+setTimeout(async()=>{
+  try{
+    if(!localMode||(typeof promoMode!=='undefined'&&promoMode))return;
+    const px=encodeURIComponent(localStorage.getItem('updateProxy')||'');
+    const j=await (await fetchTimeout('/api/update/check?proxy='+px,null,20000,'检查更新')).json();
+    if(!j.ok||!j.remote||!j.remote.version)return;
+    const num=v=>{const m=String(v).match(/\.(\d+)$/);return m?+m[1]:0;};
+    if(num(j.remote.version)<=num(window.APP_VERSION))return;
+    if(localStorage.getItem('updDismissed')===j.remote.version)return;
+    const box=document.createElement('div');box.id='updPrompt';
+    box.innerHTML='<b>发现新版</b><p></p><div class="row"><button data-later>稍后再说</button><button class="go" data-go>去设置更新</button></div>';
+    box.querySelector('p').textContent=(j.remote.note||j.remote.version)+'。更新不强制，不想更就先用着，设置里随时能检查更新。';
+    box.querySelector('[data-later]').onclick=()=>{
+      safeSet('updDismissed',j.remote.version);box.remove();};
+    box.querySelector('[data-go]').onclick=()=>{
+      box.remove();if(window.settingsView)window.settingsView();};
+    document.body.appendChild(box);
+  }catch(e){}
+},2500);
 document.addEventListener('keydown',e=>{
   if(e.code!=='Space')return;
   const tag=(e.target&&e.target.tagName)||'';
@@ -4740,7 +5138,7 @@ function renderScPick(){
     const c=showcaseCfg();c.custom=c.custom||[];c.mode='custom';
     const id=b.dataset.scPick;
     c.custom=c.custom.map(String).includes(id)?c.custom.filter(x=>String(x)!==id):[...c.custom,id];
-    localStorage.setItem('showcaseCfg',JSON.stringify(c));
+    safeSet('showcaseCfg',JSON.stringify(c));
     showcaseAlbums=null;renderShowcase();showcasePanelOpen=true;
     const p=document.getElementById('scPanel');if(p)p.hidden=false;
     renderScPick();
@@ -4781,7 +5179,7 @@ document.addEventListener('drop',e=>{
   if(fi<0||ti<0)return;
   ids.splice(ti,0,ids.splice(fi,1)[0]);
   const c=showcaseCfg();c.mode='custom';c.custom=ids;
-  localStorage.setItem('showcaseCfg',JSON.stringify(c));
+  safeSet('showcaseCfg',JSON.stringify(c));
   showcaseAlbums=null;renderShowcase();
 });
 
@@ -4837,19 +5235,19 @@ function renderShowcase(){
   showcaseAlbums.forEach(a=>{const im=new Image();im.referrerPolicy='no-referrer';im.src=cover(a[3],500);});
   const _panel=document.getElementById('scPanel');
   if(_panel){_panel.addEventListener('click',e=>e.stopPropagation());_panel.addEventListener('mousedown',e=>e.stopPropagation());}
-  wrap.querySelectorAll('[data-sc-color]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=showcaseCfg();c.mode='color';c.color=b.dataset.scColor;localStorage.setItem('showcaseCfg',JSON.stringify(c));showcaseAlbums=null;renderShowcase();showcasePanelOpen=true;const p=document.getElementById('scPanel');if(p)p.hidden=false;renderScPick();});
-  wrap.querySelectorAll('[data-sc-mode]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=showcaseCfg();c.mode=b.dataset.scMode;localStorage.setItem('showcaseCfg',JSON.stringify(c));showcaseAlbums=null;renderShowcase();showcasePanelOpen=true;const p=document.getElementById('scPanel');if(p)p.hidden=false;renderScPick();});
+  wrap.querySelectorAll('[data-sc-color]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=showcaseCfg();c.mode='color';c.color=b.dataset.scColor;safeSet('showcaseCfg',JSON.stringify(c));showcaseAlbums=null;renderShowcase();showcasePanelOpen=true;const p=document.getElementById('scPanel');if(p)p.hidden=false;renderScPick();});
+  wrap.querySelectorAll('[data-sc-mode]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=showcaseCfg();c.mode=b.dataset.scMode;safeSet('showcaseCfg',JSON.stringify(c));showcaseAlbums=null;renderShowcase();showcasePanelOpen=true;const p=document.getElementById('scPanel');if(p)p.hidden=false;renderScPick();});
   const _scr=document.getElementById('scRefresh');if(_scr)_scr.onclick=e=>{e.stopPropagation();pickShowcase(cfg.count,false);showcasePickedCount=cfg.count;showcaseUid=myUid||0;renderShowcase();};
   document.getElementById('scCfgBtn').onclick=e=>{e.stopPropagation();showcasePanelOpen=!showcasePanelOpen;const _p=document.getElementById('scPanel');_p.hidden=!showcasePanelOpen;_p.style.display='';if(showcasePanelOpen)renderScPick();};
   const _scs=document.getElementById('scPickSearch');
   if(_scs)_scs.oninput=renderScPick;
   const _scc=document.getElementById('scPickClear');
-  if(_scc)_scc.onclick=e=>{e.stopPropagation();const c=showcaseCfg();c.custom=[];c.mode='random';localStorage.setItem('showcaseCfg',JSON.stringify(c));showcaseAlbums=null;renderShowcase();};
+  if(_scc)_scc.onclick=e=>{e.stopPropagation();const c=showcaseCfg();c.custom=[];c.mode='random';safeSet('showcaseCfg',JSON.stringify(c));showcaseAlbums=null;renderShowcase();};
   wrap.querySelectorAll('[data-sc-key]').forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     const c=showcaseCfg(),k=b.dataset.scKey;
     c[k]=k==='count'?+b.dataset.scVal:b.dataset.scVal;
-    localStorage.setItem('showcaseCfg',JSON.stringify(c));
+    safeSet('showcaseCfg',JSON.stringify(c));
     renderShowcase();
   });
   const stage=document.getElementById('scStage'),big=document.getElementById('scBig'),bigImg=document.getElementById('scBigImg');
@@ -5081,7 +5479,7 @@ function _pickDiscoverRaw(){
   const _catF=(_dc.cat&&_dc.cat!=='all')?_dc.cat:''; // 大类只过滤池子，主题照常轮换
   const hasBK=x=>x.b&&x.k;
   let pool=myAnn();
-  if(loggedIn&&myUid!==1521422222&&pool.length<8){pool=ann;} // 自己收藏里标注太少时用样本补齐灵感
+  if(loggedIn&&myUid!==0&&pool.length<8){pool=ann;} // 自己收藏里标注太少时用样本补齐灵感
   if(_catF){const _cp=pool.filter(x=>discBatchKey(x).startsWith(_catF));
     if(_cp.length>=8)pool=_cp;} // 同大类别内 11 主题多元轮换
   const tag=n=>n;
@@ -5119,8 +5517,8 @@ function _pickDiscoverRaw(){
 }
 /* ===== 网页展示版宣传页：仅无本地服务（公开站）生效，app 登录模式不走这里 ===== */
 let promoMode=false;
-const PROMO_DL='https://github.com/shalangbaizi/intn9-music-warehouse/releases/tag/v1.0';
-const PROMO_ZIP='https://github.com/shalangbaizi/intn9-music-warehouse/releases/download/v1.0/PrivateMusicLibrary.zip';
+const PROMO_DL='https://github.com/intN9/intn9-music-warehouse/releases/latest';
+const PROMO_ZIP='https://github.com/intN9/intn9-music-warehouse/releases/download/v1.02/PrivateMusicLibrary-win-x64.zip';
 function enterPromo(){
   promoMode=true;stopLoadStage();
   document.body.classList.add('promo-mode');
@@ -5289,7 +5687,7 @@ function promoView(){
 function discoverView(){
   if(promoMode){promoView();return;}
   if(discoverSongs&&discoverUid!==null&&String(discoverUid)!==String(myUid||0)){discoverSongs=null;discoverTheme='';discoverUid=null;}
-  const discWaiting=!discoverSongs&&loggedIn&&myUid!==1521422222&&!libSyncDone; // 无缓存且同步未完成先不抽，避免同步回调替换当前歌曲
+  const discWaiting=!discoverSongs&&loggedIn&&myUid!==0&&!libSyncDone; // 无缓存且同步未完成先不抽，避免同步回调替换当前歌曲
   if(!discoverSongs&&!discWaiting){const r=pickDiscover();discoverSongs=r.songs;discoverTheme=r.title||r.name;discoverUid=myUid||0;}
   app.innerHTML=`<h1>灵感库</h1>
   <div id="showcaseWrap"></div>
@@ -5303,7 +5701,7 @@ function discoverView(){
   app.querySelectorAll('.pl').forEach(b=>b.onclick=()=>plDetail(+b.dataset.i));
   document.getElementById('discRefresh').onclick=()=>{const r=pickDiscover();discoverSongs=r.songs;discoverTheme=r.title||r.name;discoverUid=myUid||0;patchDiscover();};
   const _dcat=document.getElementById('discCat'),_dcnt=document.getElementById('discCount');
-  const _dsave=()=>{localStorage.setItem('discCfg',JSON.stringify({cat:_dcat.value,count:+_dcnt.value}));const r=pickDiscover();discoverSongs=r.songs;discoverTheme=r.title||r.name;patchDiscover();const t=document.getElementById('discTheme');if(t)t.textContent=discoverTheme;};
+  const _dsave=()=>{safeSet('discCfg',JSON.stringify({cat:_dcat.value,count:+_dcnt.value}));const r=pickDiscover();discoverSongs=r.songs;discoverTheme=r.title||r.name;patchDiscover();const t=document.getElementById('discTheme');if(t)t.textContent=discoverTheme;};
   if(_dcat)_dcat.onchange=_dsave;
   if(_dcnt)_dcnt.onchange=_dsave;
 }
@@ -5365,7 +5763,7 @@ function annView(){discoverView();return;/* tauri-121 标注专区已去掉 */
   const moodCount=new Map();pool.forEach(s=>(s.m||[]).forEach(m=>{const t=String(m).trim();if(/[\u4e00-\u9fff]/.test(t))moodCount.set(t,(moodCount.get(t)||0)+1)}));
   const moods=[...moodCount.entries()].filter(([,c])=>c>=20).sort((a,b)=>b[1]-a[1]).slice(0,300).map(([m])=>m);
   let list=pool,shown=0;const PAGE=100;
-  app.innerHTML=`<h1>标注专区</h1><p class="muted">${loggedIn&&myUid!==1521422222?'你的收藏自动带标注 · ':''}已标注 ${st.total.toLocaleString()} 首 · BPM 已标 ${st.bpm.toLocaleString()} · 调性已标 ${st.key.toLocaleString()}</p>${loggedIn?'<p class="muted">登录后软件会自动分析你的收藏，标注逐步补齐：BPM、调性、能量自动补（标明「（自动）」），情绪和曲风可接 AI 批量补。刚登录标注不多是正常的，不是空的——总览页的标注进度卡会显示正在为你的库标注。</p>':''}
+  app.innerHTML=`<h1>标注专区</h1><p class="muted">${loggedIn&&myUid!==0?'你的收藏自动带标注 · ':''}已标注 ${st.total.toLocaleString()} 首 · BPM 已标 ${st.bpm.toLocaleString()} · 调性已标 ${st.key.toLocaleString()}</p>${loggedIn?'<p class="muted">登录后软件会自动分析你的收藏，标注逐步补齐：BPM、调性、能量自动补（标明「（自动）」），情绪和曲风可接 AI 批量补。刚登录标注不多是正常的，不是空的——总览页的标注进度卡会显示正在为你的库标注。</p>':''}
   <div class="toolbar"><input id="q" type="search" placeholder="搜歌名 / 艺人 / 专辑">
   <select id="mood"><option value="">全部情绪</option>${moods.map(m=>`<option>${esc(m)}</option>`).join('')}</select>
   <select id="sort"><option value="">默认顺序</option><option value="bpm">BPM 从低到高</option><option value="bpmDesc">BPM 从高到低</option><option value="energy">能量从高到低</option><option value="energyAsc">能量从低到高</option></select>
@@ -5486,9 +5884,9 @@ function phyDetail(x){recordNav({type:'phy'});
   <p class="muted">网易云暂无对应专辑，曲目不可用。${x.discogsId?` <a href="https://www.discogs.com/release/${+x.discogsId}" target="_blank" rel="noopener">在 Discogs 查看</a>`:''}</p></div></div>`;
   bindBack();(document.body.scrollTop=0,window.scrollTo(0,0));
 }
-function phyIsOwner(){return !localMode||myUid===1521422222;} // 公开站展示与本人用内嵌 137 张
+function phyIsOwner(){return !localMode||myUid===0;} // 公开源码不内嵌任何人的实体收藏，填 Discogs 同步自己的
 function phyApplyItems(username,items){
-  // 尽量匹配本人网易云收藏专辑，点开直接看曲目/播放
+  // 尽量匹配自己的网易云收藏专辑，点开直接看曲目/播放
   const byName=new Map();
   albums.forEach(a=>{const k=String(a[0]||'').toLowerCase();if(!byName.has(k))byName.set(k,[]);byName.get(k).push(a);});
   items.forEach(x=>{
@@ -5805,7 +6203,7 @@ function addToPlaylist(songId){
 async function loadOnlineSearch(qRaw){
   const box=document.getElementById('onlineBox');if(!box)return;
   try{
-    const j=await (await fetch('/api/search-online?q='+encodeURIComponent(qRaw))).json();
+    const j=await (await fetchTimeout('/api/search-online?q='+encodeURIComponent(qRaw),null,20000,'在线搜索')).json();
     if(!j.ok){box.innerHTML='<p class="muted">在线搜索：'+esc(j.error||'失败')+'</p>';return;}
     const songs=j.result.songs||[],albums2=j.result.albums||[];
     window._onlineSongs=songs;
@@ -5996,7 +6394,7 @@ moveChrome();syncVars();tlTick();
       if(col){c.mode='color';c.color=col.dataset.scColor;}
       if(mode){c.mode=mode.dataset.scMode;}
       if(key){c[key.dataset.scKey]=key.dataset.scKey==='count'?+key.dataset.scVal:key.dataset.scVal;}
-      localStorage.setItem('showcaseCfg',JSON.stringify(c));
+      safeSet('showcaseCfg',JSON.stringify(c));
       var panel=document.getElementById('scPanel');
       if(panel){
         panel.querySelectorAll('[data-sc-color]').forEach(function(b){
