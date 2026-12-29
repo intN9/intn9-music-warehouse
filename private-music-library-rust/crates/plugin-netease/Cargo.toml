@@ -1,0 +1,17 @@
+[package]
+name = "pml-plugin-netease"
+version = "0.1.0"
+edition = "2021"
+description = "私人音乐库 · 网易云数据源插件（第一个数据源插件）"
+
+[dependencies]
+pml-plugin-api = { path = "../plugin-api" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+ureq = { workspace = true }
+percent-encoding = { workspace = true }
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc"] }
+base64 = "0.22"
+rand = "0.8"
+num-bigint = "0.4"
