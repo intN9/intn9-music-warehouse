@@ -1,0 +1,21 @@
+name: gzip-hotupdate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["index.html", "app-index.html"]
+permissions:
+  contents: write
+jobs:
+  gzip:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: gzip -9 -k -f index.html app-index.html
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html.gz app-index.html.gz
+          git diff --cached --quiet || git commit -m "build63: 重新打包热更新 gz [skip ci]"
+          git push
