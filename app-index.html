@@ -2412,7 +2412,7 @@ input[type=range]::-webkit-slider-thumb{box-shadow:0 0 12px color-mix(in srgb,va
 
 /* build69 队列动画占位预览同几何滚动 */
 </style>
-<script>window.APP_VERSION="20261229.70";</script></head>
+<script>window.APP_VERSION="20261229.71";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
@@ -3690,6 +3690,11 @@ function fmtTime(s){if(!isFinite(s))return'0:00';s=Math.floor(s);return Math.flo
 let seekDragging=false,nextPrimed=false;
 function setSlider(el,r){
   r=Math.max(0,Math.min(1,r||0));
+  if(el.dataset&&el.dataset.vertical){
+    el.querySelector('.as-fill').style.height=(r*100)+'%';
+    el.querySelector('.as-thumb').style.bottom=(r*100)+'%';
+    return;
+  }
   el.querySelector('.as-fill').style.width=(r*100)+'%';
   el.querySelector('.as-thumb').style.left=(r*100)+'%';
 }
@@ -3718,6 +3723,8 @@ function setSeekSlider(el,r){
 function makeSlider(el,onSet,onDrag){
   function ratio(e){
     const rect=el.getBoundingClientRect();
+    if(el.dataset&&el.dataset.vertical)
+      return Math.max(0,Math.min(1,1-(e.clientY-rect.top)/rect.height));
     return Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
   }
   el.addEventListener('pointerdown',e=>{
@@ -3749,6 +3756,12 @@ function waInit(){
   WA.mute=WA.ctx.createGain();WA.mute.gain.value=WA.want?1:0;
   WA.analyser=WA.ctx.createAnalyser();WA.analyser.fftSize=256;
   WA.gain.connect(WA.mute);WA.mute.connect(WA.analyser);WA.analyser.connect(WA.ctx.destination);
+  try{ /* 示波器真XY: 左右声道分离时域分析(不接输出,零听感影响) */
+    const split=WA.ctx.createChannelSplitter(2);
+    WA.analyserL=WA.ctx.createAnalyser();WA.analyserL.fftSize=1024;WA.analyserL.smoothingTimeConstant=0;
+    WA.analyserR=WA.ctx.createAnalyser();WA.analyserR.fftSize=1024;WA.analyserR.smoothingTimeConstant=0;
+    WA.mute.connect(split);split.connect(WA.analyserL,0);split.connect(WA.analyserR,1);
+  }catch(e){}
   if(audioDeviceId)applyAudioDevice(audioDeviceId,{createContext:false,fallback:true});
 }
 
@@ -4137,6 +4150,7 @@ function waSetPlaying(want){
     /* streamEl.src 为空=切歌防抖中，startStream 到点会按 WA.want 起播 */
   }
   waSyncPlayUI();
+  if(typeof reportNowPlaying==='function')setTimeout(reportNowPlaying,60);
   return Promise.resolve();
 }
 function togglePlay(){
@@ -4395,6 +4409,7 @@ async function waPlay(track,idx,offset,keepState){
 }
 async function waSeek(ratio){
   if(!WA.cur)return;
+  setTimeout(()=>{if(typeof reportNowPlaying==='function')reportNowPlaying();},350);
   if(WA.cur.stream&&WA.cur.fullBuffer&&!WA.want)waConvertCurToBuffer();
   if(WA.cur.buffer){
     /* 整轨已在本地：暂停只挪冻结位置，播放从新位置重启 buffer，不重新拉流 */
@@ -4667,10 +4682,11 @@ function renderNpScope(np){
         <div class="scope-side">
           <div><div class="scope-knobwrap"><span class="scope-tick"></span><div class="scope-knob"><i></i></div></div><div class="scope-label">INTENSITY</div></div>
           <div><div class="scope-knobwrap"><span class="scope-tick"></span><div class="scope-knob"><i></i></div></div><div class="scope-label">FOCUS</div></div><div><div class="scope-toggle"><i></i></div><div class="scope-label">POWER</div></div><div><div class="scope-toggle"><i></i></div><div class="scope-label">XY / YT</div></div>
-          <div class="scope-leds"><span class="scope-led power"></span><span class="scope-label">POWER</span><span class="scope-led signal"></span><span class="scope-label">SIGNAL</span></div><div class="scope-meta"><img class="scope-cover" id="scopeCover" referrerpolicy="no-referrer" src="${track.cover?cover(track.cover,160):''}" alt=""><div><h1 id="scopeTitle">${esc(track.name||'')}</h1>
-            <p class="np-artist"><span id="npArtist"></span><span id="npAlbumWrap"></span></p></div></div>
+          <div class="scope-leds"><span class="scope-led power"></span><span class="scope-label">POWER</span><span class="scope-led signal"></span><span class="scope-label">SIGNAL</span></div><div class="scope-vvol-wrap"><div class="aslider scope-vvol" id="npVol" data-vertical="1"><div class="as-fill"></div><div class="as-thumb"></div></div><div class="scope-label">VOLUME</div></div>
         </div>
       </div>
+      <div class="scope-nameplate scope-meta"><img class="scope-cover" id="scopeCover" referrerpolicy="no-referrer" src="${track.cover?cover(track.cover,160):''}" alt=""><div class="scope-plate-text"><h1 id="scopeTitle">${esc(track.name||'')}</h1>
+            <p class="np-artist"><span id="npArtist"></span><span id="npAlbumWrap"></span></p></div><span class="scope-plate-brand">MODEL PML-71 · STEREO XY</span></div>
       <div class="scope-controls">
         <button class="scope-btn" id="npPrev">◀◀</button>
         <button class="scope-btn" id="npPlay">▶ / ❚❚</button>
@@ -4678,8 +4694,6 @@ function renderNpScope(np){
         <div class="scope-seekwrap"><span id="npCur">0:00</span>
           <div class="aslider" id="npSeek" style="flex:1"><div class="as-buffered"></div><div class="as-fill"></div><div class="as-thumb"></div></div>
           <span id="npDur">0:00</span></div>
-        <span class="scope-label">VOL</span>
-        <div class="aslider" id="npVol" style="width:110px"><div class="as-fill"></div><div class="as-thumb"></div></div>
       </div>
     </section>
     <aside class="scope-queue" aria-label="播放列表">
@@ -4692,44 +4706,49 @@ function renderNpScope(np){
   const cv=np.querySelector('#scopeCanvas'),cx=cv.getContext('2d');
   cx.fillStyle='#021008';cx.fillRect(0,0,cv.width,cv.height);
   /* 波形律动: Analyser真实电平驱动幅度/辉光, 无电平用BPM节拍脉冲模拟, 暂停收平 */
-  let phase=0,level=0;
-  const waveBuf=new Float32Array(256);
-  const draw=()=>{
+  let phase=0,level=0,lastDraw=0;
+  const bufL=new Float32Array(1024),bufR=new Float32Array(1024);
+  const draw=(now)=>{
     if(!document.contains(cv))return;
+    np._scopeRaf=requestAnimationFrame(draw);
+    if(now&&now-lastDraw<33)return; /* 30fps限帧低占用 */
+    lastDraw=now||performance.now();
     const W=cv.width,H=cv.height;
     const playing=(typeof WA!=='undefined'&&WA.playing);
-    let target=0;
-    if(playing){
-      if(typeof WA!=='undefined'&&WA.analyser){
-        WA.analyser.getFloatTimeDomainData(waveBuf);
-        let sq=0;for(let i=0;i<waveBuf.length;i++)sq+=waveBuf[i]*waveBuf[i];
-        target=Math.min(1,Math.sqrt(sq/waveBuf.length)*3.2);
-      }
-      if(target<0.03){ /* 无真实电平(流式未接分析器等): BPM节拍脉冲 */
-        let bpm=0,pos=0;
-        try{const ann=(typeof annById!=='undefined'&&WA.cur)?annById.get(WA.cur.track.id):null;
-          bpm=ann&&ann.b?ann.b:0;pos=npPosDur().pos;}catch(e){}
-        if(bpm){const beat=(pos*bpm/60)%1;target=0.35+0.65*Math.exp(-beat*5);}
-        else target=0.55+0.25*Math.sin(performance.now()/280);
-      }
+    let rms=0;
+    if(playing&&WA.analyserL&&WA.analyserR){
+      WA.analyserL.getFloatTimeDomainData(bufL);
+      WA.analyserR.getFloatTimeDomainData(bufR);
+      let sq=0;for(let i=0;i<1024;i+=4)sq+=bufL[i]*bufL[i]+bufR[i]*bufR[i];
+      rms=Math.sqrt(sq/512);
     }
-    level+=(target-level)*(target>level?0.5:0.12);
-    phase+=playing?0.03+level*0.05:0.004;
-    const amp=0.1+level*0.95;
-    cx.fillStyle='rgba(2,16,8,.20)';cx.fillRect(0,0,W,H);
-    cx.strokeStyle='rgba(90,255,180,.13)';cx.lineWidth=1;cx.beginPath();
+    const real=rms>0.004;
+    level+=((real?Math.min(1,rms*3.2):(playing?0.5:0))-level)*0.25;
+    phase+=playing?0.035+level*0.05:0.004;
+    cx.fillStyle='rgba(2,16,8,.14)';cx.fillRect(0,0,W,H); /* 荧光余辉衰减 */
+    cx.strokeStyle='rgba(90,255,180,.10)';cx.lineWidth=1;cx.beginPath();
     for(let i=1;i<10;i++){cx.moveTo(W*i/10,0);cx.lineTo(W*i/10,H);cx.moveTo(0,H*i/10);cx.lineTo(W,H*i/10);}
     cx.stroke();
-    cx.strokeStyle='#4dffb8';cx.lineWidth=1.8+level*1.4;cx.shadowColor='#2bff9d';cx.shadowBlur=6+level*22;
+    cx.strokeStyle='#4dffb8';cx.lineWidth=1.6+level*1.2;
+    cx.shadowColor='#2bff9d';cx.shadowBlur=5+level*16;
     cx.beginPath();
-    for(let i=0;i<=720;i++){
-      const t=i/720*Math.PI*2;
-      const x=W/2+Math.sin(2*t+phase)*W*.36*amp;
-      const y=H/2+Math.sin(3*t)*H*.36*amp;
-      if(i===0)cx.moveTo(x,y);else cx.lineTo(x,y);
+    if(real){ /* 左声道X 右声道Y, 1024降采样512点 */
+      const g=Math.min(2.6,0.85/Math.max(rms,0.05));
+      for(let i=0;i<1024;i+=2){
+        const x=W/2+Math.max(-1,Math.min(1,bufL[i]*g))*W*0.42;
+        const y=H/2-Math.max(-1,Math.min(1,bufR[i]*g))*H*0.42;
+        if(i===0)cx.moveTo(x,y);else cx.lineTo(x,y);
+      }
+    }else{ /* 无音频数据模拟兜底 */
+      const amp=playing?0.35+level*0.6:0.12;
+      for(let i=0;i<=512;i++){
+        const t=i/512*Math.PI*2;
+        const x=W/2+Math.sin(2*t+phase)*W*0.36*amp;
+        const y=H/2+Math.sin(3*t)*H*0.36*amp;
+        if(i===0)cx.moveTo(x,y);else cx.lineTo(x,y);
+      }
     }
     cx.stroke();cx.shadowBlur=0;
-    np._scopeRaf=requestAnimationFrame(draw);
   };
   draw();
 }
@@ -7284,9 +7303,14 @@ moveChrome();syncVars();tlTick();
 </script>
 <style>
 /* ===== build70 插件中心 ===== */
-.plg-frame{border:0;pointer-events:none;background:transparent}
-.plg-frame-bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-.plg-frame-player{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+/* build71 壁纸全屏铺满 */
+.plg-frame{border:0;pointer-events:none;background:transparent;display:block}
+.plg-frame-bg{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0}
+.plg-frame-player{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0}
+body.plg-bg-on{background:transparent}
+body.plg-bg-on main,body.plg-bg-on #detail,body.plg-bg-on footer{position:relative;z-index:1}
+#nowPlaying>*{position:relative;z-index:1}
+#nowPlaying>.plg-frame-player{position:absolute;z-index:0}
 .plg-card{border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;margin:10px 0;background:rgba(255,255,255,.04)}
 .plg-card h3{margin:0 0 4px;font-size:16px}
 .plg-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
@@ -7496,6 +7520,7 @@ const SHIM='<script>(function(){'
 +'else if(m.type==="mediaStatus")cbs.mediaStatus.forEach(function(f){f(m.data);});'
 +'else if(m.type==="props"&&listener&&listener.applyUserProperties)listener.applyUserProperties(m.data);'
 +'else if(m.type==="general"&&listener&&listener.applyGeneralProperties)listener.applyGeneralProperties(m.data);'
++'else if(m.type==="resize"){try{window.dispatchEvent(new Event("resize"));}catch(e){}}'
 +'}catch(e){}});'
 +'})();<\/script>';
 
@@ -7536,7 +7561,7 @@ async function buildSrcdoc(rec){
     }
   }
   // 内联脚本(垫片先注入到 head 末尾, 保证插件脚本前就绪)
-  html=html.replace(/<\/head>/i,SHIM+'</head>');
+  html=html.replace(/<\/head>/i,'<style>html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden}</style>'+SHIM+'</head>');
   if(html.indexOf('__pml')<0)html=SHIM+html;
   for(const m of [...html.matchAll(/<script[^>]+src=["']([^"']+)["'][^>]*>\s*<\/script>/gi)]){
     const rel=resolveRel(m[1]);
@@ -7601,19 +7626,23 @@ async function mount(rec){
   f.className='plg-frame '+(rec.place==='player'?'plg-frame-player':'plg-frame-bg');
   f.setAttribute('sandbox','allow-scripts');
   f.setAttribute('aria-hidden','true');
-  f.srcdoc=await buildSrcdoc(rec);
   frame=f;frameRec=rec;lastMediaKey='';
-  f.onload=()=>{sendAll(rec);setTimeout(()=>sendAll(rec),400);setTimeout(()=>sendAll(rec),1500);};
+  f.onload=()=>{sendAll(rec);post('resize',{w:innerWidth,h:innerHeight});
+    setTimeout(()=>{sendAll(rec);post('resize',{w:innerWidth,h:innerHeight});},400);
+    setTimeout(()=>sendAll(rec),1500);};
   if(rec.place==='player'){
     const np=$('nowPlaying');
     if(np)np.appendChild(f); // 播放界面没开时由观察器补挂
-  }else document.body.appendChild(f);
+  }else{document.body.appendChild(f);document.body.classList.add('plg-bg-on');}
+  f.srcdoc=await buildSrcdoc(rec);
   feedTimer=setInterval(feedTick,50);
 }
 function unmount(){
   if(feedTimer){clearInterval(feedTimer);feedTimer=null;}
   if(frame){frame.remove();frame=null;frameRec=null;}
+  document.body.classList.remove('plg-bg-on');
 }
+addEventListener('resize',()=>{if(frame)post('resize',{w:innerWidth,h:innerHeight});});
 async function refreshMount(){
   const all=await idbAll().catch(()=>[]);
   const rec=all.find(r=>r.enabled);
@@ -7738,5 +7767,97 @@ window.pluginsView=async function(){
 // 启动时恢复已启用的视觉插件(不阻塞首屏)
 setTimeout(()=>{refreshMount().catch(()=>{});},800);
 })();
-</script></body>
+</script><style>
+.scope-machine{overflow:hidden}
+.scope-machine::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+  background:
+    radial-gradient(26px 10px at 2% 1.5%,rgba(52,54,50,.85),transparent 70%),
+    radial-gradient(18px 8px at 97% 2%,rgba(52,54,50,.7),transparent 70%),
+    radial-gradient(30px 12px at 98.5% 97%,rgba(48,50,46,.8),transparent 70%),
+    radial-gradient(16px 9px at 1.5% 96%,rgba(52,54,50,.65),transparent 70%),
+    radial-gradient(9px 5px at 22% .6%,rgba(58,60,56,.55),transparent 70%),
+    radial-gradient(12px 6px at 74% 99.4%,rgba(58,60,56,.5),transparent 70%),
+    radial-gradient(420px 200px at 18% 8%,rgba(255,252,235,.16),transparent 70%),
+    radial-gradient(520px 260px at 88% 92%,rgba(96,92,74,.14),transparent 70%),
+    radial-gradient(300px 160px at 60% 30%,rgba(255,255,255,.07),transparent 70%),
+    linear-gradient(112deg,transparent 46%,rgba(255,255,255,.20) 46.15%,transparent 46.4%),
+    linear-gradient(96deg,transparent 71%,rgba(40,42,40,.22) 71.12%,transparent 71.35%),
+    linear-gradient(158deg,transparent 83%,rgba(255,255,255,.14) 83.1%,transparent 83.3%),
+    radial-gradient(120% 105% at 50% 45%,transparent 72%,rgba(30,30,26,.22) 100%)}
+.scope-machine::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:.5;
+  background:
+    radial-gradient(2px 2px at 12% 22%,rgba(60,58,50,.5),transparent 100%),
+    radial-gradient(2px 2px at 84% 16%,rgba(60,58,50,.45),transparent 100%),
+    radial-gradient(3px 2px at 66% 88%,rgba(60,58,50,.4),transparent 100%),
+    radial-gradient(2px 2px at 30% 94%,rgba(60,58,50,.45),transparent 100%),
+    radial-gradient(2px 2px at 93% 58%,rgba(60,58,50,.4),transparent 100%)}
+.scope-knob::before{content:"";position:absolute;inset:3px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 210deg,transparent 0 38%,rgba(235,238,230,.5) 47%,transparent 56% 100%);
+  -webkit-mask:radial-gradient(closest-side,transparent 78%,#000 82%);mask:radial-gradient(closest-side,transparent 78%,#000 82%)}
+.scope-knob::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(38% 30% at 32% 24%,rgba(255,255,255,.35),transparent 70%),
+    radial-gradient(20% 14% at 78% 82%,rgba(210,208,196,.28),transparent 70%)}
+.scope-btn{position:relative}
+.scope-btn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(14px 6px at 4% 8%,rgba(70,72,68,.35),transparent 70%),
+    radial-gradient(10px 5px at 96% 92%,rgba(70,72,68,.3),transparent 70%),
+    linear-gradient(100deg,transparent 62%,rgba(255,255,255,.16) 62.2%,transparent 62.6%)}
+.scope-brand b,.scope-label{opacity:.88}
+.scope-crt::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(90% 70% at 50% 110%,rgba(120,116,96,.13),transparent 60%),
+    radial-gradient(3px 2px at 18% 12%,rgba(200,205,190,.25),transparent 100%),
+    radial-gradient(2px 2px at 79% 20%,rgba(200,205,190,.2),transparent 100%)}
+</style><style>
+.scope{background:radial-gradient(900px 560px at 78% 6%,rgba(255,166,88,.14),transparent 60%),
+  radial-gradient(760px 520px at 12% 96%,rgba(255,140,66,.09),transparent 60%),
+  radial-gradient(680px 480px at 38% 42%,rgba(43,255,170,.07),transparent 65%)}
+.scope-machine{box-shadow:inset 0 1px 0 rgba(255,214,170,.55),inset 0 -2px 6px rgba(0,0,0,.3),
+  0 10px 0 -4px rgba(38,40,38,.9),0 14px 22px -6px rgba(0,0,0,.55),
+  0 34px 90px rgba(0,0,0,.65),0 0 90px rgba(43,255,170,.10)!important}
+.scope-crt{box-shadow:inset 0 0 90px rgba(60,255,170,.22),inset 0 0 26px rgba(0,0,0,.9),
+  inset 0 14px 34px rgba(255,255,255,.07),0 2px 0 rgba(255,255,255,.5),
+  0 0 46px rgba(43,255,170,.38),0 0 130px rgba(43,255,170,.20),0 10px 26px rgba(0,0,0,.35)!important}
+.scope-crt canvas{filter:saturate(1.25) brightness(1.08) drop-shadow(0 0 7px rgba(77,255,184,.65))}
+</style><style>
+.scope-nameplate{position:relative;display:flex;align-items:center;gap:16px;min-width:0;
+  padding:12px 34px;border-radius:6px;border:1px solid #777a72;
+  background:
+    radial-gradient(circle at 14px 50%,#e8eae4 0 3px,#8b8e86 4px 6px,#55584f 7px,transparent 8px),
+    radial-gradient(circle at calc(100% - 14px) 50%,#e8eae4 0 3px,#8b8e86 4px 6px,#55584f 7px,transparent 8px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,rgba(0,0,0,.05) 1px 2px,transparent 2px 4px),
+    linear-gradient(180deg,#d6d8d1,#b4b7ae 48%,#9ba098 52%,#c2c5bc);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 4px rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.28)}
+.scope-nameplate .scope-cover{width:52px;height:52px;flex:none;border-radius:4px;object-fit:cover;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 2px 5px rgba(0,0,0,.35)}
+.scope-plate-text{flex:1;min-width:0}
+.scope-nameplate h1{font-size:21px;margin:0 0 3px;color:#262926;letter-spacing:.02em;
+  text-shadow:0 1px 0 rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scope-nameplate .np-artist{margin:0;color:#3c403c;font-size:15px;text-shadow:0 1px 0 rgba(255,255,255,.55);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scope-nameplate .np-artist a{color:#3c403c}
+.scope-plate-brand{flex:none;font-size:11px;letter-spacing:.18em;color:#55584f;
+  text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.scope-vvol-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-height:120px}
+.scope .scope-vvol{flex:1;width:34px;min-width:34px;height:auto;min-height:110px}
+.scope .scope-vvol::before{left:50%;right:auto;top:0;bottom:0;width:10px;height:auto;margin:0 0 0 -5px;border-radius:5px}
+.scope .scope-vvol:hover::before,.scope .scope-vvol.dragging::before{width:10px;height:auto;margin:0 0 0 -5px}
+.scope .scope-vvol::after{left:calc(50% + 10px);right:auto;top:2px;bottom:2px;width:6px;height:auto;
+  background:repeating-linear-gradient(0deg,rgba(38,41,38,.75) 0 1px,transparent 1px 10%)}
+.scope .scope-vvol .as-fill{left:50%;top:auto;bottom:0;width:6px;height:0;margin:0 0 0 -3px;border-radius:3px}
+.scope .scope-vvol .as-thumb{left:50%;top:auto;transform:translate(-50%,50%)}
+.scope .scope-vvol:hover .as-thumb,.scope .scope-vvol.dragging .as-thumb{transform:translate(-50%,50%) scale(1.12)}
+#npVol.scope-vvol::after{top:2px;bottom:2px;left:calc(50% + 10px);right:auto}
+</style><style>
+.scope-machine{background:
+  radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.10),transparent 100%),
+  radial-gradient(1px 1px at 63% 34%,rgba(0,0,0,.08),transparent 100%),
+  radial-gradient(1px 1px at 84% 72%,rgba(255,255,255,.08),transparent 100%),
+  radial-gradient(1px 1px at 28% 86%,rgba(0,0,0,.07),transparent 100%),
+  linear-gradient(115deg,rgba(255,255,255,.42),rgba(255,255,255,0) 34%,rgba(0,0,0,.10) 80%,rgba(255,255,255,.18)),
+  linear-gradient(160deg,#dbddd6,#bcc0b8 45%,#a3a79f 80%,#c7cac2)!important}
+.scope-nameplate{background:
+  radial-gradient(circle at 14px 50%,#e8eae4 0 3px,#8b8e86 4px 6px,#55584f 7px,transparent 8px),
+  radial-gradient(circle at calc(100% - 14px) 50%,#e8eae4 0 3px,#8b8e86 4px 6px,#55584f 7px,transparent 8px),
+  linear-gradient(180deg,#d8dad3,#b7bab1 48%,#9ea29a 52%,#c5c8bf)}
+</style></body>
 </html>
