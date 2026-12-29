@@ -1,1 +1,1 @@
-{"version": "20261229.66", "optional": true, "sha256": "a836f6aad9d7034988df17cdfaafe5eeba3359075b09970aa2546322f2deeb0e", "note": "小更新：播放器左右成组居中，歌词/播放列表/标注同一位置；Material 3、Fluent 2、Carbon 界面按钮与窗口按钮同一排，封面排布照 Apple Music；播放器预览图重画；更新不强制，设置里检查更新可更"}
+{"version": "20261229.67", "optional": true, "sha256": "83c2a21787bc0de2c419c5991a42ef25780d5bd77613649ef33bcbab373d933a", "note": "小更新：滚动时侧边栏和底部播放栏不再变透明，顶栏搜索/歌词胶囊和窗口按钮一并修好；更新不强制，设置里检查更新可更"}

@@ -1973,7 +1973,7 @@ html.scrolling .top,html.scrolling #playerBar,html.scrolling .searchbox input,
 html.scrolling #titlebar,html.scrolling #backBtn,html.scrolling #topLyric{
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-/* ===== build66 播放器成组居中 / 顶栏同排 / 预览重画 / 三家照 Apple 排布 ===== */
+/* ===== build67 播放器成组居中 / 顶栏同排 / 预览重画 / 三家照 Apple 排布 ===== */
 /* 右栏统一几何：歌词/队列/标注同一位置，左栏+右栏成组居中，宽屏不散架 */
 #nowPlaying{--np-group:min(1176px,calc(100vw - 68px));--np-left:520px;--np-gap:56px;
   --np-right:calc(var(--np-group) - var(--np-left) - var(--np-gap));
@@ -2164,9 +2164,25 @@ html.scrolling #titlebar,html.scrolling #backBtn,html.scrolling #topLyric{
   box-shadow:0 3px 0 rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.24)}
 .pv-cd-keys i.play{background:linear-gradient(180deg,#315c3d,#1d3524)}
 
-/* build66 布局成组+顶栏同排+预览重画 */
+/* build67 布局成组+顶栏同排+预览重画 */
+
+/* ===== build67 滚动中固定层实底色兜底（关模糊不透底） ===== */
+/* 侧栏静止 rgba(30,30,32,.66)+blur30；滚动换 .94 实底，明暗一致 */
+html.scrolling .top{background:rgba(29,29,31,.94)!important}
+/* 底播放栏静止 rgba(44,44,46,.62)+blur32；滚动换 .94 实底 */
+html.scrolling #playerBar{background:rgba(40,40,42,.94)!important}
+/* 顶栏胶囊同类：搜索框/歌词胶囊/返回键静止 .66-.72+blur，滚动实底 */
+html.scrolling .searchbox input,html.scrolling #topLyric,
+html.scrolling #backBtn,html.scrolling #backHomeBtn{
+  background:rgba(40,40,42,.94)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* 窗口三键胶囊静止 .42+blur，之前没进滚动态名单，一并关模糊配实底 */
+html.scrolling #titlebar .tb-btns{background:rgba(30,30,34,.92)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* build67 滚动实底色 */
 </style>
-<script>window.APP_VERSION="20261229.66";</script></head>
+<script>window.APP_VERSION="20261229.67";</script></head>
 <body>
 <header class="top">
   <button id="avatarBtn" title="设置"><span id="avatarFallback">♪</span><img id="avatarImg" alt="" referrerpolicy="no-referrer" style="display:none"></button>
