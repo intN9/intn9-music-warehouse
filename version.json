@@ -1,9 +1,9 @@
 {
- "version": "20261231.123",
- "patch_id": "20261231.123",
+ "version": "20261231.124",
+ "patch_id": "20261231.124",
  "min_app_version": "20261231.118",
  "base_version": "20261231.118",
  "max_app_version": "20261231.999",
  "display": "V2.0 内测3修复版",
- "notes": ".123修复前端401统一处理"
+ "notes": ".124修复前端innerHTML未转义"
 }
