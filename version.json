@@ -1,9 +1,9 @@
 {
- "version": "20261231.124",
- "patch_id": "20261231.124",
+ "version": "20261231.125",
+ "patch_id": "20261231.125",
  "min_app_version": "20261231.118",
  "base_version": "20261231.118",
  "max_app_version": "20261231.999",
  "display": "V2.0 内测3修复版",
- "notes": ".124修复前端innerHTML未转义"
+ "notes": ".125修复下载兜底分支统一401"
 }
