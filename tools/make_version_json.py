@@ -9,16 +9,16 @@ sha256 是 app-index.html 解压后内容的 SHA256 hex；host 端 update_apply
       --note "更新说明" --out version.json
 
 不带 --out 时只把 JSON 打到 stdout，不写文件。
+正式候选应优先用 tools/pack_hotupdate.py，以保留 min/base/max 等现有字段并重建配套产物。
 传入 .gz 时自动解压后算哈希（与 host 口径一致），并在 stderr 提示。
 """
 import argparse
 import gzip
 import hashlib
 import json
-import re
 import sys
 
-APP_VERSION_RE = re.compile(r"""APP_VERSION\s*=\s*["']([^"']+)["']""")
+from pack_hotupdate import lf, validate_version_binding
 
 
 def load_payload(path: str) -> bytes:
@@ -26,8 +26,8 @@ def load_payload(path: str) -> bytes:
         raw = f.read()
     if path.endswith(".gz"):
         print(f"提示：{path} 是 gzip，已解压后计算 sha256", file=sys.stderr)
-        return gzip.decompress(raw)
-    return raw
+        return lf(gzip.decompress(raw))
+    return lf(raw)
 
 
 def main() -> int:
@@ -41,7 +41,7 @@ def main() -> int:
     ap.add_argument("--updated", default=None, help="可选：更新日期，写入 updated 字段")
     ap.add_argument("--out", default=None, help="输出路径；不带则只打印到 stdout")
     ap.add_argument("--allow-version-mismatch", action="store_true",
-                    help="文件内 APP_VERSION 与 --version 不一致时仍生成（默认报错拦截）")
+                    help="旧参数，已禁用；不再允许绕过版本一致性")
     args = ap.parse_args()
 
     try:
@@ -50,25 +50,18 @@ def main() -> int:
         print(f"错误：读不了 {args.app_index}：{e}", file=sys.stderr)
         return 1
 
-    # 与 host 端 validate_update_payload 同一口径，提前拦住发不出去的包
-    if not (200_000 <= len(data) < 2_000_000):
-        print(f"错误：文件大小 {len(data)} 字节不在 host 接受区间 [200000, 2000000)，"
-              "发出去也会被拒绝", file=sys.stderr)
+    if args.allow_version_mismatch:
+        print("错误：已禁用 --allow-version-mismatch，必须修正版本后再生成。", file=sys.stderr)
         return 1
-    text = data.decode("utf-8", errors="ignore")
-    for marker in ("私人音乐库", "/api/ann", "APP_VERSION"):
-        if marker not in text:
-            print(f"错误：文件缺少标记 {marker!r}，host 会拒绝这个更新包", file=sys.stderr)
-            return 1
-    m = APP_VERSION_RE.search(text)
-    file_version = m.group(1) if m else None
-    if file_version != args.version and not args.allow_version_mismatch:
-        print(f"错误：文件内 APP_VERSION={file_version!r} 与 --version {args.version!r} 不一致，"
-              "先改对再生成（确要强行生成加 --allow-version-mismatch）", file=sys.stderr)
+    try:
+        validate_version_binding(data, args.version, args.version)
+    except ValueError as e:
+        print(f"错误：{e}", file=sys.stderr)
         return 1
 
     manifest = {
         "version": args.version,
+        "patch_id": args.version,
         "sha256": hashlib.sha256(data).hexdigest(),
         "optional": args.optional,
         "note": args.note,

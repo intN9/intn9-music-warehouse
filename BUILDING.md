@@ -15,7 +15,7 @@ cargo tauri build --no-bundle
 ```
 
 与 CI（`.github/workflows/build-windows.yml`）完全相同的构建命令；
-打 `v*` tag、手动触发 workflow，或向 `main` 推送源码改动，
+`main` 的 PR、打 `v*` tag、手动触发 workflow，或 `main` 源码/热更新变更，
 都会在 GitHub Actions 公开构建。
 
 ## CI 还会跑的检查（本地可照跑）
@@ -24,6 +24,8 @@ cargo tauri build --no-bundle
 # 标注资产守卫：公开构建只能用空库占位（见 ANNOTATIONS.md）
 # 前端：内联 script 语法 + index.html.gz 与源码一致（需 node）
 python tools/check_frontend.py
+python -m unittest discover -s tools -p test_hotupdate_pack.py
+node --test tools/playback_regression.test.cjs
 # Rust 单元测试（host + 全部插件 workspace）
 cargo test --workspace --manifest-path private-music-library-rust/Cargo.toml
 # Clippy（当前只报告警告、不拦截构建，见 workflow 注释）
@@ -36,6 +38,11 @@ cargo clippy --workspace --all-targets --manifest-path private-music-library-rus
 前端源码是 `private-music-library-rust/assets/index.html`，
 改完跑 `python tools/pack_frontend.py` 重新生成内嵌用的
 `index.html.gz` 再构建；忘了打包，`tools/check_frontend.py` 会失败。
+
+## 热更新发布
+
+发布门禁、候选打包命令和完整包客户端方案见 [HOTUPDATE_RELEASE.md](HOTUPDATE_RELEASE.md)。
+PR 必须先通过 lint/build/hotupdate-gate，再等 Muse 核证与老板验收批准才可合并发布。
 
 ## 标注库
 
