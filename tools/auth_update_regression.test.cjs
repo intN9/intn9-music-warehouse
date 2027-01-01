@@ -145,6 +145,44 @@ test('QR 803 during explicit entry ping supersedes stale ping even with gate sti
   assert.equal(h.ctx.S.uid,'B');assert.equal(vm.runInContext('authEntryPending',h.ctx),false);
 });
 
+test('cancelled old QR in flight cannot suppress first genuine 401 after saved account switch',async()=>{
+  const h=authHarness(),oldPoll=h.ctx.api('/api/qr/check?plugin=netease');
+  h.ctx.platformLogin('bilibili');const login=h.els.get('#platSwitch').onclick();
+  h.requests[1].resolve(response(200,{ok:true}));await flush();
+  h.requests[2].resolve(response(200,{loggedIn:true,uid:'B',plugin:'bilibili'}));await login;
+  const current=h.start();h.requests.at(-1).resolve(response(401));await current;
+  assert.equal(h.ctx.S.logged,false,'first genuine new generation 401 must expire immediately');
+  h.requests[0].resolve(response(200,{code:801}));await oldPoll;
+  assert.equal(h.ctx.S.logged,false);assert.equal(h.gates,2); // saved login gate + expiry gate
+});
+
+test('after QR replacement transient ping 503 retries without becoming guest',async()=>{
+  const h=authHarness(),qr=h.ctx.api('/api/qr/check?plugin=netease');
+  h.requests[0].resolve(response(200,{code:803,uid:'B'}));await qr;
+  const entry=h.ctx.enterWithSession();h.requests.at(-1).resolve(response(503,{error:'temporary'}));await flush();
+  assert.equal(h.requests.length,3,'one immediate retry must happen');
+  h.requests.at(-1).resolve(response(200,{loggedIn:true,uid:'B',plugin:'netease'}));await entry;
+  assert.equal(h.ctx.S.uid,'B');assert.equal(h.ctx.S.logged,true);assert.equal(vm.runInContext('authEntryPending',h.ctx),false);
+});
+
+test('after QR replacement persistent ping failure remains recoverable and does not expose old account',async()=>{
+  const h=authHarness(),qr=h.ctx.api('/api/qr/check?plugin=netease');
+  h.requests[0].resolve(response(200,{code:803,uid:'B'}));await qr;
+  const entry=h.ctx.enterWithSession();h.requests.at(-1).resolve(response(503,{error:'temporary'}));await flush();
+  const retry=h.requests.at(-1);assert.equal(h.requests.length,3);retry.resolve(response(503,{error:'still unavailable'}));await entry;
+  assert.equal(vm.runInContext('authEntryPending',h.ctx),true);assert.equal(h.gates,1);
+  const recover=h.ctx.enterWithSession();h.requests.at(-1).resolve(response(200,{loggedIn:true,uid:'B',plugin:'netease'}));await recover;
+  assert.equal(h.ctx.S.uid,'B');assert.equal(vm.runInContext('authEntryPending',h.ctx),false);
+});
+
+test('verified guest ping after QR replacement clears old view and forces plugin render',async()=>{
+  const h=authHarness(),qr=h.ctx.api('/api/qr/check?plugin=netease');
+  h.requests[0].resolve(response(200,{code:803,uid:'B'}));await qr;
+  h.ctx.S.view='plugins';let rendered=false;h.ctx.go=view=>{assert.equal(h.ctx.S.view,'');assert.equal(view,'plugins');rendered=true};
+  const entry=h.ctx.enterWithSession();h.requests.at(-1).resolve(response(200,{loggedIn:false,uid:0}));await entry;
+  assert.equal(h.ctx.S.logged,false);assert.equal(rendered,true);assert.equal(vm.runInContext('authEntryPending',h.ctx),false);
+});
+
 test('token login success advances session generation and target token refusal preserves active account',async()=>{
   const h=authHarness(),old=h.start();
   const bad=h.ctx.testPost('/api/plugin-token-login',{plugin:'qq',token:'synthetic'});h.requests.at(-1).resolve(response(401,{error:'expired'}));await assert.rejects(bad,/expired/);
