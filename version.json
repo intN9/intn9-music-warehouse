@@ -5,6 +5,6 @@
  "base_version": "20261231.118",
  "max_app_version": "20991231.999",
  "display": "V2.0 内测3修复版",
- "notes": "nightly .168：修复收藏/新建歌单弹窗旧请求污染新窗口、关闭后筛选定时器访问已销毁DOM，以及重复提交创建/收藏。增加实际浏览器回归并纳入nightly CI；仅隔离nightly候选、不改视觉及Rust host、未正式发布。",
- "sha256": "0ab41985f63e85cbf98ba1c527de00427ee395337a048cce918ea1cb3606f1d1"
+ "notes": "nightly .168：修复收藏/新建歌单弹窗旧请求污染新窗口、关闭后筛选定时器访问已销毁DOM，以及重复提交创建/收藏。增加实际浏览器回归并纳入nightly CI；仅隔离nightly候选、不改视觉及Rust host、未正式发布。 二审补修：插件页延迟ping旧视图实例与导航生命周期保护。",
+ "sha256": "54c36376dabfdfa86b78033781bd3e172b1c7b03f04c96f5ce471a928a96f130"
 }

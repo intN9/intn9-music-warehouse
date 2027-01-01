@@ -3525,15 +3525,18 @@ function dgStateText(){const d=S.physical;
  return '已保存，重新同步不用再填 · 已同步 '+n+' 张实体专辑 · 上次同步 '+at+(S.dgSyncError?' · 自动同步失败：'+S.dgSyncError+'（已保留旧数据）':'')}
 async function viewPlugins(){const gen=userGen;
  $('#main').innerHTML=head('插件','PLUGINS','')+'<div id="plgBody" class="muted">加载中…</div>';
- let plugins=[];try{plugins=sortPlats(loginPlats((await api('/api/plugins')).plugins||[]))}catch(e){console.warn('插件列表加载失败',e)}
- if(gen!==userGen)return;
- let ai={};try{ai=await api('/api/ai/config')}catch(e){console.warn('AI配置读取',e)}
- if(gen!==userGen)return;
- try{const j=await api('/api/discogs');if(gen!==userGen)return;S.physical=j}catch(e){if(gen!==userGen)return;console.warn('实体收藏读取',e);if(e&&(e.code===401||e.status===401||/\b401\b/.test(String(e.message||''))))S.physical=null}
- if(gen!==userGen)return;
- const body=$('#plgBody');if(!body||S.view!=='plugins')return;
- platCache=plugins;try{const ping=await api('/api/ping',{},8000);if(gen!==userGen)return;savedPlats=ping.savedPlugins||savedPlats}catch(e){if(gen!==userGen)return;console.warn('已保存平台读取',e)}
- if(gen!==userGen)return;
+ const body=$('#plgBody');
+ // Each load belongs to its exact page instance; navigating away and back
+ // creates a new instance even when the account and view name are unchanged.
+ const live=()=>gen===userGen&&S.view==='plugins'&&body&&$('#plgBody')===body;
+ let plugins=[];try{plugins=sortPlats(loginPlats((await api('/api/plugins')).plugins||[]))}catch(e){if(!live())return;console.warn('插件列表加载失败',e)}
+ if(!live())return;
+ let ai={};try{ai=await api('/api/ai/config')}catch(e){if(!live())return;console.warn('AI配置读取',e)}
+ if(!live())return;
+ try{const j=await api('/api/discogs');if(!live())return;S.physical=j}catch(e){if(!live())return;console.warn('实体收藏读取',e);if(e&&(e.code===401||e.status===401||/\b401\b/.test(String(e.message||''))))S.physical=null}
+ if(!live())return;
+ try{const ping=await api('/api/ping',{},8000);if(!live())return;savedPlats=ping.savedPlugins||savedPlats}catch(e){if(!live())return;console.warn('已保存平台读取',e)}
+ if(!live())return;platCache=plugins;
  body.innerHTML='<section class="panel plgSec"><div class="sec">多平台接口</div><p class="muted" style="line-height:1.7;margin-bottom:14px">各平台独立登录、互不冲突。点任意接口可登录或切换；实验接口明说限制，不冒充可用。</p><div class="platGrid">'+plugins.map(p=>platCard(p,S.plugin||'')).join('')+'</div></section>'+
  '<section class="panel plgSec"><div class="sec">Discogs 实体收藏</div><p class="muted" style="line-height:1.7;margin-bottom:10px">Token 在 Discogs 网页版 Settings → Developers 生成（discogs.com/settings/developers），不是 App 里。</p>'+
  '<p class="muted" id="dgSaved" style="margin-bottom:10px">'+esc(dgStateText())+'</p>'+
@@ -3552,8 +3555,9 @@ async function viewPlugins(){const gen=userGen;
  '<div class="formrow"><label>Key</label><input class="txtin" id="aiKey" type="password" placeholder="'+(ai.hasKey?'已保存，重新同步不用再填':'未保存')+'"></div>'+
  '<div class="formrow"><button class="btn primary" id="aiSave">保存</button><button class="btn" id="aiTest">测试连接</button><button class="btn" id="aiRun">批量标注缺口</button></div><p class="muted" id="aiState"></p></section>';
  drawAllAsciiLogos();
- $$('#plgBody [data-plat]').forEach(b=>b.onclick=e=>{const actBtn=e.target.closest('.platAct'),iconBox=e.target.closest('.logoBox');if(!actBtn&&!iconBox)return;const pid=b.dataset.plat,p=(platCache||[]).find(x=>x.id===pid);platformLogin(pid,iconRect(pid),!actBtn&&isQrPlat(p))});
- $('#aiPreset').onchange=e=>{const[base,model]=e.target.value.split('|');if(base){$('#aiBase').value=base;$('#aiModel').value=model}};
+ const preset=body.querySelector('#aiPreset');if(!live()||!preset)return;
+ body.querySelectorAll('[data-plat]').forEach(b=>b.onclick=e=>{const actBtn=e.target.closest('.platAct'),iconBox=e.target.closest('.logoBox');if(!actBtn&&!iconBox)return;const pid=b.dataset.plat,p=(platCache||[]).find(x=>x.id===pid);platformLogin(pid,iconRect(pid),!actBtn&&isQrPlat(p))});
+ preset.onchange=e=>{const[base,model]=e.target.value.split('|');if(base){$('#aiBase').value=base;$('#aiModel').value=model}};
  const saveAi=async()=>{const baseUrl=$('#aiBase').value.trim(),model=$('#aiModel').value.trim();
   if(!baseUrl||!model)throw new Error('先选服务商，或填接口地址和模型');
   return post('/api/ai/config',{baseUrl,model,apiKey:$('#aiKey').value.trim()})};
