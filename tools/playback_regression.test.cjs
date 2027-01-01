@@ -168,3 +168,31 @@ test('logout/stop cancels a scheduled preload and clears both media elements', (
   assert.equal(h.timers.size,0);
   assert.ok(h.audioEls.every(el=>!el.src));
 });
+
+
+// The pointerdown event occurs before click; treat both Apple annotation
+// triggers as drawer controls so their click handlers can toggle exactly once.
+test('Apple fullscreen corner annotation action is exempt from outside dismissal', () => {
+  const annDrawer={style:{display:'block'},contains:()=>false};
+  const queueDrawer={style:{display:'none'},contains:()=>false};
+  let pointerdown;
+  const context=vm.createContext({
+    annSeq:10,
+    $:sel=>({'#annDrawer':annDrawer,'#queueDrawer':queueDrawer}[sel]),
+    document:{
+      addEventListener:(event,handler)=>{assert.equal(event,'pointerdown');pointerdown=handler;},
+      querySelector:()=>null
+    }
+  });
+  vm.runInContext(sourceBetween("document.addEventListener('pointerdown',e=>{\n for(const id of ['queueDrawer','annDrawer'])",
+    "document.addEventListener('contextmenu'"),context);
+  const target=id=>({closest:selector=>selector.split(',').includes('#'+id)?{}:null});
+  pointerdown({target:target('npAirBtn')});
+  assert.equal(annDrawer.style.display,'block','pointerdown must not steal the toggle from click');
+  assert.equal(context.annSeq,10,'pointerdown must not cancel an annotation request on its own control');
+  pointerdown({target:target('npAnnBtn')});
+  assert.equal(annDrawer.style.display,'block','existing annotation toggle remains exempt');
+  pointerdown({target:target('outside')});
+  assert.equal(annDrawer.style.display,'none','a real outside pointerdown still dismisses the drawer');
+  assert.equal(context.annSeq,11);
+});
