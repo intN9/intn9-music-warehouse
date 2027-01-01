@@ -1991,7 +1991,7 @@ function probeStream(t,br){return new Promise(resolve=>{let done=false;const fin
  fetch(streamUrl(t,br),{headers:{Range:'bytes=0-0'},cache:'no-store',signal:ctl?ctl.signal:undefined}).then(async r=>{clearTimeout(tm);let j={};const ct=r.headers.get('content-type')||'';if(r.status>=400||/json/i.test(ct)){try{j=await r.json()}catch(e){}}finish({status:r.status,error:(j&&(j.error||j.message))||''})}).catch(()=>{clearTimeout(tm);finish({status:0,error:''})})})}
 function failCurrent(seq,err){if(seq!==playSeq||failSeq===seq)return;failSeq=seq;const t=S.cur;if(!t)return;
  const seqNow=seq;probeStream(t,curBr).then(p=>{if(seqNow!==playSeq||!S.cur||S.cur!==t||failSeq!==seqNow)return;
-  if(p.status===401){if(S.logged)handleAuthExpired();return}
+  if(p.status===401&&S.logged){handleAuthExpired();return}
   const reason=audioFailReason(p);
   if(t.plugin!=='bilibili'&&curBr>128000){toast('《'+t.name+'》'+reason+'，正在回退到低音质重试…');
    const seq2=++playSeq;curBr=128000;failSeq=-1;try{audio.src=streamUrl(t,curBr);audio.load();resumeAudioCtx();const pr=audio.play();if(pr&&pr.catch)pr.catch(e2=>failCurrent(seq2,e2))}catch(e2){failCurrent(seq2,e2)}return}
