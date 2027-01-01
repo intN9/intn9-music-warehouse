@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["index.html", "app-index.html"]
+    paths: ["index.html", "app-index.html", "version.json"]
 permissions:
   contents: write
 jobs:
@@ -12,10 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: gzip -9 -k -f index.html app-index.html
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # 热更新根产物用确定性脚本重建（含 index-update.zip），避免 gz 与 zip 失配；
+      # 版本号不一致时脚本直接失败，不会把旧版本号的包推上 main。
+      - run: python tools/pack_hotupdate.py
+      - run: gzip -9 -k -f index.html
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html.gz app-index.html.gz
+          git add index.html.gz app-index.html.gz index-update.zip
           git diff --cached --quiet || git commit -m "build63: 重新打包热更新 gz [skip ci]"
           git push
