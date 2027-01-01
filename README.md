@@ -46,7 +46,7 @@ QQ 音乐、Apple Music、YouTube Music 没有可用的公开 API，走外部插
 - 你的收藏自动带标注：BPM、调性、情绪、能量、曲风逐首标注，登录后自动分析、逐步补齐
 - 封面描述与主色搜索
 - 灵感推荐：同大类别主题轮换，手动换一批
-- 六种播放界面：CDJ 碟机 / Apple Music / CD 播放器 / Material 3 / Fluent 2 / Carbon
+- 七种播放界面：CDJ 碟机 / Apple Music / CD 播放器 / Material 3 / Fluent 2 / Spotify / 示波器
 - 无缝播放、无损下载
 - 标注逐步补齐：BPM/调性/能量自动补，情绪/曲风/封面描述可接 AI
 - 插件化多平台：网易云、Discogs 已接入，Spotify/Deezer 等官方 API 平台以插件加上
@@ -60,7 +60,7 @@ QQ 音乐、Apple Music、YouTube Music 没有可用的公开 API，走外部插
 - **封面也能搜**：封面描述和主色分类，记不住歌名也能凭画面找到。
 - **灵感库**：专辑展示墙 + 主题灵感歌曲，每批同一大类别，不自动换歌，手动换一批。
 - **无缝无损**：整轨预载、采样级无缝衔接，默认最高无损，暂停继续加载，下载存 FLAC。
-- **多种播放界面**：CDJ 碟机 / Apple Music / CD 播放器 / Material 3 / Fluent 2 / Carbon，随时切换不断播。
+- **多种播放界面**：CDJ 碟机 / Apple Music / CD 播放器 / Material 3 / Fluent 2 / Spotify / 示波器，随时切换不断播。
 - **实体收藏**：实体专辑通过接入 Discogs 实现，填 Discogs 用户名和个人 token（只存本机）同步 CD 和黑胶。
 - **插件化多平台**：本体是管理器，平台是插件。已接入网易云、Discogs；Spotify、Deezer 等
   有官方 API 的主流平台都会以插件形式加上，QQ 音乐、Apple Music、YouTube Music 无可用公开 API，
