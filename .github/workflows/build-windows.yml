@@ -4,11 +4,11 @@ on:
   # PR 必过检查（lint / build）。不要给 pull_request 加 paths 过滤：
   # 分支保护要求的检查如果因路径过滤没被触发，PR 会一直等待。
   pull_request:
-    branches: ["main"]
+    branches: ["main", "nightly"]
   push:
     tags: ["v*"]
     # 热更新候选也必须构建与检查；直接 push main 不能替代 PR 验收。
-    branches: ["main"]
+    branches: ["main", "nightly"]
     paths:
       - "private-music-library-rust/**"
       - "private-music-library-tauri/**"
