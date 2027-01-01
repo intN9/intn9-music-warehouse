@@ -38,9 +38,15 @@
 
 ## CI / 分支保护说明
 
-- PR 必过检查（分支保护要求的 check 名）：`lint`、`build`
+- PR 必过检查（后续分支保护所需 check 名）：`lint`、`build`、`hotupdate-gate`
   （见 `.github/workflows/build-windows.yml`，由 `pull_request` 事件触发）。
 - `lint`：前端内联脚本语法 + `index.html.gz` 同步检查，加 Rust `clippy`。
   Clippy 目前只报告警告、不以 `-D warnings` 卡存量警告；编译错误/deny 级 lint 会失败。
 - `build`：Rust 单元测试 + `cargo tauri build --no-bundle` + 产物冒烟。
-- 分支保护（main 禁直推）需仓库管理员在 GitHub 设置中开启，清单见 `.github/BRANCH_PROTECTION.md`。
+- `hotupdate-gate`：同一候选 SHA 上的 lint/build 都成功后，验证清单 SHA256、
+  版本单调和所有产物，再独立重打包复验；不会自动写 main 或发布。
+- 热更新 PR 最新 head/base 和测试 merge SHA：
+- CI 三项运行链接（均须 success，不接受 skipped/cancelled）：
+- 热更新 PR 合并即发布；必须等 Muse 核证、老板批准，并核对 main 未变化。
+- 分支保护（main 禁直推）当前暂缓；需老板批准并在 GitHub 设置开启，
+  清单见 `.github/BRANCH_PROTECTION.md`。

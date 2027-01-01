@@ -7,14 +7,19 @@ on:
     branches: ["main"]
   push:
     tags: ["v*"]
-    # 源码改动推到 main 也构建验证；热更新文件（version.json 等）不在
-    # 下面路径里，不会触发整包构建。
+    # 热更新候选也必须构建与检查；直接 push main 不能替代 PR 验收。
     branches: ["main"]
     paths:
       - "private-music-library-rust/**"
       - "private-music-library-tauri/**"
       - "tools/**"
-      - ".github/workflows/build-windows.yml"
+      - ".github/workflows/**"
+      - "app-index.html"
+      - "app-index.html.gz"
+      - "index-update.zip"
+      - "index.html"
+      - "index.html.gz"
+      - "version.json"
 permissions:
   contents: read
 concurrency:
@@ -27,6 +32,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -37,6 +45,12 @@ jobs:
         run: python tools/check_frontend.py
         env:
           PYTHONUTF8: "1"
+      - name: Hot-update manifest/pack regression tests
+        run: python -m unittest discover -s tools -p test_hotupdate_pack.py
+        env:
+          PYTHONUTF8: "1"
+      - name: Muted playback regression tests (no audio device)
+        run: node --test tools/playback_regression.test.cjs
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -62,6 +76,9 @@ jobs:
       SIGNPATH_READY: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' && vars.SIGNPATH_PROJECT_SLUG != '' && vars.SIGNPATH_SIGNING_POLICY_SLUG != '' && vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG != '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - name: Guard - annotation asset must stay the empty placeholder
         shell: pwsh
         run: |
@@ -115,7 +132,7 @@ jobs:
       # artifact 原样送签，维护者在 SignPath 手动批准后取回签名版。
       # 未配齐时跳过，产物为 unsigned（见 CODE_SIGNING_POLICY.md）。
       - name: Sign with SignPath (skipped until approved + configured)
-        if: env.SIGNPATH_READY == 'true'
+        if: startsWith(github.ref, 'refs/tags/v') && env.SIGNPATH_READY == 'true'
         uses: signpath/github-action-submit-signing-request@v1
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -127,9 +144,72 @@ jobs:
           wait-for-completion: true
           output-artifact-directory: signed
       - name: Upload signed artifact
-        if: env.SIGNPATH_READY == 'true'
+        if: startsWith(github.ref, 'refs/tags/v') && env.SIGNPATH_READY == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: PrivateMusicLibrary-windows-signed
           path: signed/PrivateMusicLibrary.exe
           if-no-files-found: error
+
+  # 只有同一 GitHub 候选 SHA 的 lint/build 都通过后，才重打包做最终验证。
+  # 不写 main、不提交、不发布；维护者确认 PR 绿灯 + Muse/老板批准后合并，
+  # 通过一次 Git ref 切换原子公布该 PR 已审过的 HTML/gz/zip/manifest。
+  hotupdate-gate:
+    name: hotupdate-gate
+    needs: [lint, build]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both prerequisite jobs to succeed (no skipped green gate)
+        shell: bash
+        env:
+          LINT_RESULT: ${{ needs.lint.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: |
+          test "$LINT_RESULT" = success && test "$BUILD_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify exact candidate and monotonic version
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [[ -n "$BASE_SHA" && ! "$BASE_SHA" =~ ^0+$ ]]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            python tools/check_frontend.py --require-raw-lf --base-ref "$BASE_SHA"
+          else
+            python tools/check_frontend.py --require-raw-lf
+          fi
+      - name: Repack and verify after lint/build (no publishing or Git writes)
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate="$(mktemp -d)"
+          trap 'rm -rf -- "$candidate"' EXIT
+          git archive "$GITHUB_SHA" app-index.html app-index.html.gz version.json index-update.zip index.html index.html.gz \
+            private-music-library-rust/assets/index.html private-music-library-rust/assets/index.html.gz \
+            tools/pack_hotupdate.py tools/check_frontend.py | tar -x -C "$candidate"
+          (
+            cd "$candidate"
+            python tools/pack_hotupdate.py
+            python tools/check_frontend.py --require-raw-lf
+          )
+          # Repack must preserve the tested manifest and uncompressed payload.
+          # zlib versions can produce different compressed bytes; both copies
+          # must independently pass full byte-level content/ZIP checks.
+          cmp version.json "$candidate/version.json"
+          cmp app-index.html "$candidate/app-index.html"
+          cmp index.html "$candidate/index.html"
+          printf 'Candidate SHA: `%s`\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "Manifest and HTML/gz/zip validated; official publication requires approved PR merge." >> "$GITHUB_STEP_SUMMARY"
+          sha256sum app-index.html app-index.html.gz index-update.zip version.json >> "$GITHUB_STEP_SUMMARY"

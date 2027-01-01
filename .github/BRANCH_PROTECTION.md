@@ -1,45 +1,39 @@
-# main 分支保护方案（2027-01-01 用户拍板④：暂缓开启）
+# main 分支保护与热更新门禁
 
-> 本文件只记录决策、原因与后续选项，不代替管理员操作。T-005 无法用代码强制
-> GitHub 分支保护；当前按用户 2027-01-01 决定暂缓开启，CI 与 PR 模板先落地，
-> 纪律上走任务分支 + PR + `lint`/`build` 必过。
+> 用户 2027-01-01 原决策④：暂缓开启分支保护。军令 02 删除旧的
+> gzip-hotupdate bot 直推发布链路，但**本轮不修改 GitHub 仓库设置**。
 
-## 当前决定（2027-01-01 用户拍板④：暂缓分支保护）
+## 当前状态和边界
 
-- 用户 2027-01-01 更正选择 **④ 暂缓分支保护**：不开启 `protect-main` ruleset，
-  不改任何分支保护设置，不挡热更新；此前的方案①（bot bypass）与方案③（仅 admin bypass）
-  均作废。
-- 原因：本仓 owner 为个人账号 `intN9`（非组织），个人仓无法把
-  `GitHub Actions` / `github-actions[bot]` 加入 bypass：
-  - 规则集 API 创建带 `GitHub Actions` bypass 返回 422：
-    `Actor GitHub Actions integration must be part of the ruleset source or owner organization`；
-  - classic 分支保护的 bypass 列表只允许在仓库属于组织时添加 actors。
-  - 因此方案 1（保留热更新 bot 直推例外）在个人仓不可行；直接开启无 bot bypass 的保护
-    会挡住 `gzip-hotupdate` 的 `github-actions[bot]` 直推 `main`，中断热更新。
-- 现状（暂缓期间）：保留 `.github/workflows/gzip-hotupdate.yml` 的 bot 直推链路照常工作，
-  不开启 `protect-main` / ruleset；CI 与 PR 模板先落地，PR 必过检查 `lint`、`build`
-  照常运行，合并走分支 + PR 纪律。
+- 本仓 owner 为个人账号，先前规则集的 GitHub Actions bypass 无法启用；
+  旧 workflow 因而在未受保护的 main 上提交压缩包，并造成跨提交发布窗口。
+- 军令 02 移除该 workflow。所有候选产物必须随任务分支进入同一 PR，
+  lint/build/hotupdate-gate 都通过后才有资格提交 Muse 核证与老板验收。
+- 未经授权不直接 push main，不合并、不打 tag、不发完整包或 Release。
+  由于已决定暂缓开启分支保护，仓库代码和 CI **不能技术性禁止**
+  拥有 main 写权限的管理员绕过 PR，或合并失败/过期的检查。
+  push main 触发 CI 只是事后告警，不是防止直接发布的门禁。
+- CI 不配置 contents:write、不保留 checkout 凭据、没有推送/自动合并/发布步骤。
+  旧的 gzip-hotupdate 自动写入 main 不再需要 GitHub Actions bypass。
 
-## 后续选项（等用户/Muse 在以下两项间再选，本轮不做）
+## 后续建议（仅方案，需老板批准后改设置）
 
-1. **把仓库迁移/转入 GitHub 组织**：之后可在 `protect-main` ruleset 增加
-   `GitHub Actions` bypass + `Repository admin`，既开保护又保留热更新 bot 直推（公开仓 Organizations 免费）。
-2. **把 `gzip-hotupdate` bot 改走 PR**（与热更新签名一起做），再启用无 bot bypass 的保护
-   （bypass 仅 `Repository admin`）。
+启用 protect-main ruleset，且无需 bot bypass：
 
-## 未来开启时的参考配置（当前未启用）
+- Target: default branch main；Restrict deletions 和 Block force pushes 开启；
+- Require a pull request before merging；
+- Require status checks to pass 且 Require branches to be up to date；
+  必需检查为 lint、build、hotupdate-gate（全部来自 build-windows.yml）。
+- 不设绕过 CI/PR 的 bypass；保留实际需要的独立人工审批条件。
+- 历史分支规则曾因个人仓无法加入 Actions actor 而无法兼容 bot 直推，
+  现已由本 PR 消除该冲突。具体 GitHub 设置/权限需要用户批准后核对并启用。
 
-- 名称：`protect-main`；状态：`Active`
-- Target：Include default branch（`main`）
-- Restrict deletions：开；Block force pushes：开
-- Require a pull request before merging：开（Required approvals = 0）
-- Require status checks to pass：开，必过检查名 `lint`、`build`
-  （由 `.github/workflows/build-windows.yml` 的 `pull_request` 事件产生；
-  两个 job 的 `name` 即 check 名。不要给 PR 加 paths 过滤，否则检查不触发。）
-- Bypass list：按届时选定的后续选项配置（转组织后加 `GitHub Actions`；bot 改走 PR 后仅 `Repository admin`）
+## 验收纪律（当前手动执行）
 
-## 验收与纪律
-
-- 按用户当前决定，不创建 ruleset、不改分支保护设置；不动 `gzip-hotupdate.yml`。
-- 开 PR 时 `lint`、`build` 仍自动运行；故意失败的 PR 应至少有一个必过检查变红。
-- 待用户/Muse 选定后续选项（转组织 或 bot 改走 PR + 签名）后，另开任务卡实施分支保护。
+1. 确认 PR 最新 head、测试候选 merge SHA（github.sha）以及 base SHA 都正确，
+   若 main 或 PR 有新提交，应更新候选并重新跑全部检查；禁止拿旧绿灯合并。
+2. 三个检查明确全部 success，不接受 skipped/cancelled；hotupdate-gate
+   对 lint/build 非 success 的结果直接失败。
+3. 审批完成才允许合并含完整候选产物的 PR。一次原子 Git ref 更新替代
+   先推 manifest、后等 bot 上传 gz/zip 的发布过程。
+4. 详见 [热更新发布与完整包客户端方案](../HOTUPDATE_RELEASE.md)。
