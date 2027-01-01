@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           # Fail if a known harness disappears, and include future matching harnesses.
-          for f in annotation_drawer auth_qr playback_async playback player_accessibility player_layout player_ui; do test -f "tools/${f}_browser.py"; done
+          for f in annotation_drawer auth_qr collect_modal playback_async playback player_accessibility player_layout player_ui plugin_navigation; do test -f "tools/${f}_browser.py"; done
           result=0
           for f in tools/*_browser.py; do
             args=()
