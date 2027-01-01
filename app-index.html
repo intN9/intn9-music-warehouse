@@ -4019,7 +4019,7 @@ function syncNp(){const np=$('#np');if(!S.cur)return;
 }
 document.addEventListener('pointerdown',e=>{
  for(const id of ['queueDrawer','annDrawer']){const d=$('#'+id);
-  if(d.style.display!=='none'&&d.style.display&&!d.contains(e.target)&&!e.target.closest('#pbQueue,#pbAnnBtn,#npAnnBtn,[data-act=ann]')){d.style.display='none';if(id==='annDrawer')annSeq++}}
+  if(d.style.display!=='none'&&d.style.display&&!d.contains(e.target)&&!e.target.closest('#pbQueue,#pbAnnBtn,#npAnnBtn,#npAirBtn,[data-act=ann]')){d.style.display='none';if(id==='annDrawer')annSeq++}}
  const pc=document.querySelector('.popconfirm');
  if(pc&&!pc.contains(e.target))pc.remove()});
 document.addEventListener('contextmenu',e=>{if(!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault()});
