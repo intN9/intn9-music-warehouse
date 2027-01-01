@@ -1,0 +1,52 @@
+name: nightly-browser
+on:
+  pull_request:
+    branches: [nightly]
+  push:
+    branches: [nightly]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nightly-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser-regressions:
+    # No formal release, no tags; manual dispatch only from nightly branch.
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/nightly'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Exact candidate + hash-locked dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r tools/browser-requirements.lock
+          python -m playwright install --with-deps --only-shell chromium
+      - name: Run all synthetic Chromium regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Fail if a known harness disappears, and include future matching harnesses.
+          for f in annotation_drawer auth_qr playback_async playback player_accessibility player_layout player_ui; do test -f "tools/${f}_browser.py"; done
+          result=0
+          for f in tools/*_browser.py; do
+            args=()
+            if [[ "$f" == tools/playback_browser.py ]]; then args+=(--runs 1); fi
+            printf '\n=== %s ===\n' "$f"
+            start=$SECONDS
+            if timeout 240s python -u "$f" "${args[@]}"; then status=PASS; else status=FAIL; result=1; fi
+            printf '| `%s` | %s | %ss |\n' "$f" "$status" "$((SECONDS-start))" >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit "$result"

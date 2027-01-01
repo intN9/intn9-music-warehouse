@@ -8,7 +8,7 @@
 ## 安全边界
 - 正式更新从 main 提供；nightly 是研发候选集成分支，不是发布渠道。夜间不得直接写 main、合并 main、签名、打 tag、创建 Release 或热更/完整包发布。数据库或真实音乐库/系统权限改变需老板另批；默认不动视觉，测试默认静音、隐藏窗口。
 - 共用 GitHub 账号 intN9。约定筛选条件同时满足：仓库 intN9/intn9-music-warehouse，作者 intN9，label `muse-order`，PR 标题前缀 `[MUSE军令]`。标记并非密码或独立身份认证；拥有同账号访问权者也可使用，禁止将凭据、私人数据或内部系统密钥写入公开 PR。
-- 先验证单条往返接力再开放夜间无值守；所有候选必须真实通过 lint、build、hotupdate-gate 且核对当前 SHA。老板明确批准 nightly 自动合并前不自动合并；即使 nightly 自动合并获批，也绝不合并 main。
+- 先验证单条往返接力再开放夜间无值守；所有候选必须真实通过 lint、build、hotupdate-gate 且核对当前 SHA。老板明确批准 nightly 自动合并前不自动合并；即使 nightly 自动合并获批，也绝不合并 main。 nightly PR 新增独立 `browser-regressions` 实际静音合成 Chromium 检查；对启用此工作流的候选，必须核实精确 head 对应的 PR merge SHA、全部已登记浏览器脚本及该检查成功，任何缺失、跳过、取消、失败或超时均不准合并。保持原 lint/build/hotupdate-gate 三项及生产发布门禁不变；不将云浏览器事件时延冒称 Windows 音频设备实测。
 
 ## Muse 提交咨询/问题线索
 建立 task/muse-<id> 分支（从最新 nightly），新建 PR 的 base 指向 nightly。添加/创建 muse-order 标签，标题如：
