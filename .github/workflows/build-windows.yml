@@ -49,8 +49,13 @@ jobs:
         run: python -m unittest discover -s tools -p test_hotupdate_pack.py
         env:
           PYTHONUTF8: "1"
-      - name: Muted playback regression tests (no audio device)
-        run: node --test tools/playback_regression.test.cjs
+      - name: Frontend regression tests (muted and isolated)
+        shell: pwsh
+        run: |
+          $tests = @(Get-ChildItem -LiteralPath tools -Filter '*.test.cjs' -File | Sort-Object Name | ForEach-Object { $_.FullName })
+          if ($tests.Count -lt 1) { throw "No frontend regression tests found" }
+          node --test @tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
