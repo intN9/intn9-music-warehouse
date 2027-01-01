@@ -1,10 +1,10 @@
 {
- "version": "20270102.167",
- "patch_id": "20270102.167",
+ "version": "20270102.168",
+ "patch_id": "20270102.168",
  "min_app_version": "20261231.118",
  "base_version": "20261231.118",
  "max_app_version": "20991231.999",
  "display": "V2.0 内测3修复版",
- "notes": "nightly .167：修复紧凑断点附近长时间文字挤压；遵循系统减少动态效果偏好，歌词即时定位，普通模式仍平滑滚动，原品牌皮肤和歌词锚点保持。仅隔离nightly候选，未正式发布，不改Rust host。",
- "sha256": "568058ede4def4bc779ed47ac5f355a581a58fdbb79e246ad38e0e31acc94e98"
+ "notes": "nightly .168：修复收藏/新建歌单弹窗旧请求污染新窗口、关闭后筛选定时器访问已销毁DOM，以及重复提交创建/收藏。增加实际浏览器回归并纳入nightly CI；仅隔离nightly候选、不改视觉及Rust host、未正式发布。",
+ "sha256": "0ab41985f63e85cbf98ba1c527de00427ee395337a048cce918ea1cb3606f1d1"
 }
