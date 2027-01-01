@@ -6,7 +6,8 @@ const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const {test} = require('node:test');
 const vm = require('node:vm');
-const html = readFileSync(join(__dirname, '..', 'app-index.html'), 'utf8');
+// Git can check out HTML as CRLF on Windows; source markers are defined with LF.
+const html = readFileSync(join(__dirname, '..', 'app-index.html'), 'utf8').replace(/\r\n/g, '\n');
 
 function sourceBetween(start, end) {
   const a = html.indexOf(start), b = html.indexOf(end, a + start.length);
