@@ -1,10 +1,10 @@
 {
- "version": "20270102.165",
- "patch_id": "20270102.165",
+ "version": "20270102.166",
+ "patch_id": "20270102.166",
  "min_app_version": "20261231.118",
  "base_version": "20261231.118",
  "max_app_version": "20991231.999",
  "display": "V2.0 内测3修复版",
- "notes": "nightly .165：修复已取消的旧扫码操作遮蔽新账号真实401、扫码成功后瞬时ping 503白屏并提供可恢复重试入口。仅隔离nightly候选，不改视觉或Rust host，未经正式发布。",
- "sha256": "5169ab26cef306b27ad6e62be77a66e0c03b41252d88da1fb11222ce2b2056ab"
+ "notes": "nightly .166：修复B站与普通歌曲混排的队列列宽冲突、时长/收藏操作错位及窄窗底栏控制组重叠。保留四款皮肤样式、按钮及操作习惯。仅隔离nightly候选，不改Rust host，未正式发布。",
+ "sha256": "25c3a41d74da43bdc612a326393f0b60f6ae1daeb2b47119869960a0e8f7c108"
 }
