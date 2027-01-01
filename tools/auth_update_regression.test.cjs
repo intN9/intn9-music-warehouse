@@ -22,7 +22,7 @@ const ns=()=>{};
 const quiet={warn:ns,error:ns,log:ns};
 
 function authHarness() {
-  const requests=[], els=new Map();
+  const requests=[], els=new Map([['#gate',{style:{display:'grid'}}]]);
   let resets=0,gates=0,clock=100000;
   const ctx=vm.createContext({
     S:{logged:true,plugin:'netease',uid:'A',name:'Account A',avatar:'A'},
@@ -107,6 +107,42 @@ test('QR success replaces session generation, coexisting Bilibili scan does not'
   const login=h.ctx.api('/api/qr/check?plugin=netease');h.requests.at(-1).resolve(response(200,{code:803}));await login;
   assert.equal(h.ctx.userGen,1);
   h.requests[0].resolve(response(401));assert.equal(await p,401);assert.equal(h.ctx.S.logged,true);
+});
+
+test('successful QR login followed by actual go navigation refreshes new account even on same view',async()=>{
+  const h=authHarness(),p=h.ctx.api('/api/qr/check?plugin=netease');
+  h.requests[0].resolve(response(200,{code:803,uid:'B'}));await p;
+  assert.equal(h.requests.length,1,'visible QR retains explicit entry flow');
+  h.els.get('#gate').style.display='none';
+  const normalGo=h.ctx.go;
+  vm.runInContext(sourceBetween('function go(view){','/* ===== 标注 ===== */'),h.ctx);
+  const navigating=h.ctx.go('home');h.ctx.go=normalGo;
+  assert.equal(h.requests.at(-1).path,'/api/ping');
+  h.requests.at(-1).resolve(response(200,{loggedIn:true,uid:'B',plugin:'netease'}));await navigating;
+  assert.equal(h.ctx.S.uid,'B');assert.equal(vm.runInContext('authEntryPending',h.ctx),false);
+  const expired=h.start();h.requests.at(-1).resolve(response(401));await expired;assert.equal(h.ctx.S.logged,false);
+});
+
+test('late QR 803 after gate dismissal automatically reconciles and ignores old 401',async()=>{
+  const h=authHarness(),old=h.start();
+  const pending=h.ctx.api('/api/qr/check?plugin=netease');
+  h.els.get('#gate').style.display='none';
+  h.requests[1].resolve(response(200,{code:803,uid:'B'}));await pending;
+  assert.equal(h.requests.at(-1).path,'/api/ping');
+  h.requests[0].resolve(response(401));await old;
+  h.requests.at(-1).resolve(response(200,{loggedIn:true,uid:'B',plugin:'netease'}));await flush();
+  assert.equal(h.ctx.S.uid,'B');assert.equal(vm.runInContext('authEntryPending',h.ctx),false);
+  const expired=h.start();h.requests.at(-1).resolve(response(401));await expired;assert.equal(h.ctx.S.logged,false);
+});
+
+test('QR 803 during explicit entry ping supersedes stale ping even with gate still visible',async()=>{
+  const h=authHarness(),poll=h.ctx.api('/api/qr/check?plugin=netease');
+  const oldEntry=h.ctx.enterWithSession();const oldPing=h.requests.at(-1);
+  h.requests[0].resolve(response(200,{code:803,uid:'B'}));await poll;
+  const newPing=h.requests.at(-1);assert.notEqual(newPing,oldPing);assert.equal(newPing.path,'/api/ping');
+  oldPing.resolve(response(200,{loggedIn:true,uid:'A',plugin:'netease'}));await oldEntry;
+  newPing.resolve(response(200,{loggedIn:true,uid:'B',plugin:'netease'}));await flush();
+  assert.equal(h.ctx.S.uid,'B');assert.equal(vm.runInContext('authEntryPending',h.ctx),false);
 });
 
 test('token login success advances session generation and target token refusal preserves active account',async()=>{

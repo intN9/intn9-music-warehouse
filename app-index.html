@@ -2698,15 +2698,20 @@ function finishPatchDownload(attempt,state,reason){
  }catch(e){console.warn('更新审计初始化失败',e)}
 })();
 let toastT;function toast(t,actLabel,actFn){const e=$('#toast');e.innerHTML=esc(t)+(actLabel?'<button id="toastAct">'+esc(actLabel)+'</button>':'');e.classList.add('show');clearTimeout(toastT);const b=$('#toastAct');if(b)b.onclick=()=>{e.classList.remove('show');actFn&&actFn()};toastT=setTimeout(()=>e.classList.remove('show'),actLabel?6000:2800)}
-let authGateAt=0,authGateGen=-1,authTransitions=0,authEntryPending=false,authEntrySeq=0;
+let authGateAt=0,authGateGen=-1,authTransitions=0,authEntryPending=false,authEntrySeq=0,authEntryInFlight=0;
 function loginTarget(path){return /^\/api\/(?:switch-plugin|plugin-token-login|plugin-auth|qr\/(?:key|check))(?:\?|$)/.test(path)}
 function sessionMutation(path){return /^\/api\/(?:switch-plugin|plugin-token-login|qr\/check)(?:\?|$)/.test(path)}
 function replacedSession(path,j){
  return /^\/api\/qr\/check(?:\?|$)/.test(path)?j.code===803&&j.coexist!==true:j.ok===true;
 }
-function noteSessionReplaced(){
+function gateIsOpen(){return $('#gate')?.style?.display==='grid'}
+function noteSessionReplaced(path){
  // The host has replaced its session cookie, even if the account identity is unchanged.
  authEntryPending=true;authEntrySeq++;resetUserState();
+ // A QR poll may complete after the gate was dismissed. There is no remaining
+ // Enter/Return button in that case: reconcile the new host identity now.
+ if(/^\/api\/qr\/check(?:\?|$)/.test(path)&&(!gateIsOpen()||authEntryInFlight))
+  enterWithSession().catch(e=>console.warn('扫码会话同步失败',e));
 }
 function handleAuthExpired(){
  const now=Date.now(),gen=userGen;
@@ -2735,7 +2740,7 @@ async function api(path,opt,timeout=30000){
  const mutation=sessionMutation(path);if(mutation)authTransitions++;
  try{const r=await apiFetch(path,opt,timeout);const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.error||('服务器返回 '+r.status));
-  if(mutation&&replacedSession(path,j))noteSessionReplaced();return j
+  if(mutation&&replacedSession(path,j))noteSessionReplaced(path);return j
  }finally{if(mutation)authTransitions--}}
 
 const post=(p,body,timeout)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})},timeout);
@@ -2840,7 +2845,10 @@ async function pollStats(){clearTimeout(statsTimer);if(!S.logged||S.plugin!=='ne
 function moveInd(){const on=$('#nav .navbtn.on'),ind=$('#navInd');if(!ind)return;if(!on){ind.style.opacity=0;return}ind.style.opacity=1;
  const prev=parseFloat(ind.dataset.top||on.offsetTop);ind.style.top=on.offsetTop+'px';ind.dataset.top=on.offsetTop;ind.style.transform='scaleY('+(1+Math.min(.55,Math.abs(on.offsetTop-prev)/160))+')';setTimeout(()=>ind.style.transform='',200)}
 function head(title,en,sub,acts=''){return '<div class="viewhead"><div><div class="big muted" style="font-size:11px">'+en+'</div><h1>'+title+'</h1></div><div class="sub">'+sub+'</div><div class="acts">'+acts+'</div></div>'}
-function go(view){hideMiniBar();clearTimeout(searchT);if(view===S.view&&!S.detail&&$('#gate').style.display!=='grid'){$('#main').scrollTop=0;return}const _tt=$('#topTitle');if(_tt){_tt.style.opacity='0';_tt.textContent=''}const _m=$('#main');if(_m){_m.style.animation='none';void _m.offsetWidth;_m.style.animation=''}if(view!=='search')S.prevView=view;S.view=view;S.detail=null;clearInterval(qrTimer);$('#np').style.display='none';document.body.classList.remove('np-open','np-light');if(typeof stopScope==='function')stopScope();$('#queueDrawer').style.display='none';const tl=$('#takeLayer');tl.style.display='none';tl.innerHTML='';hideGate();buildNav();if(typeof syncBar==='function')syncBar();$('#main').scrollTop=0;
+function go(view){
+ // Return/Escape and navigation must not show the cleared previous account.
+ if(authEntryPending)return enterWithSession();
+ hideMiniBar();clearTimeout(searchT);if(view===S.view&&!S.detail&&$('#gate').style.display!=='grid'){$('#main').scrollTop=0;return}const _tt=$('#topTitle');if(_tt){_tt.style.opacity='0';_tt.textContent=''}const _m=$('#main');if(_m){_m.style.animation='none';void _m.offsetWidth;_m.style.animation=''}if(view!=='search')S.prevView=view;S.view=view;S.detail=null;clearInterval(qrTimer);$('#np').style.display='none';document.body.classList.remove('np-open','np-light');if(typeof stopScope==='function')stopScope();$('#queueDrawer').style.display='none';const tl=$('#takeLayer');tl.style.display='none';tl.innerHTML='';hideGate();buildNav();if(typeof syncBar==='function')syncBar();$('#main').scrollTop=0;
  ({home:viewHome,albums:viewAlbums,playlists:viewPlaylists,bilibili:viewBili,physical:viewPhysical,
    index:viewIndex,overview:viewOverview,plugins:viewPlugins,settings:viewSettings,search:viewSearch}[view]||viewHome)();
  enhanceSelects($('#main'))}
@@ -4118,7 +4126,7 @@ document.addEventListener('keydown',e=>{
   if($('#queueDrawer').style.display==='flex'){$('#queueDrawer').style.display='none';return}
   if(closeTakeFly())return
   if($('#np').style.display!=='none'&&$('#np').style.display){closeNp();return}
-  if(S.logged&&$('#gate').style.display==='grid'){clearInterval(qrTimer);hideGate();go(S.prevView||'home');return}
+  if(S.logged&&gateIsOpen()){returnFromGate();return}
   if(document.activeElement===$('#searchInput')&&$('#searchInput').value){$('#searchInput').value='';S.searchQ='';go('home')}}
  if(e.code==='Space'&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();togglePlay()}
 });
@@ -4327,7 +4335,7 @@ async function gateShell(leftHtml,cur){const gen=++gateGen;
  '<div class="gateEnter"><button class="btn primary" id="gateEnterBtn">进入软件</button>'+(S.logged?'<button class="btn" id="gateBack">返回软件</button>':'')+
   '<p class="muted">不登录也能进，进去不显示个人数据；之后可在插件页登录。点图标：扫码平台直接出二维码，OAuth/Cookie 平台进入各自登录。</p></div>'+
  '</div></div>');
- const eb=$('#gateEnterBtn');if(eb)eb.onclick=()=>enterSoftware();const gb2=$('#gateBack');if(gb2)gb2.onclick=()=>{clearInterval(qrTimer);hideGate();go(S.prevView||'home')};
+ const eb=$('#gateEnterBtn');if(eb)eb.onclick=()=>enterSoftware();const gb2=$('#gateBack');if(gb2)gb2.onclick=returnFromGate;
  const plats=loginPlats(await loadPlatforms());
  if(gen!==gateGen)return;
  const grid=$('#platGrid');if(!grid)return;
@@ -4354,8 +4362,10 @@ function resetUserState(){
  closeNp(true);syncBar();
 }
 async function enterWithSession(force){
- clearInterval(qrTimer);const entry=++authEntrySeq,entryGen=userGen;
+ clearInterval(qrTimer);if(window.__qrState?.cancel)window.__qrState.cancel();
+ const entry=++authEntrySeq,entryGen=userGen;authEntryInFlight=entry;
  let ping;try{ping=await api('/api/ping',{},10000)}catch(e){ping=null}
+ if(authEntryInFlight===entry)authEntryInFlight=0;
  if(entry!==authEntrySeq||entryGen!==userGen)return;
  const replaced=authEntryPending;authEntryPending=false;
  savedPlats=(ping&&ping.savedPlugins)||savedPlats;
@@ -4405,6 +4415,12 @@ async function enterWithSession(force){
    }catch(e){if(gen!==userGen)return;S.dgSyncError=e.message;if(S.view==='physical')viewPhysical()}}}).catch(()=>{});
  pollStats()}
 function enterSoftware(){enterWithSession()}
+function returnFromGate(){
+ // Once the QR host has swapped sessions, Return is also an entry path. Keep the
+ // gate visible until ping has reconciled the identity, rather than exposing an empty shell.
+ if(authEntryPending)return enterWithSession();
+ clearInterval(qrTimer);hideGate();return go(S.prevView||'home');
+}
 /* ===== .113 登录原型：ASCII 立体 logo 点击粒子变形为二维码（三扫码平台） =====
    四层：形状采样(sampleLogo/sampleQr) / 轨迹(散开控制点) / 缓动(easeInOutCubic) / 节奏(900ms,stagger 按行)。
    原版图标像素采样（.115）；终态切真二维码 SVG（静区+锐利模块），瀑布不穿码。 */
@@ -4592,28 +4608,32 @@ function showQr(plugin,name,fromRect){
  const gateOpen=$('#gate')&&$('#gate').style.display==='grid';
  if(!(gateOpen&&gateLeftSet(leftHtml))) gateShell('<p class="muted">用'+esc(name)+' App 扫这个码</p>'+stage+'<p class="muted" id="qrstate">二维码生成中…</p>'+stepsHtml(['点右侧平台图标，图标变成二维码','打开'+esc(name)+' App 扫码','在手机上确认','扫完点「进入软件」，也可以继续扫其他平台'],1),S.logged?(S.plugin||''):'');
  if(!isProto){window.__qrState=null;
-  (async()=>{try{const j=await api('/api/qr/key?plugin='+plugin);
+  const box=$('#qrbox');let myTimer=null,pollBusy=false;
+  const active=()=>box&&box.isConnected&&$('#qrbox')===box&&gateIsOpen();
+  const stopOwnPoll=()=>{if(myTimer!=null)clearInterval(myTimer);if(qrTimer===myTimer)qrTimer=null;myTimer=null};
+  (async()=>{try{const j=await api('/api/qr/key?plugin='+plugin);if(!active())return;
     if(!j.unikey)throw new Error(j.error||'二维码获取失败');
-    const key=j.unikey,box=$('#qrbox');if(!box)return;
+    const key=j.unikey;
     if(key.includes('|data:image'))box.innerHTML='<img alt="登录二维码" src="'+esc(key.split('|')[1])+'">';
     else{const qr=qrcode(0,'M');qr.addData(qrContent(plugin,key));qr.make();
      box.innerHTML=qr.createSvgTag({cellSize:8,margin:16,scalable:true})}
     const st0=$('#qrstate');if(st0)st0.textContent='等待扫码';
-    qrTimer=setInterval(async()=>{try{const c=await api('/api/qr/check?plugin='+plugin+'&key='+encodeURIComponent(key),{},8000);
-      const st=$('#qrstate');if(!st){clearInterval(qrTimer);return}
+    qrTimer=myTimer=setInterval(async()=>{if(pollBusy||!active())return;pollBusy=true;try{const c=await api('/api/qr/check?plugin='+plugin+'&key='+encodeURIComponent(key),{},8000);
+      if(!active())return;
+      const st=$('#qrstate');if(!st){stopOwnPoll();return}
       if(c.code===801)st.textContent='等待扫码';
       if(c.code===802)st.textContent='已扫码，手机上确认';
-      if(c.code===803){clearInterval(qrTimer);qrTimer=null;st.textContent='登录成功，点进入软件';savedPlats=[...new Set([...savedPlats,plugin])];refreshGatePlats()}
+      if(c.code===803){stopOwnPoll();st.textContent='登录成功，点进入软件';savedPlats=[...new Set([...savedPlats,plugin])];refreshGatePlats()}
       if(c.code===800)qrExpired(st,plugin,name);
-     }catch(e){}},2000);
-   }catch(e){const box=$('#qrbox');if(box)box.innerHTML='<button class="btn" id="qrRetry">重试</button>';
+     }catch(e){}finally{pollBusy=false}},2000);
+   }catch(e){if(!active())return;if(box)box.innerHTML='<button class="btn" id="qrRetry">重试</button>';
     const st=$('#qrstate');if(st)st.textContent=e.message;
     const r=$('#qrRetry');if(r)r.onclick=()=>showQr(plugin,name)}})();
   return}
  /* 协议扫码平台：原位渲染（无飞行/无布局位移），确保首击必出码 */
  const canvas=$('#qrCanvas'),stageEl=$('#qrStage');
  const logoPts=sampleLogo(plugin,208,2.3).map(pt=>({x:20+pt.x,y:20+pt.y,shade:pt.shade}));
- let token=0,pollStarted=false,state='logo',myTimer=null;
+ let token=0,pollStarted=false,pollBusy=false,state='logo',myTimer=null;
  function drawLogoStage(){if(!canvas)return;const ctx=canvas.getContext('2d');ctx.clearRect(0,0,248,248);
   ctx.font='700 6px ui-monospace,Menlo,Consolas,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
   for(const pass of[0,1])for(const pt of logoPts){
@@ -4648,7 +4668,8 @@ function showQr(plugin,name,fromRect){
    state='final';stageEl.classList.remove('loading','morphing');stageEl.classList.add('final');
    const st=$('#qrstate');if(st)st.textContent='等待扫码';
    const startPoll=()=>{if(pollStarted||myToken!==token||!stageEl.isConnected)return;pollStarted=true;
-    stopPoll();myTimer=setInterval(async()=>{try{const c=await api('/api/qr/check?plugin='+plugin+'&key='+encodeURIComponent(key),{},8000);
+    stopPoll();myTimer=setInterval(async()=>{if(pollBusy||myToken!==token||!stageEl.isConnected||!gateIsOpen())return;pollBusy=true;try{const c=await api('/api/qr/check?plugin='+plugin+'&key='+encodeURIComponent(key),{},8000);
+     if(myToken!==token||!stageEl.isConnected||!gateIsOpen())return;
      const stx=$('#qrstate');if(!stx){stopPoll();return}
      if(c.code===801)stx.textContent='等待扫码';
      if(c.code===802){stx.textContent='已扫码，手机上确认';
@@ -4656,7 +4677,7 @@ function showQr(plugin,name,fromRect){
      if(c.code===803){stopPoll();stx.textContent='登录成功，点进入软件';savedPlats=[...new Set([...savedPlats,plugin])];
       $$('#gateCard .steps li').forEach((li,i)=>li.classList.toggle('on',i===3));refreshGatePlats()}
      if(c.code===800)qrExpired(stx,plugin,name);
-    }catch(e){const stx=$('#qrstate');if(stx)stx.textContent='扫码状态查询失败：'+e.message+'，正在重试…'}},2000)};
+    }catch(e){if(myToken===token&&stageEl.isConnected&&gateIsOpen()){const stx=$('#qrstate');if(stx)stx.textContent='扫码状态查询失败：'+e.message+'，正在重试…'}}finally{pollBusy=false}},2000)};
    startPoll();
   }catch(e){
    if(myToken!==token)return;
