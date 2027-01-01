@@ -1,9 +1,9 @@
 {
- "version": "20270101.156",
- "patch_id": "20270101.156",
+ "version": "20270101.157",
+ "patch_id": "20270101.157",
  "min_app_version": "20261231.118",
  "base_version": "20261231.118",
  "max_app_version": "20991231.999",
  "display": "V2.0 内测3修复版",
- "notes": ".156 四皮肤照抄实装：Apple Music Tahoe 悬浮胶囊底栏+全屏左封面右大歌词；Spotify 扁平黑三段底栏+全屏封面压暗左下大标题；新增 YouTube Music（2026 新底栏控件居中、红进度线顶边）与 Windows Media Player（进度通栏在控件上方、-10s/+30s、全屏封面模糊+左下小封面）；音量控件按各皮肤原生细滑杆形态。含 .155 进度拖动续走+缓冲分层"
+ "notes": ".157 播放页顶栏随皮肤原生形态（Apple 毛玻璃胶囊分段/Spotify 圆形返回+小胶囊/YTM 文字页签白下划线/WMP 蓝下划线页签，控件功能全保留）；删除 Material 3、Fluent 2 与 CDJ/CD 机/示波器实体机，只剩 Apple Music/Spotify/YouTube Music/Windows Media Player 四套，存量皮肤自动迁移（m3→YTM、fluent→WMP、实体机→Apple）；皮肤选择器改为原厂 Logo 加文字卡片；补 Spotify/WMP 全屏歌词；全屏队列页签按四家原生形态。Prism 材质流光融入（边框高光/玻璃内高光/弹簧联动）+ 字符点阵波纹背景（点击波纹扩散、底部半调地平线、单色银灰）。含 .156 四皮肤与 .155 进度/缓冲修复"
 }
