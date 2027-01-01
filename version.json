@@ -1,9 +1,9 @@
 {
- "version": "20261231.140",
- "patch_id": "20261231.140",
+ "version": "20261231.141",
+ "patch_id": "20261231.141",
  "min_app_version": "20261231.118",
  "base_version": "20261231.118",
  "max_app_version": "20261231.999",
  "display": "V2.0 内测3修复版",
- "notes": ".140 V2 皮肤重构：Apple Music 全屏播放页、Material 3、Fluent 2 深色媒体播放器、Spotify 风格替换 Carbon 并映射旧设置"
+ "notes": ".141 灵感库展示墙排版：列数按数量锁定，8 张恒 4×2，卡片随容器放大居中"
 }

@@ -1211,6 +1211,12 @@ body[data-skin=spotify] #winBtns button{background:#000;color:#fff;border-color:
  #np.skin-spotify .sp-controls{grid-column:1;grid-row:1}
  #np.skin-spotify .np-seekwrap{grid-column:1;grid-row:2}
 }
+
+/* ===== .141 灵感库展示墙：列数按数量锁定，卡片随容器放大并居中 ===== */
+#wallWrap{max-width:none;margin:0 auto}
+#wall{grid-template-columns:repeat(var(--wall-cols,4),minmax(0,1fr));justify-content:center;justify-items:stretch;gap:24px 22px;width:100%;margin:0 auto}
+@media(max-width:980px){#wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}}
+@media(max-width:420px){#wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="liquidGlass" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
 <canvas id="ascii"></canvas>
@@ -1607,6 +1613,7 @@ function pickInspire(){inspireTried=true;
  const albMap=new Map(S.albums.map(a=>[a[0],a]));
  S.inspire=out.map(x=>{const alb=albMap.get(x.al);return{id:x.i,name:x.n,artist:x.a,album:x.al,cover:alb?alb[3]:''}});
  const gen=userGen;autoAnnotate(S.inspire).then(()=>{if(gen!==userGen||S.view!=='home')return;viewHome()}).catch(()=>{})}
+function wallCols(n){return Math.max(1,Math.min(4,Math.ceil((n||0)/2)))}
 function viewHome(){
  if(!S.wall.length){const ids=store.get('wallIds',[]);
   const saved=ids.map(id=>S.albums.find(a=>+a[5]===+id)).filter(Boolean);
@@ -1618,7 +1625,7 @@ function viewHome(){
   '<select id="wallBg" aria-label="展示墙背景">'+[['acrylic','亚克力'],['dark','深色墙'],['wood','木纹'],['nebula','星云']].map(([k,l])=>'<option value="'+k+'" '+(k===S.wallBg?'selected':'')+'>'+l+'</option>').join('')+'</select>'+
   '<select id="wallN" aria-label="展示数量">'+[4,8,12].map(n=>'<option '+(n===S.wallN?'selected':'')+'>'+n+'</option>').join('')+'</select>')+
   (S.logged&&S.libState==='error'?'<div class="empty">收藏同步失败：'+esc(S.libError||'')+'<br><br><button class="btn primary" id="homeRetry">重试同步</button></div>':S.albums.length?'':(!S.logged?'<div class="empty">登录后展示墙会出现。<br><br><button class="btn primary" id="homeLogin">去登录</button></div>':S.libState==='ready'?'<div class="empty">还没有收藏</div>':'<div class="empty">正在同步收藏专辑…</div>'))+
-  (S.wall.length?'<div id="wallWrap" data-bg="'+esc(S.wallBg)+'"><div id="wall">'+S.wall.map((a,i)=>'<div class="wallcell" data-wall="'+i+'" draggable="true" tabindex="0" title="点开拿起 · 拖动换位"><div class="slot"></div><div class="coverwrap"><img referrerpolicy="no-referrer" loading="lazy" decoding="async" src="'+esc(cover(a[3],500))+'" alt="'+esc(a[0])+'" onerror="this.outerHTML=\'<div class=&quot;cardph&quot;>封面加载失败</div>\'"></div><div class="shelf"></div><div class="wallcap"><b>'+esc(a[0])+'</b><span>'+esc(a[1])+' · '+esc(a[2]||'')+' 首</span></div></div>').join('')+'</div></div>':'')+
+  (S.wall.length?'<div id="wallWrap" data-bg="'+esc(S.wallBg)+'"><div id="wall" style="--wall-cols:'+wallCols(S.wall.length)+'">'+S.wall.map((a,i)=>'<div class="wallcell" data-wall="'+i+'" draggable="true" tabindex="0" title="点开拿起 · 拖动换位"><div class="slot"></div><div class="coverwrap"><img referrerpolicy="no-referrer" loading="lazy" decoding="async" src="'+esc(cover(a[3],500))+'" alt="'+esc(a[0])+'" onerror="this.outerHTML=\'<div class=&quot;cardph&quot;>封面加载失败</div>\'"></div><div class="shelf"></div><div class="wallcap"><b>'+esc(a[0])+'</b><span>'+esc(a[1])+' · '+esc(a[2]||'')+' 首</span></div></div>').join('')+'</div></div>':'')+
   '<section class="panel inspPanel"><div class="sec">灵感歌曲 · '+esc(S.inspireCat||'全部')+'</div>'+
   '<div class="inspBar"><button class="btn" id="inspFilterBtn" aria-expanded="false">筛选</button><button class="btn primary" id="inspShuffle" style="margin-left:auto">'+icon('refresh')+'换一批歌曲</button></div><div class="inspFilters" id="inspFilters"><div class="chiprow"><span class="lbl">大类</span>'+CATS.map(c=>'<button class="fchip'+(S.inspireCats.includes(c[0])?' on':'')+'" data-inspcat="'+c[0]+'" aria-pressed="'+S.inspireCats.includes(c[0])+'">'+c[0]+'</button>').join('')+'</div>'+
   '<div class="chiprow"><span class="lbl">主题</span>'+THEMES.map(([k,l])=>'<button class="fchip'+(S.inspireTheme===k?' on':'')+'" data-insptheme="'+k+'" aria-pressed="'+(S.inspireTheme===k)+'">'+l+'</button>').join('')+'</div>'+
