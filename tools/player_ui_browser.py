@@ -105,6 +105,74 @@ def queue_cross_provider(browser, base, fullscreen):
                           "result": "pass"}), flush=True)
 
 
+
+def queue_edit_reopen(browser, base, cross_provider):
+    """Actual UI: edit bottom drawer, reopen cached fullscreen queue, undo."""
+    with app_page(browser, base, "/candidate") as page:
+        page.evaluate("""cross => {
+          audioEls.forEach(el => el.muted=true);
+          S.mode='seq';
+          playList([
+            {id:'editA',name:'Fixture A',artist:'Artist A',plugin:'netease'},
+            {id:'editB',name:'Fixture B',artist:'Artist B',plugin:'netease'},
+            {id:cross?'editB':'editC',name:cross?'Fixture B':'Fixture C',
+             artist:'Artist C',plugin:cross?'bilibili':'netease'}
+          ],0);
+        }""", cross_provider)
+        page.wait_for_function("!audio.paused && audio.readyState>=3")
+        page.locator("#pbPlay").click()
+        page.locator("#pbInfo").click()
+        page.locator('[data-npmode="queue"]').click()
+        rows = page.locator("#npQueueList .row")
+
+        def assert_artists(expected):
+            actual = rows.locator(".rowmain").all_text_contents()
+            assert len(actual) == len(expected), actual
+            assert all(artist in text for artist, text in zip(expected, actual)), actual
+
+        assert_artists(["Artist A", "Artist B", "Artist C"])
+        # Capture old closures to exercise late delivery safely after fresh DOM renders.
+        page.evaluate("window.__oldQueueRows=[...document.querySelectorAll('#npQueueList .row')]")
+        page.locator("#npClose").click()
+        page.locator("#pbQueue").click()
+        page.locator('#queueList [data-row="que:1"] .qrm').click()
+        page.locator("#qClose").click()
+        page.locator("#pbInfo").click()
+        assert_artists(["Artist A", "Artist C"])
+        assert page.evaluate("S.qi===0 && S.queue.length===2 && audio.paused")
+        page.evaluate("""() => {
+          __oldQueueRows[1].querySelector('[data-act=play]').click();
+          __oldQueueRows[2].dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
+        }""")
+        assert page.evaluate("S.qi===0 && S.queue.length===2 && S.cur.id==='editA' && audio.paused")
+
+        # Undo uses the real toast action while fullscreen remains open.
+        page.locator("#toastAct").click()
+        assert_artists(["Artist A", "Artist B", "Artist C"])
+        assert page.evaluate("S.qi===0 && S.queue.length===3 && audio.paused")
+
+        page.locator("#npClose").click()
+        page.locator("#pbQueue").click()
+        page.locator('#queueList [data-row="que:1"] .qrm').click()
+        page.locator("#qClose").click()
+        page.locator("#pbInfo").click()
+        assert_artists(["Artist A", "Artist C"])
+        row = page.locator('#npQueueList [data-row="npq:1"]')
+        row.hover()
+        row.locator('[data-act="play"]').click()
+        plugin = "bilibili" if cross_provider else "netease"
+        track_id = "editB" if cross_provider else "editC"
+        page.wait_for_function("""([plugin,id]) =>
+          S.qi===1 && S.queue.length===2 && S.cur.artist==='Artist C' &&
+          new URL(audio.currentSrc).searchParams.get('plugin')===plugin &&
+          new URL(audio.currentSrc).searchParams.get('id')===id && !audio.paused
+        """, arg=[plugin, track_id])
+        assert queue_state(page, "#npQueueList")["playing"] == [1]
+        print(json.dumps({"ui_test": "queue_edit_reopen_undo_" +
+                          ("cross_provider" if cross_provider else "same_provider"),
+                          "result": "pass"}), flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", type=Path, default=ROOT / "app-index.html")
@@ -118,6 +186,8 @@ def main():
             close_reopen(browser, base)
             queue_cross_provider(browser, base, fullscreen=True)
             queue_cross_provider(browser, base, fullscreen=False)
+            queue_edit_reopen(browser, base, cross_provider=False)
+            queue_edit_reopen(browser, base, cross_provider=True)
         finally:
             browser.close()
 

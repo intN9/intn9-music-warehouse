@@ -22,17 +22,24 @@ const ns=()=>{};
 const quiet={warn:ns,error:ns,log:ns};
 
 function authHarness() {
-  const requests=[];
+  const requests=[], els=new Map();
   let resets=0,gates=0,clock=100000;
   const ctx=vm.createContext({
     S:{logged:true,plugin:'netease',uid:'A',name:'Account A',avatar:'A'},
     userGen:0,AbortController,Date:{now:()=>clock},console:quiet,
-    setTimeout:()=>1,clearTimeout:ns,
-    fetch:()=>{const req=deferred();requests.push(req);return req.promise},
+    setTimeout:()=>1,clearTimeout:ns,clearInterval:ns,qrTimer:null,
+    fetch:path=>{const req=deferred();req.path=path;requests.push(req);return req.promise},
+    $:id=>{if(!els.has(id))els.set(id,{});return els.get(id)},
+    platCache:[],savedPlats:['netease','bilibili'],esc:String,
+    window:{},performance:{now:()=>0},hideGate:ns,go:ns,loadLibrary:()=>Promise.resolve(),
+    annLibSig:()=>'',annCacheGet:()=>Promise.resolve(null),loadAnnList:()=>Promise.resolve(true),refreshAnnViews:ns,pollStats:ns,
     resetUserState:()=>{resets++;ctx.userGen++},buildNav:ns,
     gateShell:()=>{gates++},stepsHtml:()=>'',toast:ns,
   });
-  vm.runInContext(sourceBetween('let authGateAt=', 'async function api(path,opt,'),ctx);
+  vm.runInContext(sourceBetween('let authGateAt=', 'function cover(url,'),ctx);
+  vm.runInContext('globalThis.testPost=post',ctx);
+  vm.runInContext(sourceBetween('async function enterWithSession(force)', 'function enterSoftware()'),ctx);
+  vm.runInContext(sourceBetween('function platformLogin(pid,', 'function qrContent('),ctx);
   function setAccount(plugin,uid,advance=true) {
     Object.assign(ctx.S,{logged:true,plugin,uid,name:uid,avatar:uid});
     if(advance)ctx.userGen++;
@@ -42,7 +49,7 @@ function authHarness() {
       value=>value.status,error=>error.code
     );
   }
-  return {ctx,requests,setAccount,start,
+  return {ctx,requests,setAccount,start,els,
     get resets(){return resets},get gates(){return gates},tick:ms=>{clock+=ms}};
 }
 
@@ -65,12 +72,49 @@ test('late guest 401 cannot reset a subsequently signed-in account',async()=>{
   assert.equal(h.ctx.S.uid,'B');assert.equal(h.resets,0);
 });
 
-test('same-account re-login has a new generation; old 401 is ignored',async()=>{
+function response(status,body={}){return {status,ok:status>=200&&status<300,json:async()=>body}}
+const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve()};
+
+test('actual saved same-account re-login advances generation before ping; late old 401 ignored',async()=>{
   const h=authHarness(),p=h.start();
-  h.setAccount('netease','A');
-  h.requests[0].resolve({status:401});
-  assert.equal(await p,401);assert.equal(h.ctx.S.logged,true);
-  assert.equal(h.resets,0);
+  h.ctx.platformLogin('netease');const login=h.els.get('#platSwitch').onclick();
+  assert.match(h.requests[1].path,/switch-plugin/);
+  h.requests[1].resolve(response(200,{ok:true}));await flush();
+  assert.equal(h.ctx.userGen,1);assert.equal(h.resets,1);
+  assert.equal(h.requests[2].path,'/api/ping');
+  h.requests[0].resolve(response(401));assert.equal(await p,401);
+  const during=h.start(),duringReq=h.requests.at(-1);
+  h.requests[2].resolve(response(200,{loggedIn:true,plugin:'netease',uid:'A'}));await login;
+  assert.equal(h.ctx.S.logged,true);assert.equal(h.ctx.S.uid,'A');assert.equal(h.resets,2);
+  duringReq.resolve(response(401));assert.equal(await during,401);assert.equal(h.ctx.S.logged,true);
+  const now=h.start();h.requests.at(-1).resolve(response(401));assert.equal(await now,401);
+  assert.equal(h.ctx.S.logged,false);assert.equal(h.resets,3);
+});
+
+test('actual expired saved target B does not kick valid active A; subsequent active 401 still does',async()=>{
+  const h=authHarness();h.ctx.platformLogin('bilibili');const login=h.els.get('#platSwitch').onclick();
+  h.requests[0].resolve(response(401,{error:'这个平台登录已失效，请重新扫码'}));await login;
+  assert.equal(h.els.get('#qrstate').textContent,'这个平台登录已失效，请重新扫码');
+  assert.equal(h.ctx.S.logged,true);assert.equal(h.ctx.S.plugin,'netease');assert.equal(h.resets,0);
+  const p=h.start();h.requests.at(-1).resolve(response(401));assert.equal(await p,401);
+  assert.equal(h.resets,1);
+});
+
+test('QR success replaces session generation, coexisting Bilibili scan does not',async()=>{
+  const h=authHarness(),p=h.start();
+  const coexist=h.ctx.api('/api/qr/check?plugin=bilibili');h.requests.at(-1).resolve(response(200,{code:803,coexist:true}));await coexist;
+  assert.equal(h.ctx.userGen,0);
+  const login=h.ctx.api('/api/qr/check?plugin=netease');h.requests.at(-1).resolve(response(200,{code:803}));await login;
+  assert.equal(h.ctx.userGen,1);
+  h.requests[0].resolve(response(401));assert.equal(await p,401);assert.equal(h.ctx.S.logged,true);
+});
+
+test('token login success advances session generation and target token refusal preserves active account',async()=>{
+  const h=authHarness(),old=h.start();
+  const bad=h.ctx.testPost('/api/plugin-token-login',{plugin:'qq',token:'synthetic'});h.requests.at(-1).resolve(response(401,{error:'expired'}));await assert.rejects(bad,/expired/);
+  assert.equal(h.ctx.userGen,0);assert.equal(h.ctx.S.logged,true);
+  const login=h.ctx.testPost('/api/plugin-token-login',{plugin:'qq',token:'synthetic'});h.requests.at(-1).resolve(response(200,{ok:true}));await login;
+  assert.equal(h.ctx.userGen,1);h.requests[0].resolve(response(401));assert.equal(await old,401);assert.equal(h.ctx.S.logged,true);
 });
 
 test('identity must match even if a generation change was missed',async()=>{
@@ -99,8 +143,8 @@ test('new account genuine 401 within old account debounce is not suppressed',asy
 
 const current='20270101.163';
 const remote={version:'20270101.164',patch_id:'20270101.164',min_app_version:'20261231.118',max_app_version:'20991231.999',sha256:'a'.repeat(64)};
-function updateHarness({audit,quarantine,onCheck,onApply,onProgress,version=current}={}) {
-  const state=new Map(), button={}, el={textContent:''};
+function updateHarness({audit,quarantine,onCheck,onApply,onProgress,version=current,sharedState}={}) {
+  const state=sharedState||new Map(), button={}, el={textContent:''};
   let applies=0,progressCalls=0,clock=100000;
   if(audit)state.set('patchAudit',structuredClone(audit));
   if(quarantine)state.set('patchQuarantine',[...quarantine]);
@@ -189,8 +233,49 @@ test('host done followed by target-version boot preserves existing successful co
 
 test('duplicate clicks during an active check do not start a second apply',async()=>{
   const check=deferred(),h=updateHarness({onCheck:()=>check.promise});
-  const first=h.click();await h.click();
-  check.resolve({ok:true,remote});await first;
+  const first=h.click(),second=h.click();
+  check.resolve({ok:true,remote});await Promise.all([first,second]);
   assert.equal(h.applies,1);
   assert.equal(h.state.get('patchAudit').state,'retryable');
+});
+
+
+test('same-version recheck cannot overwrite a downloaded pending audit or its boot count',async()=>{
+  const h=updateHarness({onProgress:()=>({job:{state:'done'}})});
+  await h.click();h.boot();const before=structuredClone(h.state.get('patchAudit'));
+  await h.click();assert.deepEqual(h.state.get('patchAudit'),before);assert.equal(h.applies,1);
+});
+
+test('concurrent page refusal cannot overwrite accepted owner before completion',async()=>{
+  const state=new Map(),one=deferred(),two=deferred(),progress=deferred();
+  const a=updateHarness({sharedState:state,onApply:()=>one.promise,onProgress:()=>progress.promise});
+  const b=updateHarness({sharedState:state,onApply:()=>two.promise});
+  const first=a.click(),second=b.click();await flush();
+  assert.equal(a.applies,1);assert.equal(b.applies,1);
+  one.resolve({ok:true,started:true});await flush();const owner=state.get('patchAudit').attemptId;
+  two.resolve({ok:true,started:false});await second;
+  assert.equal(state.get('patchAudit').attemptId,owner);
+  progress.resolve({job:{state:'done'}});await first;
+  assert.equal(state.get('patchAudit').attemptId,owner);assert.equal(state.get('patchAudit').downloadConfirmed,true);
+});
+
+test('late refusal after another page completes cannot downgrade pending audit',async()=>{
+  const state=new Map(),one=deferred(),two=deferred();
+  const a=updateHarness({sharedState:state,onApply:()=>one.promise,onProgress:()=>({job:{state:'done'}})});
+  const b=updateHarness({sharedState:state,onApply:()=>two.promise});
+  const first=a.click(),second=b.click();await flush();
+  one.resolve({ok:true,started:true});await first;
+  const before=structuredClone(state.get('patchAudit'));
+  two.resolve({ok:true,started:false});await second;
+  assert.deepEqual(state.get('patchAudit'),before);
+});
+
+test('new page initialization during accepted download does not discard later host done',async()=>{
+  const state=new Map(),progress=deferred();
+  const a=updateHarness({sharedState:state,onProgress:()=>progress.promise});const first=a.click();await flush();
+  assert.equal(state.get('patchAudit').state,'downloading');
+  const b=updateHarness({sharedState:state,onApply:()=>({ok:true,started:false})});assert.equal(state.get('patchAudit').state,'retryable');
+  await b.click();assert.equal(state.get('patchAudit').downloadResult,'unconfirmed-download');
+  progress.resolve({job:{state:'done'}});await first;
+  assert.equal(state.get('patchAudit').state,'pending');assert.equal(state.get('patchAudit').downloadConfirmed,true);
 });

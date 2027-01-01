@@ -48,7 +48,7 @@ function harness(){
     'let audio=audioEls[0];const otherAudio=()=>audio===audioEls[0]?audioEls[1]:audioEls[0];\n'+
     between('let scrobbled=false,lyricLines=','function reportNow(){')+'\n'+
     between('const lyricCache=new Map();','let lyricFollowPause=0;')+
-    '\n globalThis.h={playList,step,togglePlay,stopAllAudio,active:()=>audio,seq:()=>playSeq,bitrate:()=>curBr,lines:()=>lyricLines};',context
+    '\n globalThis.h={playList,step,togglePlay,stopAllAudio,active:()=>audio,seq:()=>playSeq,bitrate:()=>curBr,lines:()=>lyricLines,wanted:()=>wantsPlayback};',context
   );
   const h=context.h;
   return{...h,S,media,probes,lyrics,toasts,context,
@@ -116,4 +116,20 @@ test('genuine high/low bitrate failures still retry and skip to the next track',
   h.probes[1].resolve(failureResponse);await flush();
   assert.equal(h.S.cur.id,'B');assert.equal(h.bitrate(),320000);assert.match(h.pendingPlay().src,/id=B&/);
   h.pendingPlay().resolve();await flush();assert.equal(h.active().paused,false);
+});
+
+
+test('pause click during resume watchdog reload cancels intent despite media.paused',async()=>{
+  const h=harness();h.play(['A']);h.togglePlay();h.togglePlay();
+  h.tick(1800); // resume watchdog invokes load(); browser is paused while waiting for metadata
+  assert.equal(h.active().paused,true,'fixture must be inside the real reload wait');
+  assert.equal(h.wanted(),true,'resume intent is still active before the next user click');
+  const attempts=h.active().plays.length;
+  h.togglePlay(); // this is Pause, not a new Resume
+  assert.equal(h.wanted(),false);assert.equal(h.active().paused,true);
+  h.active().emit('loadedmetadata');h.tick(2000);await flush();
+  assert.equal(h.active().paused,true);assert.equal(h.active().plays.length,attempts);
+  assert.equal(h.probes.length,0);
+  h.togglePlay();assert.equal(h.wanted(),true);assert.equal(h.active().paused,false);
+  h.pendingPlay().resolve();await flush();assert.equal(h.active().plays.length,attempts+1);
 });

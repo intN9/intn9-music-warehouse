@@ -69,6 +69,8 @@ def fixture(candidate):
                     requests.append({"id": track_id, "br": br, "range": rng})
                 if track_id == "slow" and br == "320000" and rng != "bytes=0-0":
                     time.sleep(2.5)
+                if track_id == "reloadSlow" and br == "320000" and rng != "bytes=0-0":
+                    time.sleep(4)
                 if track_id == "repeatNext" and br == "320000" and rng != "bytes=0-0":
                     time.sleep(.7)
                 if track_id.startswith("bad") or (track_id == "lyricRetry" and br == "320000"):
@@ -101,7 +103,7 @@ def fixture(candidate):
 STATE = """()=>{
  const q=new URL(audio.currentSrc||audio.src||location.href).searchParams;
  return {id:S.cur?.id, mediaId:q.get('id'),mediaBr:q.get('br'),
-    bitrate:curBr,paused:audio.paused,time:audio.currentTime,ready:audio.readyState};
+    bitrate:curBr,paused:audio.paused,wanted:wantsPlayback,time:audio.currentTime,ready:audio.readyState};
 }"""
 
 
@@ -135,6 +137,50 @@ def pause_pending(browser, base, requests):
         resumed = page.evaluate(STATE)
         assert resumed["id"] == resumed["mediaId"] == "slow" and resumed["bitrate"] == 320000
         return {"before": before, "paused_after_3s": after, "explicit_resume": resumed,
+                "requests": records}
+
+
+def pause_during_resume_reload(browser, base, requests):
+    with app_page(browser, base, "/candidate") as page:
+        offset = len(requests)
+        start(page, ["reloadSlow"])
+        page.wait_for_function("!audio.paused && audio.readyState<3")
+        control = page.locator("#pbPlay")
+        # Pause then resume while the first response is still blocked.
+        control.click(timeout=5000)
+        page.wait_for_function("audio.paused && !wantsPlayback")
+        control.click(timeout=5000)
+        page.wait_for_function("!audio.paused && wantsPlayback && audio.readyState<3")
+        # Real 1.8s resume watchdog calls load(). It sets media.paused=true
+        # even though the requested state remains playing.
+        page.wait_for_function("audio.paused && wantsPlayback && audio.readyState<3", timeout=4000)
+        waiting = page.evaluate(STATE)
+        def icon_shown(name):
+            return page.evaluate("""name=>{
+              const mock=document.createElement('div');mock.innerHTML=icon(name);
+              const expected=mock.firstElementChild?.innerHTML;
+              return !!expected&&[...document.getElementById('pbPlay').querySelectorAll('svg')]
+                .some(svg=>svg.innerHTML===expected)
+            }""", name)
+        assert icon_shown("pause"), "The buffering reload's active intent must offer Pause"
+        control.click(timeout=5000)
+        paused = page.evaluate(STATE)
+        # Wait for the delayed reload and metadata, including the original 1.8s timer.
+        page.wait_for_timeout(6500)
+        after = page.evaluate(STATE)
+        records = requests[offset:]
+        print(json.dumps({"case": "pause_during_resume_reload_observed", "waiting": waiting,
+                          "immediate": paused, "after_delay": after}, ensure_ascii=False), flush=True)
+        assert not paused["wanted"] and paused["paused"], paused
+        assert not after["wanted"] and after["paused"] and after["time"] < .05, after
+        assert icon_shown("play"), "Paused intent must offer Play"
+        assert not any(r["br"] == "128000" or r["range"] == "bytes=0-0" for r in records), records
+        control.click(timeout=5000)
+        page.wait_for_function("wantsPlayback && !audio.paused && audio.currentTime>0", timeout=10000)
+        resumed = page.evaluate(STATE)
+        assert resumed["id"] == resumed["mediaId"] == "reloadSlow" and resumed["bitrate"] == 320000
+        assert icon_shown("pause"), "Resumed intent must offer Pause"
+        return {"waiting": waiting, "paused_after_delay": after, "explicit_resume": resumed,
                 "requests": records}
 
 
@@ -187,10 +233,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", type=Path, default=ROOT / "app-index.html")
     parser.add_argument("--executable", help="Optional explicit Chromium executable")
-    parser.add_argument("--case", choices=["pause_pending", "same_track_lyric", "repeat_switch", "genuine_failure"])
+    parser.add_argument("--case", choices=["pause_pending", "pause_during_resume_reload", "same_track_lyric", "repeat_switch", "genuine_failure"])
     args = parser.parse_args()
     from playwright.sync_api import sync_playwright
-    cases = [pause_pending, same_track_lyric, repeat_switch, genuine_failure]
+    cases = [pause_pending, pause_during_resume_reload, same_track_lyric, repeat_switch, genuine_failure]
     if args.case:
         cases = [case for case in cases if case.__name__ == args.case]
     with fixture(args.candidate) as (base, requests), sync_playwright() as p:

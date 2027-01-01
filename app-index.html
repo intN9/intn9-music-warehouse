@@ -2627,10 +2627,20 @@ function readPatchQuarantine(){
  return cleaned;
 }
 let patchUpdateBusy=false;
+function patchDownloadPending(pa){return !!pa&&pa.state==='pending'&&pa.downloadConfirmed===true}
+function recordPatchDownloadFailure(attempt,reason){
+ if(!attempt)return;
+ const pa=store.get('patchAudit',null);
+ // A refused/unknown start does not own the host job or an already staged patch.
+ if(pa&&pa.attemptId===attempt.attemptId){finishPatchDownload(attempt,'retryable',reason);return}
+ if(patchDownloadPending(pa)||pa&&(pa.state==='downloading'||pa.attemptId&&pa.state==='retryable'&&pa.downloadResult==='unconfirmed-download'))return;
+ store.set('patchAudit',{...attempt,state:'retryable',downloadResult:reason,downloadFinishedTs:Date.now()});
+}
 function finishPatchDownload(attempt,state,reason){
  if(!attempt)return;
  const pa=store.get('patchAudit',null);
- if(!pa||pa.state!=='downloading'||pa.ts!==attempt.ts||pa.to!==attempt.to||pa.from!==attempt.from)return;
+ if(!pa||pa.attemptId!==attempt.attemptId||pa.to!==attempt.to||pa.from!==attempt.from||
+    !(pa.state==='downloading'||pa.state==='retryable'&&pa.downloadResult==='unconfirmed-download'))return;
  const downloaded=state==='pending';
  store.set('patchAudit',{...pa,state,downloadConfirmed:downloaded,bootAttempts:0,
   ...(reason?{downloadResult:reason}:{}),downloadFinishedTs:Date.now()});
@@ -2688,7 +2698,16 @@ function finishPatchDownload(attempt,state,reason){
  }catch(e){console.warn('更新审计初始化失败',e)}
 })();
 let toastT;function toast(t,actLabel,actFn){const e=$('#toast');e.innerHTML=esc(t)+(actLabel?'<button id="toastAct">'+esc(actLabel)+'</button>':'');e.classList.add('show');clearTimeout(toastT);const b=$('#toastAct');if(b)b.onclick=()=>{e.classList.remove('show');actFn&&actFn()};toastT=setTimeout(()=>e.classList.remove('show'),actLabel?6000:2800)}
-let authGateAt=0,authGateGen=-1;
+let authGateAt=0,authGateGen=-1,authTransitions=0,authEntryPending=false,authEntrySeq=0;
+function loginTarget(path){return /^\/api\/(?:switch-plugin|plugin-token-login|plugin-auth|qr\/(?:key|check))(?:\?|$)/.test(path)}
+function sessionMutation(path){return /^\/api\/(?:switch-plugin|plugin-token-login|qr\/check)(?:\?|$)/.test(path)}
+function replacedSession(path,j){
+ return /^\/api\/qr\/check(?:\?|$)/.test(path)?j.code===803&&j.coexist!==true:j.ok===true;
+}
+function noteSessionReplaced(){
+ // The host has replaced its session cookie, even if the account identity is unchanged.
+ authEntryPending=true;authEntrySeq++;resetUserState();
+}
 function handleAuthExpired(){
  const now=Date.now(),gen=userGen;
  if(gen===authGateGen&&now-authGateAt<2500)return;
@@ -2706,13 +2725,19 @@ async function apiFetch(path,opt,timeout=30000){
  const c=new AbortController();const t=timeout>0?setTimeout(()=>c.abort(),timeout):0;
  try{const r=await fetch(path,{cache:'no-store',signal:c.signal,...opt});
   if(r.status===401){
-   if(wasLogged&&S.logged&&gen===userGen&&plugin===S.plugin&&uid===String(S.uid))handleAuthExpired();
+   if(loginTarget(path)){const j=await r.json().catch(()=>({}));throw Object.assign(new Error(j.error||'目标平台登录已失效'),{code:401})}
+   if(!authTransitions&&!authEntryPending&&wasLogged&&S.logged&&gen===userGen&&plugin===S.plugin&&uid===String(S.uid))handleAuthExpired();
    throw Object.assign(new Error('未登录'),{code:401});}
   return r}
  catch(e){if(e&&e.name==='AbortError')throw new Error('请求超时，请检查网络后重试');throw e}
  finally{if(t)clearTimeout(t)}}
-async function api(path,opt,timeout=30000){const r=await apiFetch(path,opt,timeout);const j=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(j.error||('服务器返回 '+r.status));return j}
+async function api(path,opt,timeout=30000){
+ const mutation=sessionMutation(path);if(mutation)authTransitions++;
+ try{const r=await apiFetch(path,opt,timeout);const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||('服务器返回 '+r.status));
+  if(mutation&&replacedSession(path,j))noteSessionReplaced();return j
+ }finally{if(mutation)authTransitions--}}
+
 const post=(p,body,timeout)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})},timeout);
 function cover(url,size=400,shape='1:1'){if(!url)return'';url=String(url).replace(/^http:\/\/(?!(?:127\.0\.0\.1|localhost)(?::|\/))/,'https://');
  if(url.includes('hdslb.com'))return url.split('@')[0]+'@'+size+'w_'+(shape==='16:9'?Math.round(size*9/16):size)+'h_1c.webp';
@@ -2904,14 +2929,14 @@ function isCurrentRow(t,i,ctx){return !!(S.cur&&t&&String(S.cur.id)===String(t.i
 function songRow(t,i,ctx){const playing=isCurrentRow(t,i,ctx);
  const bili=t.plugin==='bilibili'||ctx==='bili';
  if(bili)return '<div class="row row-bili'+(playing?' playing':'')+'" data-row="'+ctx+':'+i+'">'+
-  '<button class="iconbtn" data-act="play" aria-label="播放">'+icon(playing&&!audio.paused?'pause':'play')+'</button>'+
+  '<button class="iconbtn" data-act="play" aria-label="播放">'+icon(playing&&wantsPlayback?'pause':'play')+'</button>'+
   (t.cover?'<img class="thumb" referrerpolicy="no-referrer" loading="lazy" decoding="async" src="'+esc(cover(t.cover,320,'16:9'))+'" onerror="this.style.visibility=\'hidden\'">':'<div class="thumb"></div>')+
   '<div class="rowmain"><b>'+esc(t.name)+'</b><span>'+esc(t.artist||'UP主')+'</span></div>'+
   '<button class="iconbtn" data-act="collect" aria-label="收藏到歌单" title="收藏到歌单">'+icon('star')+'</button>'+
   '<button class="iconbtn" data-act="ann" aria-label="标注详情" title="B站音乐操作暂不支持">'+icon('tag')+'</button>'+
   '<button class="iconbtn" data-act="fav" aria-label="喜欢" title="喜欢">'+icon('heart')+'</button></div>';
  return '<div class="row'+(playing?' playing':'')+'" data-row="'+ctx+':'+i+'">'+
- '<button class="iconbtn" data-act="play" aria-label="播放">'+icon(playing&&!audio.paused?'pause':'play')+'</button>'+
+ '<button class="iconbtn" data-act="play" aria-label="播放">'+icon(playing&&wantsPlayback?'pause':'play')+'</button>'+
  (t.cover?'<img class="thumb" referrerpolicy="no-referrer" loading="lazy" decoding="async" src="'+esc(cover(t.cover,160,'1:1'))+'" onerror="this.style.visibility=\'hidden\'">':'<div class="thumb"></div>')+
  '<div class="rowmain"><b>'+esc(t.name)+'</b><span>'+splitArtists(t.artist).map(a=>'<button class="artistlink" data-artist="'+esc(a)+'">'+esc(a)+'</button>').join(' / ')+(t.album?' · '+esc(t.album):'')+'</span></div>'+
  annCells(t)+(ctx==='npq'?'<span class="qdur">'+(t.duration?fmtT(t.duration>10000?t.duration/1000:t.duration):'')+'</span>':'')+
@@ -2919,9 +2944,11 @@ function songRow(t,i,ctx){const playing=isCurrentRow(t,i,ctx);
  '<button class="iconbtn" data-act="collect" aria-label="收藏到歌单" title="收藏到歌单">'+icon('star')+'</button>'+
  '<button class="iconbtn" data-act="ann" aria-label="标注详情" title="标注详情">'+icon('tag')+'</button>'+
  '<button class="iconbtn" data-act="dl" aria-label="下载无损">'+icon('download')+'</button></div>'}
-function bindRows(list,ctx){$$('[data-row^="'+ctx+':"]').forEach(el=>{const i=+el.dataset.row.split(':')[1],t=list[i];el._track=t;if(t&&t.plugin!=='bilibili')el._annSig=annSig(S.ann.get(+t.id));
- el.ondblclick=()=>playList(list,i);
- el.querySelector('[data-act=play]').onclick=e=>{e.stopPropagation();
+function bindRows(list,ctx){const queueRow=ctx==='que'||ctx==='npq',revision=queueRevision;$$('[data-row^="'+ctx+':"]').forEach(el=>{const i=+el.dataset.row.split(':')[1],t=list[i];if(!t)return;el._track=t;if(t.plugin!=='bilibili')el._annSig=annSig(S.ann.get(+t.id));
+ // A row closure must never act on a different track after queue mutation.
+ const live=()=>!queueRow||(revision===queueRevision&&list===S.queue&&S.queue[i]===t);
+ el.ondblclick=()=>{if(live())playList(list,i)};
+ el.querySelector('[data-act=play]').onclick=e=>{e.stopPropagation();if(!live())return;
   if(isCurrentRow(t,i,ctx))togglePlay();else playList(list,i)};
  el.querySelector('[data-act=fav]').onclick=e=>{e.stopPropagation();favorite(t,e.currentTarget)};
  const cb=el.querySelector('[data-act=collect]');if(cb)cb.onclick=e=>{e.stopPropagation();collectTo(t,e.currentTarget)};
@@ -3548,13 +3575,18 @@ async function viewSettings(){const gen=userGen;
     if(gate.reason==='min-version'||gate.reason==='base-version'){el.textContent='当前界面版本不满足更新要求，需先装完整包/中间版后再更新';return}
     el.textContent='更新包校验未通过，已跳过';return;
    }
+   const before=store.get('patchAudit',null);
+   if(patchDownloadPending(before)){el.textContent='新界面已下载，重启软件生效';return}
+   if(before&&before.state==='downloading'){el.textContent='已有更新任务进行中，请稍后重试';return}
    const legacy=gate.reason==='legacy-ok';
-   attempt={patch_id:remote.patch_id!=null?remote.patch_id:null,from:window.APP_VERSION,to:rv,ts:Date.now(),state:'downloading',legacy,downloadConfirmed:false,bootAttempts:0};
-   store.set('patchAudit',attempt);
+   attempt={attemptId:Date.now()+'-'+Math.random().toString(36).slice(2),patch_id:remote.patch_id!=null?remote.patch_id:null,from:window.APP_VERSION,to:rv,ts:Date.now(),state:'downloading',legacy,downloadConfirmed:false,bootAttempts:0};
    el.textContent='发现新界面 '+rv+'，正在下载…';
    const a=await post('/api/update/apply',{},15000);
-   if(!a.ok){finishPatchDownload(attempt,'retryable','apply-failed');el.textContent='更新启动失败';return}
-   if(a.started===false){finishPatchDownload(attempt,'retryable','already-running');el.textContent='已有更新任务进行中，请稍后重试';return}
+   if(!a.ok){recordPatchDownloadFailure(attempt,'apply-failed');el.textContent='更新启动失败';return}
+   if(a.started!==true){recordPatchDownloadFailure(attempt,'already-running');el.textContent='已有更新任务进行中，请稍后重试';return}
+   // Only the page with the host's positive start acknowledgement owns this audit.
+   if(patchDownloadPending(store.get('patchAudit',null))){el.textContent='新界面已下载，重启软件生效';return}
+   store.set('patchAudit',attempt);
    while(true){
     let p;try{p=await api('/api/update/progress')}catch(e){finishPatchDownload(attempt,'retryable','progress-failed');el.textContent='更新进度查询失败';return}
     const job=p.job||{};
@@ -3564,7 +3596,7 @@ async function viewSettings(){const gen=userGen;
     el.textContent='下载中 '+(job.total?Math.round(job.received/job.total*100)+'%':Math.round((job.received||0)/1024)+'KB');
     await new Promise(resolve=>setTimeout(resolve,600));
    }
-  }catch(e){finishPatchDownload(attempt,'retryable','request-failed');el.textContent='检查更新失败：'+e.message}
+  }catch(e){recordPatchDownloadFailure(attempt,'request-failed');el.textContent='检查更新失败：'+e.message}
   finally{patchUpdateBusy=false}};
  enhanceSelects($('#main'));
 }
@@ -3623,7 +3655,8 @@ function shouldPlay(seq,intent){return wantsPlayback&&seq===playSeq&&intent===pl
 function pauseCurrent(){setPlaybackIntent(false);audio.pause()}
 function playAttempt(el,seq,intent){try{const pr=el.play();if(pr&&pr.catch)pr.catch(err=>failCurrent(seq,err,intent))}
  catch(err){failCurrent(seq,err,intent)}}
-function playList(list,i){S.queue=[...list];S.qi=i;playCurrent()}
+let queueRevision=0;
+function playList(list,i){if(!Number.isInteger(i)||i<0||i>=list.length||!list[i])return;S.queue=[...list];queueRevision++;S.qi=i;playCurrent()}
 // A standby source belongs to one track, platform, and current playback session.
 const preloaded=new WeakMap();let preloadTimer=null;
 function cancelPreloadTimer(){if(preloadTimer!==null){clearTimeout(preloadTimer);preloadTimer=null}}
@@ -3687,7 +3720,8 @@ function resumePlay(){const t=S.cur;if(!t)return;resumeAudioCtx();
  try{const pr=el.play();if(pr&&pr.catch)pr.catch(onFailure)}catch(e){onFailure(e)}
  setTimeout(()=>{if(current()&&!el.paused&&Math.abs(el.currentTime-t0)<.05&&el.readyState<3)reload()},1800)
 }
-function togglePlay(){if(!S.cur)return;if(audio.paused)resumePlay();else pauseCurrent();syncBar();syncNp()}
+// The control toggles requested playback, not the element's transient paused state during load().
+function togglePlay(){if(!S.cur)return;if(wantsPlayback)pauseCurrent();else resumePlay();syncBar();syncNp()}
 function pickShuffleQi(){const len=S.queue.length;if(len<=0)return -1;if(len===1)return 0;
  const cur=(S.qi>=0&&S.qi<len)?S.qi:-1;if(cur<0)return Math.floor(Math.random()*len);
  let n=Math.floor(Math.random()*(len-1));if(n>=cur)n++;return n}
@@ -3696,7 +3730,7 @@ function step(d){if(!S.queue.length)return;
  if(S.mode==='shuffle'){if(S.queue.length===1){const intent=setPlaybackIntent(true);audio.currentTime=0;playAttempt(audio,playSeq,intent);return}
   S.qi=pickShuffleQi()}
  else if(d>0&&S.qi>=S.queue.length-1){if(S.mode==='loop')S.qi=0;
-  else{pauseCurrent();toast('已经是队列最后一首');syncBar();return}}
+  else{pauseCurrent();toast('已经是队列最后一首');syncBar();syncNp();return}}
  else if(d<0&&S.qi<=0){if(S.mode==='loop')S.qi=S.queue.length-1;else{const intent=setPlaybackIntent(true);audio.currentTime=0;playAttempt(audio,playSeq,intent);return}}
  else S.qi+=d;
  playCurrent()}
@@ -3715,7 +3749,7 @@ audioEls.forEach(el=>{
     try{old.pause()}catch(err){}
     scheduleNextPreload(seq,t);syncBar();syncNp();loadLyric(t);preloadNextLyric();reportNow();
    }else playCurrent();
-  }else if(S.mode==='loop'){S.qi=0;playCurrent()}else{setPlaybackIntent(false);syncBar()}});
+  }else if(S.mode==='loop'){S.qi=0;playCurrent()}else{setPlaybackIntent(false);syncBar();syncNp()}});
  el.addEventListener('timeupdate',e=>{if(e.target!==audio)return;syncSeekUI();
    if(!S.cur)return;
    const ptc=$('#pbTimeCur');if(ptc)ptc.textContent=fmtT(audio.currentTime);const ptd=$('#pbTimeDur');if(ptd)ptd.textContent=fmtT(audio.duration);
@@ -3785,9 +3819,9 @@ function updateLyric(force){if(!lyricLines.length||$('#np').style.display==='non
  box.scrollTo({top:Math.max(0,target),behavior:force?'auto':'smooth'})}
 function syncBar(){syncMiniBar();const bar=$('#playerBar');document.body.dataset.skin=S.skin;document.body.classList.toggle('has-cur',!!S.cur);if(!S.cur){bar.style.display='none';return}bar.style.display='grid';
  const t=S.cur,_a=t.plugin==='bilibili'?null:S.ann.get(+t.id);
- const sig=S.skin+'|'+(t.plugin||'')+'|'+t.id+'|'+t.name+'|'+(t.artist||'')+'|'+(t.cover||'')+'|'+S.mode+'|'+S.qi+'|'+(!audio.paused)+'|'+annSig(_a);
+ const sig=S.skin+'|'+(t.plugin||'')+'|'+t.id+'|'+t.name+'|'+(t.artist||'')+'|'+(t.cover||'')+'|'+S.mode+'|'+S.qi+'|'+queueRevision+'|'+wantsPlayback+'|'+annSig(_a);
  if(bar.dataset.sig===sig&&bar.innerHTML)return;bar.dataset.sig=sig;
- const playing=!audio.paused;
+ const playing=wantsPlayback;
  const _ann=_a?[_a.b?Math.round(_a.b)+' BPM':'',_a.k||'',_a.e!=null?'E'+_a.e:''].filter(Boolean).join(' · '):'';
  const favBtn='<button class="iconbtn" id="pbFav" aria-label="喜欢" title="喜欢">'+icon('heart')+'</button>';
  const jumpBack='<button class="iconbtn jumpBtn" data-seekjump="-10" aria-label="后退 10 秒" title="后退 10 秒">'+icon('back10')+'<span>10</span></button>';
@@ -3822,15 +3856,16 @@ function renderQueueDrawer(){const d=$('#queueDrawer');if(!d||d.style.display!==
  '<div id="queueList"><div class="rows">'+S.queue.slice(0,300).map((t,i)=>songRow(t,i,'que')).join('')+'</div>'+(S.queue.length>300?'<p class="muted" style="padding:12px">队列共 '+S.queue.length+' 首，这里显示前 300 首，播放不受影响。</p>':'')+'</div>';
  $('#qClose').onclick=()=>d.style.display='none';bindRows(S.queue,'que');
  $$('#queueList .row').forEach((el,i)=>{const rm=document.createElement('button');rm.className='iconbtn qrm';rm.setAttribute('aria-label','移出队列');rm.title='移出队列';rm.innerHTML=icon('x');
-  rm.onclick=e=>{e.stopPropagation();const queue=S.queue,removed=queue[i];const wasCur=i===S.qi;
-   queue.splice(i,1);if(i<S.qi)S.qi--;
+  const queue=S.queue,revision=queueRevision,removed=queue[i];
+  rm.onclick=e=>{e.stopPropagation();if(revision!==queueRevision||S.queue!==queue||!removed||queue[i]!==removed)return;const wasCur=i===S.qi;
+   queue.splice(i,1);queueRevision++;if(i<S.qi)S.qi--;
    if(wasCur){if(S.queue.length){
      S.qi=S.mode==='shuffle'?Math.floor(Math.random()*S.queue.length):Math.min(i,S.queue.length-1);
      S.qi=Math.max(0,Math.min(S.qi,S.queue.length-1));playCurrent()}
       else{S.qi=-1;S.cur=null;stopAllAudio();hideMiniBar();syncBar()}}
    else preloadNext();
-   toggleQueue();toggleQueue();
-    toast('已移出队列「'+removed.name+'」','撤销',()=>{if(S.queue!==queue)return;queue.splice(i,0,removed);if(i<=S.qi)S.qi++;preloadNext();toggleQueue();toggleQueue()})};
+   syncNp();toggleQueue();toggleQueue();
+    toast('已移出队列「'+removed.name+'」','撤销',()=>{if(S.queue!==queue)return;queue.splice(i,0,removed);queueRevision++;if(i<=S.qi)S.qi++;preloadNext();syncNp();toggleQueue();toggleQueue()})};
   el.appendChild(rm)});d.scrollTop=qst}
 function toggleQueue(){const d=$('#queueDrawer');
  if(d.style.display==='flex'){d.style.display='none';return}
@@ -3905,7 +3940,7 @@ function toggleShuffleMode(){setPlayMode(S.mode==='shuffle'?'seq':'shuffle')}
 function cycleRepeatMode(){setPlayMode(S.mode==='loop'?'one':S.mode==='one'?'seq':'loop')}
 function transportHTML(){
  const prev='<button class="iconbtn" id="mPrev" aria-label="上一首" title="上一首">'+icon('prev')+'</button>';
- const play='<button id="mPlay" aria-label="播放/暂停" title="播放/暂停">'+icon(audio.paused?'play':'pause')+'</button>';
+ const play='<button id="mPlay" aria-label="播放/暂停" title="播放/暂停">'+icon(wantsPlayback?'pause':'play')+'</button>';
  const next='<button class="iconbtn" id="mNext" aria-label="下一首" title="下一首">'+icon('next')+'</button>';
  const shufOn=S.mode==='shuffle';
  const repOn=S.mode==='loop'||S.mode==='one';
@@ -3973,7 +4008,7 @@ function openSleepModal(ev){const root=$('#modalRoot');if($('#sleepModal')){clos
  $('#sleepOff2').onclick=()=>{S.sleepUntil=0;toast('睡眠定时已关闭');close()}}
 function miniBarHTML(){const t=S.cur;if(!t)return '';return '<button id="miniOpen" type="button" aria-label="返回播放"><img referrerpolicy="no-referrer" src="'+esc(cover(t.cover,96,'1:1'))+'" onerror="this.style.visibility=\'hidden\'" alt=""><span class="mini-txt"><b>'+esc(t.name)+'</b><span>'+esc(t.artist||'')+'</span></span></button>'}
 function showMiniBar(){const bar=$('#npMiniBar');if(!bar)return;if(!S.cur){bar.classList.remove('on');bar.innerHTML='';return}
- bar.innerHTML=miniBarHTML()+'<button id="miniPlay" class="mini-ico" type="button" aria-label="播放/暂停">'+icon(audio.paused?'play':'pause')+'</button><button id="miniClose" class="mini-ico" type="button" aria-label="关闭迷你播放条">'+icon('x')+'</button>';
+ bar.innerHTML=miniBarHTML()+'<button id="miniPlay" class="mini-ico" type="button" aria-label="播放/暂停">'+icon(wantsPlayback?'pause':'play')+'</button><button id="miniClose" class="mini-ico" type="button" aria-label="关闭迷你播放条">'+icon('x')+'</button>';
  bar.classList.add('on');
  $('#miniOpen').onclick=()=>{hideMiniBar();const tl=$('#takeLayer');if(tl){tl.style.display='none';tl.innerHTML=''}openNp()};
  $('#miniPlay').onclick=e=>{e.stopPropagation();togglePlay()};
@@ -3983,7 +4018,7 @@ function hideMiniBar(){const bar=$('#npMiniBar');if(bar)bar.classList.remove('on
 function syncMiniBar(){const bar=$('#npMiniBar');if(!bar||!bar.classList.contains('on'))return;const t=S.cur;if(!t){bar.classList.remove('on');return}
  const src=cover(t.cover,96,'1:1'),img=bar.querySelector('#miniOpen img');if(img&&img.getAttribute('src')!==src){img.style.visibility='';img.setAttribute('src',src)}
  const b=bar.querySelector('.mini-txt b');if(b)b.textContent=t.name||'';const sp=bar.querySelector('.mini-txt span');if(sp)sp.textContent=t.artist||'';
- const pb=bar.querySelector('#miniPlay');if(pb)pb.innerHTML=icon(audio.paused?'play':'pause');
+ const pb=bar.querySelector('#miniPlay');if(pb)pb.innerHTML=icon(wantsPlayback?'pause':'play');
 }
 function gotoIndexFromNp(kind,name){closeNp(true);
  if(kind==='album'){
@@ -4049,7 +4084,7 @@ function syncNp(){const np=$('#np');if(!S.cur)return;
  const _skb=$('#npSkinBtn');if(_skb)_skb.onclick=openSkinPicker;
  }
  const _an=S.cur.plugin==='bilibili'?null:S.ann.get(+S.cur.id);
- const sig=S.skin+'|'+np.dataset.mode+'|'+(S.cur.plugin||'')+'|'+S.cur.id+'|'+S.qi+'|'+S.mode+(np.dataset.mode==='queue'?'|'+(audio.paused?'paused':'playing'):'')+'|'+annSig(_an);
+ const sig=S.skin+'|'+np.dataset.mode+'|'+(S.cur.plugin||'')+'|'+S.cur.id+'|'+S.qi+'|'+S.mode+(np.dataset.mode==='queue'?'|'+queueRevision+'|'+(wantsPlayback?'playing':'paused'):'')+'|'+annSig(_an);
  if(sig!==npSig){npSig=sig;
   $('#npBody').innerHTML=designHTML();
   bindMachine();
@@ -4060,7 +4095,7 @@ function syncNp(){const np=$('#np');if(!S.cur)return;
    const rb=$('#lyricRetry');if(rb)rb.onclick=()=>{lyricCache.delete((S.cur.plugin||'')+':'+S.cur.id);loadLyric(S.cur)}
    updateLyric(true)}}
  else{const play=$('#mPlay');
-  if(play)play.innerHTML=icon(audio.paused?'play':'pause');
+  if(play)play.innerHTML=icon(wantsPlayback?'pause':'play');
   const box=$('#lyrics');if(box&&(lyricState!=='ready'||box.children.length!==lyricLines.length)){box.innerHTML=lyricHTML();
    const rb=$('#lyricRetry');if(rb)rb.onclick=()=>{lyricCache.delete((S.cur.plugin||'')+':'+S.cur.id);loadLyric(S.cur)};
    updateLyric(true)}}
@@ -4307,7 +4342,7 @@ function resetUserState(){
  S.albums=[];S.playlists=[];S.annList=[];S.ann=new Map();S.stats=null;S.wall=[];S.inspire=[];
  S.inspireCat='';S.inspireShort=0;S.bili=null;S.physical=null;S.detail=null;S.searchQ='';
  S.libState='';S.libError='';S.dgSyncError='';S.sleepUntil=0;
- S.queue=[];S.cur=null;S.qi=-1;inspireTried=false;
+ S.queue=[];queueRevision++;S.cur=null;S.qi=-1;inspireTried=false;
  S.annState='idle';S.annError='';S.annCache=false;S.annRefreshing=false;S.annStale=false;S.annCacheError='';
  lyricLines=[];lyricIdx=-1;lyricCredits=[];lyricState='none';lyricFollowPause=0;
  scrobbled=false;listened=0;lastT=0;npSig='';npTopSig='';
@@ -4319,15 +4354,18 @@ function resetUserState(){
  closeNp(true);syncBar();
 }
 async function enterWithSession(force){
- clearInterval(qrTimer);
+ clearInterval(qrTimer);const entry=++authEntrySeq,entryGen=userGen;
  let ping;try{ping=await api('/api/ping',{},10000)}catch(e){ping=null}
+ if(entry!==authEntrySeq||entryGen!==userGen)return;
+ const replaced=authEntryPending;authEntryPending=false;
  savedPlats=(ping&&ping.savedPlugins)||savedPlats;
  if(!ping||(!ping.loggedIn&&!ping.uid)){S.logged=false;S.plugin='';S.uid=0;S.name='未登录';S.avatar='';
   resetUserState();S.libState='guest';hideGate();buildNav();go('plugins');
   toast('未登录：个人数据不显示，在插件页扫码登录');return}
  const changed=S.plugin!==(ping.plugin||'')||String(S.uid)!==String(ping.uid||0);
  S.logged=true;S.plugin=ping.plugin||'';S.uid=ping.uid||0;S.name=ping.nickname||ping.name||'我的音乐库';S.avatar=ping.avatar||'';
- if(changed)resetUserState();
+ // Requests started while the incoming identity was still unknown are stale too.
+ if(changed||replaced)resetUserState();
  const gen=userGen;
  window.__annPerf={t0:performance.now(),libReady:0,firstReady:0,ready:0,refreshed:0,fromCache:false,refreshedData:false,source:'none'};
  hideGate();buildNav();S.libState='syncing';S.libError='';
@@ -4492,7 +4530,7 @@ function platformLogin(pid,fromRect,forceQr){
  if(!forceQr&&savedPlats.includes(pid)){
    // 已保存登录：直接切换，不用重新扫码
    gateShell('<div class="logo" style="justify-content:center;padding-top:2px"><div class="n">N</div></div><h1>PRIVATE</h1><p class="muted">'+esc(name)+' 已保存登录</p>'+stepsHtml(['点「进入」直接用已保存登录，不用重新扫码','想换账号点「重新登录」','进入后自动同步该平台收藏'],0)+'<div class="formrow" style="justify-content:center;margin-top:22px"><button class="btn primary" id="platSwitch">用 '+esc(name)+' 进入</button><button class="btn" id="platRelogin">重新登录</button></div><p class="muted" id="qrstate"></p>',pid);
-   $('#platSwitch').onclick=async()=>{try{await api('/api/switch-plugin?plugin='+encodeURIComponent(pid));await enterWithSession()}catch(e){$('#qrstate').textContent=e.message}};
+   $('#platSwitch').onclick=async()=>{try{await api('/api/switch-plugin?plugin='+encodeURIComponent(pid));await enterWithSession()}catch(e){const st=$('#qrstate');if(st)st.textContent=e.message}};
    $('#platRelogin').onclick=async()=>{const fr=iconRect(pid);try{await api('/api/logout?plugin='+encodeURIComponent(pid))}catch(e){}savedPlats=savedPlats.filter(x=>x!==pid);if(pid===S.plugin)resetUserState();else if(pid==='bilibili')S.bili=null;platformLogin(pid,fr)};
    return}
  if(caps.includes('qr-login')){showQr(pid,name,fromRect);return}

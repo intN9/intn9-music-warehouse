@@ -98,3 +98,48 @@ test('reopening during an animation cancels its timer; instant and reduced-motio
   h.open();h.tick(260);
   assert.equal(h.np.style.display, 'block');
 });
+
+test('old queue playback handlers cannot select a different track or out-of-range index after edit', () => {
+  const a = {id:'A', name:'A'}, b = {id:'123',name:'Duplicate',plugin:'netease'},
+        c = {id:'123',name:'Duplicate',plugin:'bilibili'};
+  const S = {cur:a, qi:0, queue:[a,b,c], ann:new Map()};
+  const noop = () => {};
+  const actions = [];
+  const rows = S.queue.map((_, i) => {
+    const buttons = new Map();
+    return {dataset:{row:'npq:'+i}, querySelector(sel) {
+      if (!buttons.has(sel)) buttons.set(sel,{});
+      return buttons.get(sel);
+    }, querySelectorAll:()=>[]};
+  });
+  const ctx = vm.createContext({S, queueRevision:0, $$:()=>rows,
+    annSig:()=>'', bindRowTags:noop, isCurrentRow:()=>false,
+    playList:(list,i)=>actions.push([list[i],i]), togglePlay:()=>actions.push('toggle')});
+  vm.runInContext(sourceBetween('function bindRows(', 'function gotoIndex('), ctx);
+  ctx.bindRows(S.queue, 'npq');
+  const click = row => row.querySelector('[data-act=play]').onclick({stopPropagation:noop});
+  // A live row still selects the exact intended track.
+  click(rows[1]);
+  assert.equal(actions.length,1);
+  assert.equal(actions[0][0],b);
+  actions.length=0;
+  S.queue.splice(1,1); ctx.queueRevision++;
+  click(rows[1]); rows[2].ondblclick();
+  assert.equal(actions.length,0, 'detached row must neither select the replacement track nor request an invalid index');
+});
+
+test('invalid playList indexes leave the current playback and queue unchanged', () => {
+  const a = {id:'A'}, b = {id:'B'};
+  const S = {cur:a, qi:0, queue:[a]};
+  const original = S.queue;
+  let called = 0;
+  const ctx = vm.createContext({S, queueRevision:0, playCurrent:()=>called++});
+  vm.runInContext(sourceBetween('function playList(', '// A standby source'),ctx);
+  for (const index of [-1, 1, 0.5, NaN]) ctx.playList([b],index);
+  assert.equal(S.queue,original);
+  assert.equal(S.qi,0);
+  assert.equal(called,0);
+  ctx.playList([b],0);
+  assert.equal(S.queue[0],b);
+  assert.equal(called,1);
+});
