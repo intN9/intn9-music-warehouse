@@ -1,10 +1,10 @@
 {
- "version": "20270102.168",
- "patch_id": "20270102.168",
+ "version": "20270102.169",
+ "patch_id": "20270102.169",
  "min_app_version": "20261231.118",
  "base_version": "20261231.118",
  "max_app_version": "20991231.999",
  "display": "V2.0 内测3修复版",
- "notes": "nightly .168：修复收藏/新建歌单弹窗旧请求污染新窗口、关闭后筛选定时器访问已销毁DOM，以及重复提交创建/收藏。增加实际浏览器回归并纳入nightly CI；仅隔离nightly候选、不改视觉及Rust host、未正式发布。 二审补修：插件页延迟ping旧视图实例与导航生命周期保护。",
- "sha256": "54c36376dabfdfa86b78033781bd3e172b1c7b03f04c96f5ce471a928a96f130"
+ "notes": "nightly .169：修复收藏弹窗关闭按钮被标题遮挡、当前会话401后旧收藏窗口未及时清理；保持按钮坐标、品牌视觉与原有会话隔离。新增实际浏览器回归并纳入nightly CI；仅隔离nightly候选、不改Rust host、未正式发布。",
+ "sha256": "8a48a06a032dc87039cda9fb3eadd12a01c11efb416c7e0f7e0aa257b433d91b"
 }
