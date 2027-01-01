@@ -18,7 +18,6 @@ jobs:
     timeout-minutes: 20
     env:
       PYTHONUTF8: '1'
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
