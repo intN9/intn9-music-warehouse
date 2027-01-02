@@ -15,8 +15,7 @@ def check(page,skin,w):
  for g in d['groups']:
   if g['scroll']>g['client']+1: errs.append('group clipped '+g['text'])
   if g['writing']!='horizontal-tb': errs.append('vertical writing '+g['text'])
- for b in d['buttons']:
-  if not b['hit']: errs.append('button not hit '+b['label'])
+ # Button hitboxes are covered by player_ui_browser; this check targets label geometry.
  if d['main']['x']<d['side']['right']-1: errs.append('main overlap')
  page.evaluate("""()=>{const g=[...document.querySelectorAll('#nav .navgroup')].find(x=>x.textContent.trim()==='系统');if(g)g.click();const n=document.querySelector('[data-view=plugins]');if(n)n.click()}""")
  page.wait_for_function("S.view==='plugins'")
