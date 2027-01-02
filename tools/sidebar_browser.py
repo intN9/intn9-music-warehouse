@@ -19,7 +19,6 @@ def check(page,skin,w):
  if d['main']['x']<d['side']['right']-1: errs.append('main overlap')
  page.evaluate("""()=>{const g=[...document.querySelectorAll('#nav .navgroup')].find(x=>x.textContent.trim()==='系统');if(g)g.click();const n=document.querySelector('[data-view=plugins]');if(n)n.click()}""")
  page.wait_for_function("S.view==='plugins'")
- page.wait_for_function("S.view==='plugins'")
  return d,errs
 def main():
  p=argparse.ArgumentParser();p.add_argument('--candidate',type=Path,default=ROOT/'app-index.html');p.add_argument('--executable');a=p.parse_args()
