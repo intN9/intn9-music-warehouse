@@ -1,10 +1,10 @@
 {
- "version": "20270102.169",
- "patch_id": "20270102.169",
+ "version": "20270102.170",
+ "patch_id": "20270102.170",
  "min_app_version": "20261231.118",
  "base_version": "20261231.118",
  "max_app_version": "20991231.999",
  "display": "V2.0 内测3修复版",
- "notes": "nightly .169：修复收藏弹窗关闭按钮被标题遮挡、当前会话401后旧收藏窗口未及时清理；保持按钮坐标、品牌视觉与原有会话隔离。新增实际浏览器回归并纳入nightly CI；仅隔离nightly候选、不改Rust host、未正式发布。",
- "sha256": "8a48a06a032dc87039cda9fb3eadd12a01c11efb416c7e0f7e0aa257b433d91b"
+ "notes": "nightly .170：修复中文侧栏分组标签叠字和左缘裁切，未折叠侧栏最小宽度196px，折叠模式保持76px；仅隔离nightly候选，未正式发布。",
+ "sha256": "964d32ee3966a627d9fe654e828cfe62649e4b27623369845c99b2d1bd6478ec"
 }
