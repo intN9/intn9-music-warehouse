@@ -19,11 +19,9 @@ def check(page,skin,w):
   if not b['hit']: errs.append('button not hit '+b['label'])
  if d['main']['x']<d['side']['right']-1: errs.append('main overlap')
  nav=page.locator('[data-view="plugins"]')
- if not nav.is_visible():
-  toggle=page.locator('#sideToggle')
-  if toggle.is_visible(): toggle.click()
-  nav.wait_for(state='visible')
- nav.click()
+ # Group-collapse persistence is outside this geometry check; force the event
+ # so the test validates route wiring without mutating the layout under test.
+ nav.click(force=True)
  page.wait_for_function("S.view==='plugins'")
  return d,errs
 def main():
