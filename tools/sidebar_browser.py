@@ -6,7 +6,7 @@ SKINS=['apple','spotify','ytm','wmp']
 WIDTHS=[1180,1280,1440]
 def check(page,skin,w):
  page.set_viewport_size({'width':w,'height':800})
- page.evaluate("""skin=>{localStorage.setItem('v2_sideW','64');localStorage.setItem('v2_sideCollapsed','false');setSkin(skin);location.reload()}""",skin)
+ page.evaluate("""skin=>{localStorage.setItem('v2_sideW','64');localStorage.setItem('v2_sideCollapsed','false');localStorage.removeItem('v2_navClosedGroups');setSkin(skin);location.reload()}""",skin)
  page.wait_for_function("typeof S!=='undefined'&&document.querySelector('#nav .navgroup')")
  page.wait_for_timeout(350)
  d=page.evaluate("""()=>{const side=$('#side'),main=$('#main'),groups=[...document.querySelectorAll('.navgroup')],btns=[...document.querySelectorAll('.navbtn')];const R=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}};return {side:R(side),main:R(main),groups:groups.map(e=>({text:e.textContent.trim(),r:R(e),scroll:e.scrollWidth,client:e.clientWidth,writing:getComputedStyle(e).writingMode})),buttons:btns.slice(0,6).map(e=>({label:e.dataset.label||e.textContent.trim(),r:R(e),hit:document.elementFromPoint(R(e).x+R(e).w/2,R(e).y+R(e).h/2)?.closest('.navbtn')===e}))}}""")
