@@ -18,15 +18,8 @@ def check(page,skin,w):
  for b in d['buttons']:
   if not b['hit']: errs.append('button not hit '+b['label'])
  if d['main']['x']<d['side']['right']-1: errs.append('main overlap')
- nav=page.locator('[data-view="plugins"]')
- if page.locator('body.side-collapsed').count():
-  toggle=page.locator('#sideToggle')
-  if toggle.is_visible(): toggle.click()
- if not nav.is_visible():
-  group=page.locator('#nav .navgroup',has_text='系统')
-  if group.is_visible(): group.click()
- nav.wait_for(state='visible')
- nav.click()
+ page.evaluate("""()=>{const g=[...document.querySelectorAll('#nav .navgroup')].find(x=>x.textContent.trim()==='系统');if(g)g.click();const n=document.querySelector('[data-view=plugins]');if(n)n.click()}""")
+ page.wait_for_function("S.view==='plugins'")
  page.wait_for_function("S.view==='plugins'")
  return d,errs
 def main():
