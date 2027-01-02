@@ -18,7 +18,12 @@ def check(page,skin,w):
  for b in d['buttons']:
   if not b['hit']: errs.append('button not hit '+b['label'])
  if d['main']['x']<d['side']['right']-1: errs.append('main overlap')
- page.locator('[data-view="plugins"]').click()
+ nav=page.locator('[data-view="plugins"]')
+ if not nav.is_visible():
+  toggle=page.locator('#sideToggle')
+  if toggle.is_visible(): toggle.click()
+  nav.wait_for(state='visible')
+ nav.click()
  page.wait_for_function("S.view==='plugins'")
  return d,errs
 def main():
